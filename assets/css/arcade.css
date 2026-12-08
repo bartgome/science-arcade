@@ -466,14 +466,14 @@ main {
 /* Countdown to the next puzzle (local midnight) */
 .bee-timer {
   --b: var(--line);
-  display: inline-flex; align-items: baseline; gap: 8px;
+  display: inline-flex; align-items: baseline; gap: 12px;
   margin: var(--px);
-  padding: 2px 10px 0;
+  padding: 2px 16px 0;
   background: var(--yellow);
   color: #1a1033;
   white-space: nowrap;
 }
-.bee-timer-label { font-size: 1.1rem; color: #4a2f86; }
+.bee-timer-label { font-size: 1.2rem; color: #4a2f86; }
 .bee-timer-time {
   font-family: var(--font-display);
   font-size: 1.7rem;
@@ -485,15 +485,16 @@ main {
 .bee-timer-time i { display: inline-block; width: .52em; text-align: center; font-style: normal; }
 .bee-timer-time i.sep { width: .32em; }
 
-@media (min-width: 1060px) {
+/* Wide screens: title, countdown and buttons share one line.
+   (em breakpoints so this still fits if someone has a bigger default text size) */
+@media (min-width: 67em) {
   .bee-top { grid-template-columns: auto 1fr auto; grid-template-areas: "title timer tools" "meta meta meta"; }
   .bee-timer { justify-self: center; }
-  .bee-tools { margin-top: 0; gap: 0; flex-wrap: nowrap; }
+  .bee-tools { margin-top: 0; gap: 0; }
   .bee-top h2, .bee-tools .btn-small { white-space: nowrap; }
 }
-/* Small laptops (e.g. 1366 screens at 125% zoom): squeeze a little so the row still fits */
-@media (min-width: 1060px) and (max-width: 1119px) {
-  .bee-top h2 { font-size: 2.2rem; }
+/* Small laptops (e.g. 1366 screens at 125% zoom): slimmer buttons so the row still fits */
+@media (min-width: 67em) and (max-width: 69.99em) {
   .bee-tools .btn-small { padding-left: 9px; padding-right: 9px; }
 }
 

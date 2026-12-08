@@ -371,7 +371,7 @@
     var st = store.get('sb-stats', { last: null, streak: 0 });
     var y = localKey(addDays(P.date, -1));
     var streak = (st.last === P.key || st.last === y) ? st.streak : 0;
-    $('bee-num').textContent = '#' + (P.n + 1) + (streak > 1 ? ' · Streak: ' + streak + ' days' : '');
+    $('bee-streak').textContent = streak > 1 ? ' · Streak: ' + streak + ' days' : '';
   }
 
   // ---------- dialogs ----------

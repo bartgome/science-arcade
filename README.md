@@ -90,9 +90,9 @@ Edit `_config.yml` and change `title:` (and `tagline:`, which shows in the brows
 
 ## 3. The Daily Science Bee
 
-- Puzzle #1 was 1 December 2026. There are **730 different puzzles** (two years), so the cycle doesn't start again until **30 November 2028**.
+- The first puzzle was 1 December 2026. There are **730 different puzzles** (two years), so the cycle doesn't start again until **30 November 2028**.
 - They're built from **214 different hives** (sets of 7 letters) and 218 science words. Every hive is used once before any comes back: no letters repeat in the first 214 days, after that a hive never returns within about 5 months, and a returning hive always has a different centre letter.
-- A countdown under the date shows how long until the next puzzle (midnight on the student's device).
+- A yellow "Resets in" countdown next to the title shows how long until the next puzzle (midnight on the student's device).
 - Rules are like the NYT Spelling Bee. Words have 4 or more letters, must use the centre letter, and letters can repeat. There's no letter S, which stops plurals filling the list. Pangrams use all 7 letters.
 - Scoring: 4-letter words = 1 point, longer words = 1 point per letter, pangram +7, **science word +3**.
 - Ranks go from **Atom → Molecule → Cell → Organism → Ecosystem → Planet → Star → Galaxy → Universe**, and finding every word earns **Science Bee**.
