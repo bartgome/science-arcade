@@ -86,7 +86,7 @@ Keep the same indenting (spaces, not tabs) and keep the quote marks around the d
 
 ### Change the site name
 
-Edit `_config.yml` and change `title:` (and `tagline:`, which shows in the browser tab, or `school:` if you like).
+Edit `_config.yml` and change `title:` (and `tagline:`, which shows in the browser tab, if you like).
 
 ## 3. The Daily Science Bee
 
@@ -95,7 +95,7 @@ Edit `_config.yml` and change `title:` (and `tagline:`, which shows in the brows
 - Scoring: 4-letter words = 1 point, longer words = 1 point per letter, pangram +7, **science word +3**.
 - Ranks go from **Atom → Molecule → Cell → Organism → Ecosystem → Planet → Star → Galaxy → Universe**, and finding every word earns **Science Bee**.
 - Students can see **Hints** (word counts by first letter and length) and **Yesterday's** answers, with the science word of the day and its definition.
-- Sound effects are off by default. An **Easy-read text** button in the footer switches to a plain font for students who find pixel fonts hard to read.
+- Sound effects are off by default.
 
 ### The coin intro
 

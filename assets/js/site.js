@@ -1,4 +1,4 @@
-/* Site-wide helpers: the coin-insert intro and the "easy-read text" toggle (saved on this device). */
+/* Site-wide helper: the coin-insert intro on the home page. */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -37,19 +37,4 @@
       setTimeout(finish, 3400); // safety net
     }
   }
-
-  // ----- Easy-read toggle
-  var btn = document.getElementById('easy-read-toggle');
-  if (!btn) return;
-  function paint() {
-    var on = root.classList.contains('easy-read');
-    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    btn.querySelector('span').textContent = on ? 'ON' : 'OFF';
-  }
-  btn.addEventListener('click', function () {
-    root.classList.toggle('easy-read');
-    try { localStorage.setItem('sa-easyread', root.classList.contains('easy-read') ? '1' : '0'); } catch (e) { /* ignore */ }
-    paint();
-  });
-  paint();
 })();

@@ -192,7 +192,7 @@ kbd {
 .btn-round { padding: 10px 14px; }
 .btn[aria-pressed="true"] { --btn-bg: var(--green); --btn-ink: #1a1033; }
 
-/* ---------- Header / footer ---------- */
+/* ---------- Header ---------- */
 .site-header {
   display: flex;
   flex-wrap: wrap;
@@ -235,19 +235,8 @@ main {
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
-  padding: 16px clamp(8px, 3vw, 24px) 32px;
+  padding: 16px clamp(8px, 3vw, 24px) 56px;
 }
-
-.site-footer {
-  display: flex; flex-wrap: wrap; gap: 8px 16px;
-  align-items: center; justify-content: space-between;
-  padding: 16px clamp(12px, 3vw, 32px);
-  border-top: var(--px) solid var(--line);
-  background: var(--bg-2);
-  color: var(--muted);
-  font-size: 1.15rem;
-}
-.site-footer p { margin: 0; }
 
 /* ---------- Animations ---------- */
 @keyframes blink { 50% { opacity: 0; } }
@@ -686,28 +675,6 @@ main {
 }
 @keyframes fall { to { transform: translateY(110vh); } }
 
-/* ---------- Easy-read mode ---------- */
-html.easy-read {
-  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-}
-html.easy-read body::after { display: none; }
-html.easy-read h1, html.easy-read h2, html.easy-read h3, html.easy-read h4 { font-weight: 700; letter-spacing: 0; }
-html.easy-read .btn, html.easy-read .eyebrow, html.easy-read .vocab-card dt { font-size: .9rem; font-weight: 700; }
-html.easy-read .site-nav a, html.easy-read .breadcrumb { font-size: .95rem; }
-html.easy-read .hex text { font-size: 30px; font-weight: 700; }
-html.easy-read body { font-synthesis: weight; font-size: 1.15rem; }
-html.easy-read b, html.easy-read strong { font-weight: 700; }
-html.easy-read .hero-title { font-size: clamp(2rem, 7vw, 3.6rem); }
-html.easy-read .level-banner h1 { font-size: clamp(2.2rem, 8vw, 4rem); }
-html.easy-read .year-num { font-size: 3.6rem; }
-html.easy-read .topic-banner h1, html.easy-read .section-title, html.easy-read .bee-top h2 { font-size: clamp(1.4rem, 4vw, 2rem); }
-html.easy-read .content h2 { font-size: clamp(1.1rem, 3vw, 1.35rem); }
-html.easy-read .world-name, html.easy-read .dlg h3, html.easy-read .sci-card .sci-word { font-size: 1.3rem; }
-html.easy-read .logo, html.easy-read .rank-name, html.easy-read .rank-score, html.easy-read .found-head { font-size: 1.05rem; }
-html.easy-read .logo { text-shadow: 2px 2px 0 rgba(255,95,168,.55); }
-html.easy-read .bee-input { font-size: clamp(1.4rem, 5vw, 2rem); }
-
 /* ---------- Small screens ---------- */
 @media (max-width: 560px) {
   body { font-size: 1.3rem; }
@@ -733,7 +700,7 @@ html.easy-read .bee-input { font-size: clamp(1.4rem, 5vw, 2rem); }
 }
 
 @media print {
-  body::before, body::after, .site-header, .site-footer, .world-nav, .bee { display: none !important; }
+  body::before, body::after, .site-header, .world-nav, .bee { display: none !important; }
   body { background: #fff; color: #000; }
   .panel, .vocab-card, .topic-banner { box-shadow: none; border: 2px solid #000; background: #fff; }
   .content h2 { color: #000; background: #eee; }

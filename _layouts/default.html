@@ -10,10 +10,6 @@
   <link rel="icon" href="{{ root }}assets/img/icons/arcade.svg" type="image/svg+xml">
   <link rel="preload" href="{{ root }}assets/fonts/jersey-10-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ root }}assets/css/arcade.css">
-  <script>
-    // Apply saved "easy-read text" choice before the page draws.
-    try { if (localStorage.getItem('sa-easyread') === '1') document.documentElement.classList.add('easy-read'); } catch (e) {}
-  </script>
   {%- if page.intro %}
   <script>
     // Coin-insert intro: once per visit (browser tab), never for people who prefer less motion.
@@ -44,11 +40,6 @@
   <main id="main">
     {{ content }}
   </main>
-
-  <footer class="site-footer">
-    <p>{% if site.school != "" %}{{ site.school }} · {% endif %}{{ site.title }} · No logins, no tracking. Your puzzle progress is saved only on this device.</p>
-    <button type="button" class="btn btn-small" id="easy-read-toggle" aria-pressed="false">Easy-read text: <span>OFF</span></button>
-  </footer>
   <script src="{{ root }}assets/js/site.js"></script>
   {%- if page.scripts %}
   {%- for s in page.scripts %}
