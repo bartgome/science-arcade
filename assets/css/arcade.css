@@ -443,8 +443,18 @@ main {
    ============================================================ */
 .bee { --c: var(--yellow); margin-top: 20px; }
 .bee-top {
-  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 20px;
+  /* Title and countdown on one line, date under the title, buttons below.
+     On wide screens the buttons join the first line too (see below). */
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "title timer" "meta meta" "tools tools";
+  align-items: center;
+  gap: 4px 16px;
 }
+.bee-top h2 { grid-area: title; }
+.bee-timer { grid-area: timer; justify-self: end; }
+.bee-meta { grid-area: meta; }
+.bee-tools { grid-area: tools; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
 .bee-top h2 {
   display: flex; align-items: center; gap: 12px;
   margin: 0;
@@ -455,24 +465,37 @@ main {
 .bee-meta { margin: 4px 0 0; color: var(--muted); font-size: 1.25rem; }
 /* Countdown to the next puzzle (local midnight) */
 .bee-timer {
-  --b: var(--purple);
-  display: inline-flex; align-items: baseline; gap: 10px;
-  margin: 14px var(--px) var(--px);
-  padding: 3px 12px 1px;
-  background: var(--bg-2);
+  --b: var(--line);
+  display: inline-flex; align-items: baseline; gap: 8px;
+  margin: var(--px);
+  padding: 2px 10px 0;
+  background: var(--yellow);
+  color: #1a1033;
+  white-space: nowrap;
 }
-.bee-timer-label { font-size: 1.2rem; color: var(--muted); }
+.bee-timer-label { font-size: 1.1rem; color: #4a2f86; }
 .bee-timer-time {
   font-family: var(--font-display);
-  font-size: 1.8rem;
+  font-size: 1.7rem;
   line-height: 1.1;
-  color: var(--yellow);
-  text-shadow: 2px 2px 0 var(--pink);
+  color: #1a1033;
+  text-shadow: 2px 2px 0 rgba(255, 95, 168, .55);
 }
 /* Fixed-width digits so the timer doesn't wobble as numbers change */
 .bee-timer-time i { display: inline-block; width: .52em; text-align: center; font-style: normal; }
 .bee-timer-time i.sep { width: .32em; }
-.bee-tools { display: flex; flex-wrap: wrap; gap: 4px; }
+
+@media (min-width: 1060px) {
+  .bee-top { grid-template-columns: auto 1fr auto; grid-template-areas: "title timer tools" "meta meta meta"; }
+  .bee-timer { justify-self: center; }
+  .bee-tools { margin-top: 0; gap: 0; flex-wrap: nowrap; }
+  .bee-top h2, .bee-tools .btn-small { white-space: nowrap; }
+}
+/* Small laptops (e.g. 1366 screens at 125% zoom): squeeze a little so the row still fits */
+@media (min-width: 1060px) and (max-width: 1119px) {
+  .bee-top h2 { font-size: 2.2rem; }
+  .bee-tools .btn-small { padding-left: 9px; padding-right: 9px; }
+}
 
 .bee-rank {
   --b: var(--line);
@@ -750,7 +773,8 @@ main {
   .hero-title { font-size: clamp(2.8rem, 12.5vw, 3.6rem); }
   .bee-rank { margin-top: 14px; padding: 10px; }
   .bee-input { margin-top: 0; }
-  .bee-timer { margin-top: 10px; }
+  .bee-top { grid-template-columns: 1fr; grid-template-areas: "title" "meta" "timer" "tools"; justify-items: center; }
+  .bee-timer { justify-self: center; margin-top: 10px; }
   /* Float feedback messages over the top of the hive instead of reserving a row for them. */
   .bee-play { position: relative; }
   .bee-msg { position: absolute; top: 3.4rem; left: 0; right: 0; z-index: 2; pointer-events: none; }
