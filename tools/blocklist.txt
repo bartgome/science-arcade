@@ -1,0 +1,4 @@
+# Add any extra words you never want in the Science Bee, one per line,
+# then rebuild the puzzles (see README). A line starting with * blocks
+# every word that CONTAINS that text, e.g.  *badword
+# (A core list of rude/offensive words is already in blocklist-core.rot13.txt.)

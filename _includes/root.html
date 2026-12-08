@@ -1,0 +1,15 @@
+{%- comment -%}
+  Works out the relative path back to the site's home folder
+  (e.g. "../" for pages inside year7/) so links work anywhere:
+  on GitHub Pages, on a school server, or opened from a folder.
+{%- endcomment -%}
+{%- if page.permalink == '/404.html' -%}
+  {%- assign root = site.github.url | default: site.baseurl | append: '/' -%}
+{%- else -%}
+  {%- assign _url = page.url | remove_first: '/' -%}
+  {%- assign _parts = _url | split: '/' -%}
+  {%- assign _depth = _parts | size -%}
+  {%- assign _last = page.url | slice: -1, 1 -%}
+  {%- unless _last == '/' -%}{%- assign _depth = _depth | minus: 1 -%}{%- endunless -%}
+  {%- capture root -%}{%- for i in (1.._depth) -%}../{%- endfor -%}{%- endcapture -%}
+{%- endif -%}

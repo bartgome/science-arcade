@@ -1,0 +1,25 @@
+# ---------------------------------------------------------------
+#  Science Arcade: site settings
+#  Change the title or tagline here. After saving, GitHub Pages
+#  rebuilds the site automatically (takes about a minute).
+# ---------------------------------------------------------------
+title: Science Arcade
+tagline: Your science world for Years 7 to 10
+description: Daily Science Bee puzzle and class content for Year 7, 8, 9 and 10 Science.
+school: ""          # optional, e.g. "Example High School"
+
+# Which year levels appear in the menu (in order)
+years: [7, 8, 9, 10]
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+
+exclude:
+  - tools
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor

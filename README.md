@@ -1,0 +1,129 @@
+# Science Arcade
+
+A retro, arcade-style science website for Years 7 to 10, with a **Daily Science Bee** word puzzle on the home page.
+
+- **No logins, no student data.** Nothing is sent anywhere. Puzzle progress is saved only in each student's own browser.
+- **A new puzzle every midnight**, using the student's own device clock. There's no server: each day's puzzle is picked from the date.
+- **The longest word each day is always a science word.** Science words earn bonus points and show a definition, with a link to the topic page where students learn it.
+- Pages for **Year 7** (Introduction to Science, Chemistry, Biology, Physics, Earth & Space) and **Years 8 to 10** (Chemistry, Biology, Physics, Earth & Space). The overviews are drafted to align with the Australian Curriculum v9.
+
+> **Please check the drafted content.** The overviews, goals and vocabulary were written to match the AC v9 Science Understanding topics for each year. Compare them with your school's scope and sequence and edit them freely.
+
+---
+
+## 1. Put the site online with GitHub Pages (one-time setup)
+
+1. Sign in to GitHub and open this repository.
+2. Go to **Settings → Pages**.
+3. Under **Build and deployment**, set **Source** to *Deploy from a branch*. Then choose branch **main** and folder **/ (root)**, and click **Save**.
+4. Wait about a minute, then refresh the page. GitHub shows your web address, for example
+   `https://YOUR-USERNAME.github.io/science-arcade/`
+5. Share that link with students. You could post it in your learning platform or put it on a QR code in the classroom.
+
+The repository must be **public** for free GitHub Pages. That's fine: it only contains the website, not any student information.
+
+## 2. Edit a page (in your web browser, no software needed)
+
+Every topic page is a simple text file written in Markdown:
+
+| Page | File |
+|---|---|
+| Home page text | `index.html` (mostly the game; usually leave this alone) |
+| Year 7 hub (news box) | `year7/index.md` |
+| Year 7 Chemistry | `year7/chemistry.md` |
+| Year 9 Earth & Space | `year9/earth-and-space.md` |
+| …and so on | `yearN/topic.md` |
+
+To edit one:
+
+1. Click the file on GitHub, then click the **pencil icon** (Edit).
+2. Make your changes, then click **Commit changes…** and then **Commit changes**.
+3. The live site updates in about a minute.
+
+### Add a lesson link
+
+Find the `## Lessons` section and replace a "coming soon" line:
+
+```markdown
+## Lessons
+
+- [Lesson 1: Lab safety](https://link-to-your-slides)
+- [Lesson 2: Using a Bunsen burner](https://link-to-your-slides)
+- Lesson 3: *coming soon*
+```
+
+Links can point to anything students can open, such as OneDrive, Google Drive, your learning platform or a video.
+
+### Add a worksheet (PDF, Word file, etc.)
+
+1. In the repository, open the year folder (for example `year8`), click **Add file → Upload files**, and upload the file. Tip: put files in a `files` folder by typing `files/` before the name.
+2. Link to it from the page using its file name. The link is relative to the page, so from `year8/chemistry.md` you'd write:
+
+```markdown
+## Worksheets & resources
+
+- [Particle model worksheet](files/particle-worksheet.pdf)
+```
+
+### Edit the vocabulary cards ("Power-up words")
+
+These are in the block at the top of each page, between the `---` lines:
+
+```yaml
+vocab:
+  - term: atom
+    def: "The smallest particle of an element that still has the properties of that element."
+```
+
+Keep the same indenting (spaces, not tabs) and keep the quote marks around the definition.
+
+### Other handy Markdown
+
+- `**bold**`, `*italics*`
+- `## Heading` makes a new coloured section banner.
+- `![A diagram of a cell](files/cell.png)` shows an image.
+- Blank lines separate paragraphs.
+
+### Change the site name
+
+Edit `_config.yml` and change `title:` (and `tagline:` or `school:` if you like).
+
+## 3. The Daily Science Bee
+
+- Puzzle #1 was 1 December 2026. There are **551 puzzles**, so they won't repeat until **June 2028**, after which the cycle starts again.
+- Rules are like the NYT Spelling Bee. Words have 4 or more letters, must use the centre letter, and letters can repeat. There's no letter S, which stops plurals filling the list. Pangrams use all 7 letters.
+- Scoring: 4-letter words = 1 point, longer words = 1 point per letter, pangram +7, **science word +3**.
+- Ranks go from **Atom → Molecule → Cell → Organism → Ecosystem → Planet → Star → Galaxy → Universe**, and finding every word earns **Science Bee**.
+- Students can see **Hints** (word counts by first letter and length) and **Yesterday's** answers, with the science word of the day and its definition.
+- Sound effects are off by default. An **Easy-read text** button in the footer switches to a plain font for students who find pixel fonts hard to read.
+
+### How puzzles are made (optional, for the curious or tech-savvy)
+
+The puzzles are pre-built into `assets/js/puzzles.js` by `tools/build-puzzles.mjs`, which:
+
+1. uses a common-words Australian English word list (SCOWL) and removes rude or offensive words (a built-in list plus an open-source profanity list)
+2. collects science words from every one-word vocabulary term on the topic pages plus `tools/science-words.txt`
+3. keeps only puzzles whose longest word is a science word. A few uncommon everyday words that are longer than the science word are left out of that day's list.
+
+To rebuild the puzzles after adding science words, you need [Node.js](https://nodejs.org) on a computer:
+
+```bash
+cd tools
+npm install
+npm run build-puzzles
+```
+
+Then commit the updated `assets/js/puzzles.js`. To block a word, add it to `tools/blocklist.txt` and rebuild. (The built-in list is in `tools/blocklist-core.rot13.txt`, encoded so it isn't readable at a glance.)
+
+> Rebuilding changes the puzzle order, so do it during holidays to avoid changing a puzzle students are already playing.
+
+## 4. Preview on your own computer (optional)
+
+With Ruby and Jekyll installed: `jekyll serve`, then open http://localhost:4000.
+
+## Credits
+
+- Fonts: *Press Start 2P* (CodeMan38) and *Pixelify Sans* (Stefie Justprince), SIL Open Font License. Licence files are in `assets/fonts/`.
+- Word list: SCOWL by Kevin Atkinson (via the `wordlist-english` package).
+- Profanity filter: *List of Dirty, Naughty, Obscene, and Otherwise Bad Words* (CC BY 4.0, via the `naughty-words` package).
+- Game inspired by the *Spelling Bee* word-puzzle format. All code, art and puzzles here are original.

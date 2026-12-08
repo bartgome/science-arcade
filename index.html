@@ -1,0 +1,125 @@
+---
+layout: default
+title: Home
+scripts:
+  - assets/js/puzzles.js
+  - assets/js/bee.js
+---
+{%- include root.html -%}
+<section class="hero">
+  <h1 class="hero-title" aria-label="{{ site.title }}">
+    {%- assign words = site.title | split: ' ' -%}
+    {%- for w in words %}<span class="hero-word hero-word-{{ forloop.index }}">{{ w }}</span>{% endfor -%}
+  </h1>
+  <p class="hero-sub">{{ site.tagline }}</p>
+  <p class="insert-coin blink">★ Today's challenge is ready ★</p>
+</section>
+
+<section id="bee" class="bee panel" aria-labelledby="bee-title">
+  <div class="bee-top">
+    <div>
+      <h2 id="bee-title"><img src="{{ root }}assets/img/icons/bee.svg" alt="" width="32" height="32"> Daily Science Bee</h2>
+      <p class="bee-meta"><span id="bee-date">Loading…</span> · Puzzle <span id="bee-num">#–</span> · New puzzle every midnight</p>
+    </div>
+    <div class="bee-tools">
+      <button type="button" class="btn btn-small" data-open="dlg-help">How to play</button>
+      <button type="button" class="btn btn-small" data-open="dlg-hints">Hints</button>
+      <button type="button" class="btn btn-small" data-open="dlg-yesterday">Yesterday</button>
+      <button type="button" class="btn btn-small" id="bee-sound" aria-pressed="false" title="Sound effects">Sound: <span>OFF</span></button>
+    </div>
+  </div>
+
+  <button type="button" class="bee-rank" data-open="dlg-ranks" aria-label="Show rankings">
+    <span class="rank-name" id="rank-name">Atom</span>
+    <span class="rank-track" aria-hidden="true"><span class="rank-fill" id="rank-fill"></span><span class="rank-dots" id="rank-dots"></span></span>
+    <span class="rank-score"><span id="score">0</span> pts</span>
+  </button>
+
+  <div class="bee-body">
+    <div class="bee-play">
+      <div class="bee-input" id="bee-input" aria-live="polite" aria-label="Your word"><span class="cursor" aria-hidden="true"></span></div>
+      <div class="bee-msg" id="bee-msg" role="status" aria-live="assertive"></div>
+      <svg class="hive" id="hive" viewBox="0 0 300 300" role="group" aria-label="Letter hive"></svg>
+      <div class="bee-buttons">
+        <button type="button" class="btn" id="btn-delete">Delete</button>
+        <button type="button" class="btn btn-round" id="btn-shuffle" aria-label="Shuffle letters" title="Shuffle (space bar)">
+          <svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 4h7v2H3zM10 2h2v2h-2zM12 4h2v2h-2zM10 6h2v2h-2zM6 10h7v2H6zM4 8h2v2H4zM2 10h2v2H2zM4 12h2v2H4z"/></svg>
+        </button>
+        <button type="button" class="btn btn-yellow" id="btn-enter">Enter</button>
+      </div>
+      <div class="sci-card" id="sci-card" hidden aria-live="polite"></div>
+    </div>
+
+    <div class="bee-found">
+      <div class="found-head">
+        <span id="found-count">You have found 0 words</span>
+        <span class="found-sci" id="found-sci"></span>
+      </div>
+      <ul class="found-list" id="found-list"></ul>
+      <p class="found-empty" id="found-empty">Tap the letters or type on your keyboard to make words. Every word must use the <b class="y">yellow</b> centre letter.</p>
+    </div>
+  </div>
+
+  <dialog id="dlg-help" class="dlg">
+    <h3 tabindex="-1" autofocus>How to play</h3>
+    <p>Make as many words as you can using the letters in the hive.</p>
+    <ul>
+      <li>Words must have at least <b>4 letters</b>.</li>
+      <li>Words must use the <b class="y">centre letter</b>.</li>
+      <li>Letters can be used more than once.</li>
+      <li>No proper nouns, hyphens or rude words.</li>
+    </ul>
+    <h4>Scoring</h4>
+    <ul>
+      <li>4-letter words are worth 1 point.</li>
+      <li>Longer words earn 1 point per letter.</li>
+      <li><b class="y">Pangrams</b> use all 7 letters and earn <b>7 bonus points</b>. Every day the longest word is a <b class="g">science word</b>!</li>
+      <li><b class="g">Science words</b> earn <b><span class="bonus-pts">3</span> bonus points</b> and unlock a definition.</li>
+    </ul>
+    <h4>Keyboard</h4>
+    <p>Type letters, press <kbd>Enter</kbd> to submit, <kbd>Backspace</kbd> to delete and <kbd>Space</kbd> to shuffle.</p>
+    <p class="small">A new puzzle appears at midnight. Your progress is saved on this device only, and nothing is sent anywhere.</p>
+    <form method="dialog"><button class="btn btn-yellow">Let's play!</button></form>
+  </dialog>
+
+  <dialog id="dlg-hints" class="dlg dlg-wide">
+    <h3 tabindex="-1" autofocus>Hints</h3>
+    <div id="hints-body"></div>
+    <form method="dialog"><button class="btn">Close</button></form>
+  </dialog>
+
+  <dialog id="dlg-yesterday" class="dlg dlg-wide">
+    <h3 tabindex="-1" autofocus>Yesterday's answers</h3>
+    <div id="yesterday-body"></div>
+    <form method="dialog"><button class="btn">Close</button></form>
+  </dialog>
+
+  <dialog id="dlg-ranks" class="dlg">
+    <h3 tabindex="-1" autofocus>Rankings</h3>
+    <p>Ranks are based on a percentage of today's total points. Climb from an atom to the whole universe!</p>
+    <table class="ranks-table" id="ranks-table"></table>
+    <form method="dialog"><button class="btn">Close</button></form>
+  </dialog>
+
+  <noscript><p class="panel">The Science Bee needs JavaScript turned on.</p></noscript>
+</section>
+
+<section class="year-select" aria-labelledby="years-title">
+  <h2 id="years-title" class="section-title">Select your level</h2>
+  <ul class="year-grid">
+    {%- for y in site.years %}
+    {%- assign yp = site.pages | where: "layout", "year" | where: "year", y | first -%}
+    {%- assign yt = site.pages | where: "layout", "topic" | where: "year", y | sort: "order" -%}
+    <li>
+      <a class="year-card year-card-{{ y }}" href="{{ root }}year{{ y }}/index.html">
+        <span class="year-label">Year</span>
+        <span class="year-num">{{ y }}</span>
+        <span class="year-worlds">
+          {%- for t in yt %}<img src="{{ root }}assets/img/icons/{{ t.subject }}.svg" alt="" width="28" height="28" title="{{ t.title }}">{% endfor -%}
+        </span>
+        <span class="year-count">{{ yt.size }} worlds</span>
+      </a>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>

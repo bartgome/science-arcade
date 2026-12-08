@@ -1,0 +1,14 @@
+{
+  "name": "science-arcade-tools",
+  "private": true,
+  "type": "module",
+  "description": "Builds the daily Science Bee puzzles for the Science Arcade website.",
+  "scripts": {
+    "build-puzzles": "node build-puzzles.mjs"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.0",
+    "naughty-words": "^1.2.0",
+    "wordlist-english": "^1.2.1"
+  }
+}

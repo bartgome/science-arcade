@@ -1,0 +1,382 @@
+# Extra science words for the Science Bee (one per line).
+# Optional: add a definition after a | symbol, e.g.
+#   electron | A tiny negatively charged particle in an atom. | year9/chemistry.html
+# The last part (optional) links the word to a topic page.
+# Vocabulary terms on the topic pages are included automatically.
+acid
+algae
+alkali
+alkaline
+alloy
+alpha
+amoeba
+amphibian
+anemometer
+antibiotic | A medicine that kills bacteria or stops them growing. Antibiotics don't work on viruses. | year9/biology.html
+aquifer | A layer of underground rock or sediment that holds water, like a giant sponge. | year8/earth-and-space.html
+arachnid | An invertebrate with eight legs and two body sections, such as a spider or scorpion. | year7/biology.html
+argon
+arthropod | An invertebrate with jointed legs and a hard exoskeleton, such as an insect, spider or crab. | year7/biology.html
+artery
+atom
+atomic
+aurora
+bacteria | Tiny single-celled organisms. Some cause disease, but many are helpful, like those in your gut. | year9/biology.html
+balance
+barometer | An instrument that measures air pressure, used to help forecast the weather.
+battery
+beaker
+beta
+biofuel | A fuel made from living things, such as ethanol made from sugar cane. | year8/physics.html
+biology
+biome
+boiling
+botany
+brain
+bromine | A red-brown element in the halogen group. It is one of only two elements that are liquid at room temperature. | year10/chemistry.html
+bronchi | The two tubes that branch off the windpipe (trachea) and carry air into the lungs. | year8/biology.html
+buoyancy | The upward push that a liquid or gas gives an object, helping it float. | year7/physics.html
+burette
+capillary | The tiniest type of blood vessel. Oxygen and nutrients pass through its thin walls into cells. | year8/biology.html
+carbon
+carbonate
+carbonic | Containing carbon. Carbonic acid forms when carbon dioxide dissolves in water, as in fizzy drinks. | year9/chemistry.html
+catchment | An area of land where rainwater drains into the same river, lake or dam.
+cell
+cellular
+centimetre | A unit of length. There are 100 centimetres in 1 metre. | year7/intro-to-science.html
+ceramic
+chemical | A substance with a particular chemical makeup. Everything around you, including you, is made of chemicals! | year8/chemistry.html
+chlorine
+chlorophyll | The green pigment in chloroplasts that absorbs light energy for photosynthesis. | year8/biology.html
+chromium | A hard, shiny metal element used to make stainless steel and chrome plating. | year10/chemistry.html
+circuit
+climate
+clone
+coal
+cochlea
+comet
+compass
+compound
+conclude | To decide what your results show, using evidence. | year7/intro-to-science.html
+condense
+conduct
+conduction
+conductor
+convection
+copper
+coral
+core
+cornea
+crater
+crucible | A small heat-proof container used to heat substances to very high temperatures. | year7/intro-to-science.html
+current
+cyclone
+data
+decay
+decibel
+diamond
+diaphragm
+digest
+dilute
+dinosaur
+dioxide
+drought | A long period with much less rain than normal. | year10/earth-and-space.html
+ductile | Able to be stretched into a thin wire without breaking. Copper is very ductile. | year8/chemistry.html
+dynamo
+earth
+echidna | An Australian monotreme covered in spines. Like the platypus, it is a mammal that lays eggs. | year7/biology.html
+echo
+eclipse
+ecology
+electric
+electrical
+electricity | Energy carried by the flow of electric charge, such as electrons moving through a wire. | year8/physics.html
+electron
+element
+embryo
+endocrine
+energy
+enzyme
+epicentre
+equator
+equinox
+erupt
+eruption
+ethanol | A type of alcohol used as a fuel and a solvent. Its formula is C2H5OH. | year9/chemistry.html
+evaporate | To change from a liquid into a gas. | year7/chemistry.html
+experiment
+extinct
+extinction | When every member of a species has died out. | year10/biology.html
+fault
+feedback | When the result of a process affects the process itself. Negative feedback keeps body conditions stable. | year9/biology.html
+fern
+fertile
+filter
+flame
+flask
+fluorine
+flower
+foetus
+force
+formula | Symbols showing the atoms in a substance, like H2O, or an equation used in calculations, like F = ma. | year8/chemistry.html
+fossil
+freezing | Changing from a liquid into a solid. Pure water freezes at 0 °C. | year8/chemistry.html
+frequency
+friction
+fuel
+fulcrum
+fungi
+fungus
+fuse
+galaxy
+gamma
+gene
+generator
+genetic
+genome
+genotype
+geology
+germ
+germinate
+glacier | A huge, slow-moving river of ice that carves valleys and carries rocks. | year8/earth-and-space.html
+gland
+glucose
+gold
+granite
+graph
+graphite
+gravity
+habitat
+halogen
+heart
+heat
+helium
+helix
+herbivore
+heredity | The passing of traits from parents to their offspring through genes. | year10/biology.html
+hormone
+humidity
+hydrate | To add water to something. Some crystals, called hydrates, have water built into their structure. | year8/chemistry.html
+hydrogen
+iceberg
+igneous
+immune
+induction | Making an electric current by moving a magnet near a coil of wire. Generators work this way. | year8/physics.html
+inertia
+infection | When harmful microorganisms (pathogens) get into the body and multiply. | year9/biology.html
+infrared
+inherit
+insect
+iodine
+iron
+joule
+jupiter | The largest planet in our solar system. This gas giant is about 11 times as wide as Earth. | year7/earth-and-space.html
+kidney
+kilogram
+kilowatt | A unit of power equal to 1000 watts. | year8/physics.html
+kinetic
+kingdom
+laboratory | A room equipped for doing scientific experiments, like your science lab! | year7/intro-to-science.html
+larva
+laser
+latitude | How far north or south of the equator a place is, measured in degrees. | year7/earth-and-space.html
+lava
+leaf
+lens
+lever
+light
+limestone
+lipid
+liquid
+litmus
+liver
+lunar
+lung
+machine | A device that makes a job easier. Simple machines include levers, pulleys and ramps. | year7/physics.html
+magma
+magnet
+magnetic
+magnify | To make something look bigger, like a microscope or magnifying glass does. | year8/biology.html
+mammal
+mantle
+marble
+mars
+matter
+melting
+membrane
+mercury
+metal
+metallic | Having the properties of a metal, such as being shiny and conducting electricity. | year8/chemistry.html
+meteor
+meteorite
+methane
+metre
+metric
+microbe | A living thing too small to see without a microscope, such as a bacterium. | year9/biology.html
+microscope
+migrate
+milligram
+millilitre
+mineral
+mirror
+mixture
+molecule
+monotreme
+moon
+motor
+mutation
+muscle
+nebula
+neptune
+nerve
+neuron
+neutral | Neither acidic nor basic (pH 7). It can also mean having no overall electric charge. | year9/chemistry.html
+neutron
+nitrate
+nitrogen
+noble
+nonmetal | An element that is usually dull, brittle and a poor conductor, such as oxygen or sulfur. | year8/chemistry.html
+nuclear | To do with the nucleus of an atom. Nuclear reactions release huge amounts of energy. | year9/chemistry.html
+nucleus
+nutrient
+ocean
+omnivore
+optic
+optical | To do with light or sight, like optical fibres or optical illusions. | year9/physics.html
+orbit
+orbital | To do with an orbit, the path one object takes around another in space. | year7/earth-and-space.html
+organ
+organelle
+organic
+organism
+ovary
+oxidation | A reaction where a substance combines with oxygen or loses electrons, such as rusting. | year9/chemistry.html
+oxide
+oxygen
+ozone
+pendulum | A weight that swings back and forth on a string or rod, constantly changing kinetic and potential energy. | year8/physics.html
+periodic
+petal
+phenotype
+photon
+pipette
+pitch
+pituitary | A pea-sized gland at the base of the brain that controls many other hormone glands. | year9/biology.html
+placenta | The organ that connects an unborn baby to its mother, passing on food and oxygen.
+planet
+plankton | Tiny organisms that drift in water. Plankton are the base of most ocean food webs. | year7/biology.html
+plasma
+plate
+pollen
+pollinate
+pollution | Harmful substances added to the air, water or land. | year10/earth-and-space.html
+polymer | A long molecule made of many repeating smaller units called monomers. Plastics are polymers. | year10/chemistry.html
+predator
+predict
+prediction
+prism
+procedure
+producer
+protein
+proton
+pulley
+pupil
+quartz
+radar
+radiation
+radio
+rainbow | An arc of colours formed when sunlight is refracted and reflected by raindrops. | year9/physics.html
+reactor
+reflex
+refract
+renewable
+reptile
+retina
+rock
+rocket
+root
+rust
+salt
+science
+scientist
+seed
+skeleton
+skull
+solar
+spore
+star
+stem
+sugar
+tectonic
+telescope
+temperature | A measure of how hot or cold something is, measured with a thermometer. | year7/intro-to-science.html
+theory
+thermal | To do with heat. Thermal energy comes from the movement of particles. | year9/physics.html
+thermometer
+thyroid | A gland in the neck that makes hormones controlling how fast your body uses energy. | year9/biology.html
+tide
+tissue
+tooth
+trilobite | An extinct sea arthropod. Trilobite fossils are found in rocks over 500 million years old. | year8/earth-and-space.html
+trophic | To do with feeding. Trophic levels show an organism's position in a food chain. | year7/biology.html
+tributary | A stream or river that flows into a bigger river.
+tsunami
+turbine | A machine with blades that spin when wind, water or steam pushes them, often used to generate electricity. | year8/physics.html
+ultrasound
+uranium
+vaccinate | To give someone a vaccine to protect them from a disease. | year9/biology.html
+vaccination | Giving a vaccine to train the immune system to fight a disease. | year9/biology.html
+vaccine
+validity | How well an experiment actually tests what it is meant to test. | year7/intro-to-science.html
+valency | The number of bonds an atom can form, which depends on its outer-shell electrons. | year10/chemistry.html
+variable
+vein
+venus
+vibrate
+vibration
+virus
+volcanic | To do with volcanoes, such as volcanic rock or a volcanic eruption. | year9/earth-and-space.html
+volcano
+voltage | The push that makes electric current flow around a circuit, measured in volts (V). | year8/physics.html
+voltmeter | An instrument that measures voltage. | year8/physics.html
+volume
+watt
+wetland | Land soaked with water, such as a swamp or marsh. Wetlands are important habitats. | year7/biology.html
+abdomen | The part of the body between the chest and the hips. In insects, it is the rear section of the body. | year7/biology.html
+adaptive | Helping an organism survive and reproduce in its environment, like a platypus's waterproof fur. | year10/biology.html
+adrenaline
+aerofoil | A curved shape, like an aeroplane wing, that creates lift as air flows over it. | year10/physics.html
+ammonite
+antidote
+appendix | A small, finger-shaped pouch attached to the large intestine. | year8/biology.html
+arteriole | A small branch of an artery that carries blood to the capillaries. | year8/biology.html
+barnacle | A crustacean that glues itself to rocks, boats and even whales. | year7/biology.html
+bauxite | The rock that aluminium is made from. Australia is one of the world's biggest producers. | year8/earth-and-space.html
+calorie | A unit of energy. One calorie is about 4.2 joules. Food Calories are really kilocalories. | year8/physics.html
+cathode | One of the two electrodes in a cell. In electrolysis, it is the negative electrode. | year10/chemistry.html
+centipede | An arthropod with a long, segmented body and one pair of legs on each segment. | year7/biology.html
+centromere | The point where the two copies of a chromosome are joined together. | year10/biology.html
+cerebellum | The part of the brain at the back of the head that controls balance and coordination. | year9/biology.html
+conifer | A tree that makes its seeds in cones, such as a pine. Most conifers are evergreen. | year7/biology.html
+cranium | The part of the skull that surrounds and protects the brain. | year8/biology.html
+crocodile
+electrode
+electrolyte | A substance that conducts electricity when melted or dissolved in water, because it contains ions. | year10/chemistry.html
+flagellum | A whip-like tail that some cells, such as sperm cells and some bacteria, use to swim. | year8/biology.html
+glucagon | A hormone made by the pancreas that raises blood glucose levels. | year9/biology.html
+graphene | A sheet of carbon just one atom thick. It is incredibly strong and conducts electricity. | year10/chemistry.html
+habitable | Able to support life. Astronomers search for planets in a star's habitable zone. | year10/earth-and-space.html
+hormonal | To do with hormones, the chemical messengers carried in the blood. | year9/biology.html
+kilojoule
+krypton | A noble gas (Group 18) used in some lights and lasers. | year10/chemistry.html
+magnetite
+meteoroid
+moraine | A pile of rocks and soil carried along and dropped by a glacier. | year8/earth-and-space.html
+mycelium | The network of thread-like strands that forms the main body of a fungus, usually hidden underground. | year7/biology.html
+outlier | A result that doesn't fit the pattern of the rest of the data. | year7/intro-to-science.html
+rhizome | An underground stem that grows sideways and sends up new shoots, like ginger. | year7/biology.html
+tadpole
+tendril
+thymine | One of the four bases in DNA. It always pairs with adenine. | year10/biology.html
+turbulent | Moving in a wild, irregular way, like turbulent air or water.

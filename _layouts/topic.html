@@ -1,0 +1,43 @@
+---
+layout: default
+---
+{%- include root.html -%}
+{%- assign topics = site.pages | where: "layout", "topic" | where: "year", page.year | sort: "order" -%}
+{%- for t in topics -%}
+  {%- if t.url == page.url -%}
+    {%- assign idx = forloop.index0 -%}
+    {%- assign world_no = forloop.index -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign prev_i = idx | minus: 1 -%}
+{%- assign next_i = idx | plus: 1 -%}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="{{ root }}index.html">Home</a> <span aria-hidden="true">›</span>
+  <a href="{{ root }}year{{ page.year }}/index.html">Year {{ page.year }}</a> <span aria-hidden="true">›</span>
+  <span aria-current="page">{{ page.title }}</span>
+</nav>
+
+<section class="topic-banner world-{{ page.subject }}">
+  <img class="pixel-icon" src="{{ root }}assets/img/icons/{{ page.subject }}.svg" alt="" width="96" height="96">
+  <div>
+    <p class="eyebrow">Year {{ page.year }} · World {{ world_no }}</p>
+    <h1>{{ page.title }}</h1>
+    <p class="tagline">{{ page.tagline }}</p>
+  </div>
+</section>
+
+<article class="content panel">
+  {{ content }}
+</article>
+
+<nav class="world-nav" aria-label="Other worlds">
+  {%- if prev_i >= 0 -%}
+    {%- assign p = topics[prev_i] -%}
+    <a class="btn" href="{{ root }}{{ p.url | remove_first: '/' }}">◀ {{ p.title }}</a>
+  {%- else -%}<span></span>{%- endif -%}
+  <a class="btn btn-ghost" href="{{ root }}year{{ page.year }}/index.html">Level select</a>
+  {%- if next_i < topics.size -%}
+    {%- assign n = topics[next_i] -%}
+    <a class="btn" href="{{ root }}{{ n.url | remove_first: '/' }}">{{ n.title }} ▶</a>
+  {%- else -%}<span></span>{%- endif -%}
+</nav>

@@ -1,0 +1,14 @@
+{%- if page.vocab -%}
+<section class="vocab" aria-labelledby="vocab-title">
+  <h2 id="vocab-title">Power-up words</h2>
+  <p class="vocab-hint">Learn these key words to level up. Some of them could be in the daily Science Bee!</p>
+  <dl class="vocab-grid">
+    {%- for v in page.vocab %}
+    <div class="vocab-card">
+      <dt>{{ v.term }}</dt>
+      <dd>{{ v.def }}</dd>
+    </div>
+    {%- endfor %}
+  </dl>
+</section>
+{%- endif -%}

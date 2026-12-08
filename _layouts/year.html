@@ -1,0 +1,31 @@
+---
+layout: default
+---
+{%- include root.html -%}
+{%- assign topics = site.pages | where: "layout", "topic" | where: "year", page.year | sort: "order" -%}
+<section class="level-banner">
+  <p class="eyebrow blink-slow">Level select</p>
+  <h1><span class="level-word">Year</span> <span class="level-num">{{ page.year }}</span></h1>
+  <p class="tagline">{{ page.tagline }}</p>
+</section>
+
+<section class="world-select" aria-labelledby="worlds-title">
+  <h2 id="worlds-title" class="section-title">Choose your world</h2>
+  <ul class="world-grid">
+    {%- for t in topics %}
+    <li>
+      <a class="world-card world-{{ t.subject }}" href="{{ root }}{{ t.url | remove_first: '/' }}">
+        <span class="world-num">World {{ forloop.index }}</span>
+        <img class="pixel-icon" src="{{ root }}assets/img/icons/{{ t.subject }}.svg" alt="" width="64" height="64">
+        <span class="world-name">{{ t.title }}</span>
+        <span class="world-tag">{{ t.tagline }}</span>
+        <span class="press-start">Press start ▶</span>
+      </a>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
+
+<section class="content panel">
+  {{ content }}
+</section>

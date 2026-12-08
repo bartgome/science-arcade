@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+{%- include root.html -%}
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.url == '/' or page.url == '/index.html' %}{{ site.title }}: {{ site.tagline }}{% else %}{% if page.year and page.layout == 'topic' %}Year {{ page.year }} {% endif %}{{ page.title }} | {{ site.title }}{% endif %}</title>
+  <meta name="description" content="{{ page.tagline | default: site.description | escape }}">
+  <meta name="theme-color" content="#0d0b26">
+  <link rel="icon" href="{{ root }}assets/img/icons/bee.svg" type="image/svg+xml">
+  <link rel="preload" href="{{ root }}assets/fonts/press-start-2p-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ root }}assets/css/arcade.css">
+  <script>
+    // Apply saved "easy-read text" choice before the page draws.
+    try { if (localStorage.getItem('sa-easyread') === '1') document.documentElement.classList.add('easy-read'); } catch (e) {}
+  </script>
+</head>
+<body class="page-{{ page.layout | default: 'default' }}{% if page.subject %} world-{{ page.subject }}{% endif %}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="logo" href="{{ root }}index.html">
+      <img src="{{ root }}assets/img/icons/bee.svg" alt="" width="40" height="40">
+      <span>{{ site.title }}</span>
+    </a>
+    <nav class="site-nav" aria-label="Year levels">
+      <a href="{{ root }}index.html"{% if page.url == '/' or page.url == '/index.html' %} aria-current="page"{% endif %}>Home</a>
+      {%- for y in site.years %}
+      <a href="{{ root }}year{{ y }}/index.html"{% if page.year == y %} aria-current="page"{% endif %}>Y{{ y }}</a>
+      {%- endfor %}
+    </nav>
+  </header>
+
+  <main id="main">
+    {{ content }}
+  </main>
+
+  <footer class="site-footer">
+    <p>{% if site.school != "" %}{{ site.school }} · {% endif %}{{ site.title }} · No logins, no tracking. Your puzzle progress is saved only on this device.</p>
+    <button type="button" class="btn btn-small" id="easy-read-toggle" aria-pressed="false">Easy-read text: <span>OFF</span></button>
+  </footer>
+  <script src="{{ root }}assets/js/site.js"></script>
+  {%- if page.scripts %}
+  {%- for s in page.scripts %}
+  <script src="{{ root }}{{ s }}"></script>
+  {%- endfor %}
+  {%- endif %}
+</body>
+</html>
