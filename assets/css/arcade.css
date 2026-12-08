@@ -277,6 +277,15 @@ main {
   margin: 36px 0 20px;
 }
 .section-title::before, .section-title::after { content: " ★ "; color: var(--pink); }
+/* "Choose your world": pixel joysticks instead of stars (48px = 3x the 16px grid) */
+.section-title.joystick::before, .section-title.joystick::after {
+  content: ""; display: inline-block; width: 48px; height: 48px; margin: 0 14px; vertical-align: -8px;
+  background: url(../img/icons/joystick.svg) center / contain no-repeat;
+  image-rendering: pixelated;
+}
+@media (max-width: 560px) {
+  .section-title.joystick::before, .section-title.joystick::after { width: 32px; height: 32px; margin: 0 8px; vertical-align: -4px; }
+}
 
 /* ---------- Year select (home) ---------- */
 .year-grid, .world-grid {
