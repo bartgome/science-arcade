@@ -329,15 +329,35 @@ main {
 .world-select { margin-bottom: 36px; }
 .world-card {
   --b: var(--c);
-  height: 100%;
-  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
-  padding: 20px 14px 18px;
+  height: calc(100% - var(--px) * 2);
+  display: flex; flex-direction: column;
   margin: var(--px);
+  text-align: center;
   text-decoration: none;
   color: var(--ink);
   background: var(--panel);
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--c) 22%, var(--panel)) 0 45%, var(--panel) 45%);
   transition: transform 80ms steps(2);
+}
+/* Tinted top (number, icon, title) and plain bottom (description, press start).
+   The tint grows with the title, so a two-line title stays inside it. */
+.world-head {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 20px 14px 14px;
+  background: var(--panel-2);
+  background: color-mix(in srgb, var(--c) 22%, var(--panel));
+}
+.world-body {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 12px 14px 18px;
+}
+/* Cards in the same row share row heights, so every tinted top in a row ends on the
+   same line, tall enough for the longest title. One-line titles sit in the middle. */
+@supports (grid-template-rows: subgrid) {
+  .world-grid { row-gap: 0; margin-bottom: -24px; }
+  .world-grid > li { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; margin-bottom: 24px; }
+  .world-card { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; height: auto; }
+  .world-name { flex: 1; display: flex; align-items: center; justify-content: center; }
 }
 .world-card:hover { color: var(--ink); transform: translateY(-6px); }
 .world-card:hover .pixel-icon { animation: bob .6s steps(2) infinite; }

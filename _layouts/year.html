@@ -15,11 +15,15 @@ layout: default
     {%- for t in topics %}
     <li>
       <a class="world-card world-{{ t.subject }}" href="{{ root }}{{ t.url | remove_first: '/' }}">
-        <span class="world-num">World {{ forloop.index }}</span>
-        <img class="pixel-icon" src="{{ root }}assets/img/icons/{{ t.subject }}.svg" alt="" width="64" height="64">
-        <span class="world-name">{{ t.title }}</span>
-        <span class="world-tag">{{ t.tagline }}</span>
-        <span class="press-start">Press start ▶</span>
+        <span class="world-head">
+          <span class="world-num">World {{ forloop.index }}</span>
+          <img class="pixel-icon" src="{{ root }}assets/img/icons/{{ t.subject }}.svg" alt="" width="64" height="64">
+          <span class="world-name">{{ t.title }}</span>
+        </span>
+        <span class="world-body">
+          <span class="world-tag">{{ t.tagline }}</span>
+          <span class="press-start">Press start ▶</span>
+        </span>
       </a>
     </li>
     {%- endfor %}
