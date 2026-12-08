@@ -97,6 +97,12 @@ Edit `_config.yml` and change `title:` (and `tagline:` or `school:` if you like)
 - Students can see **Hints** (word counts by first letter and length) and **Yesterday's** answers, with the science word of the day and its definition.
 - Sound effects are off by default. An **Easy-read text** button in the footer switches to a plain font for students who find pixel fonts hard to read.
 
+### The coin intro
+
+The first time a student opens the home page in a browser tab, a short animation plays: a coin drops into an arcade machine and the site "powers on". It lasts under 3 seconds, and a click, tap or key press skips it. It doesn't replay when they come back to the home page in the same tab, and it never plays for anyone whose device is set to reduce motion. To turn it off completely, delete the line `intro: true` from the top of `index.html`.
+
+The rules no longer pop up on the first visit. Students open them with the **How to play** button.
+
 ### How puzzles are made (optional, for the curious or tech-savvy)
 
 The puzzles are pre-built into `assets/js/puzzles.js` by `tools/build-puzzles.mjs`, which:
@@ -123,7 +129,7 @@ With Ruby and Jekyll installed: `jekyll serve`, then open http://localhost:4000.
 
 ## Credits
 
-- Fonts: *Press Start 2P* (CodeMan38) and *Pixelify Sans* (Stefie Justprince), SIL Open Font License. Licence files are in `assets/fonts/`.
+- Fonts: *Jersey 10* and *Jersey 15* by Sarah Cadigan-Fried (The Soft Type Project), SIL Open Font License. The licence file is in `assets/fonts/`.
 - Word list: SCOWL by Kevin Atkinson (via the `wordlist-english` package).
 - Profanity filter: *List of Dirty, Naughty, Obscene, and Otherwise Bad Words* (CC BY 4.0, via the `naughty-words` package).
 - Game inspired by the *Spelling Bee* word-puzzle format. All code, art and puzzles here are original.

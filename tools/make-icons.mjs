@@ -13,6 +13,40 @@ const PALETTE = {
 };
 
 const ICONS = {
+  arcade: `
+.kkkkkkkkkkkkkk.
+.kyyyyyyyyyyyyk.
+.kypyypyypyypyk.
+.kyyyyyyyyyyyyk.
+.kkkkkkkkkkkkkk.
+..kVvvvvvvvvVk..
+..kVkkkkkkkkVk..
+..kVkwcccccKVk..
+..kVkcgccgckVk..
+..kVkcggggckVk..
+..kVkkkkkkkkVk..
+.kkkrrkkkkkkkkk.
+.kvvvkvyvbvpvvk.
+.kkkkkkkkkkkkkk.
+..kVvvvkokvvVk..
+..kkkkkkkkkkkk..`,
+  coin: `
+................
+................
+......kkkk......
+....kkyyyykk....
+...kyywwyyyyk...
+...kwyyooyyyk...
+..kwyyoooyyydk..
+..kwyyyooyyydk..
+..kyyyyooyyydk..
+..kyyyyooyyydk..
+...kyyooooydk...
+...kyyyyyyddk...
+....kkddddkk....
+......kkkk......
+................
+................`,
   bee: `
 ................
 ....k......k....
@@ -123,7 +157,7 @@ for (const [name, grid] of Object.entries(ICONS)) {
   let rects = '';
   rows.forEach((row, y) => {
     [...row].forEach((ch, x) => {
-      const col = PALETTE[ch] || (ch === 'L' ? PALETTE.l : ch === 'i' ? PALETTE.C : null);
+      const col = PALETTE[ch] || (ch === 'L' ? PALETTE.l : ch === 'i' ? PALETTE.C : ch === 'K' ? PALETTE.c : null);
       if (col) rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${col}"/>`;
     });
   });

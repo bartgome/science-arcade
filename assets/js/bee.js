@@ -551,11 +551,6 @@
     setInterval(checkNewDay, 15000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) checkNewDay(); });
     window.addEventListener('focus', checkNewDay);
-
-    if (!store.get('sb-seen-help', false)) {
-      store.set('sb-seen-help', true);
-      setTimeout(function () { openDialog('dlg-help'); }, 400);
-    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
