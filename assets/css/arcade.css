@@ -376,46 +376,71 @@ main {
   gap: 0;
   overflow: hidden;
   margin: 0 calc(-1 * clamp(8px, 3vw, 24px)); /* bleed to the screen edge so side worlds peek in */
-  padding: 10px 0 18px;
+  padding: 2px 0 10px;
   touch-action: pan-y;
 }
+.is-carousel .world-grid.is-dragging { cursor: grabbing; }
+/* Each world's place is set by a few variables, so one smooth transition carries it
+   anywhere: centre, either side (small, turned towards the middle, faded at the edge)
+   or parked out of sight at +/-2. --drag lets a finger pull the whole row on phones. */
 .is-carousel .world-grid > li {
+  --x: 0%; --s: .55; --ry: 0deg; --o: 0; --mp: 50%;
   grid-area: 1 / 1;
   display: block;
   justify-self: center;
-  width: min(360px, 74vw);
+  width: min(376px, calc(74vw + 16px));
   margin: 0;
+  padding: 8px; /* keeps each card's pixel shadow inside the fade mask */
   position: relative;
   z-index: 1;
-  opacity: 0;
+  opacity: var(--o);
   visibility: hidden;
-  transform: scale(.6);
-  transition: transform .24s steps(4), opacity .24s steps(4), visibility 0s .24s;
+  transform: translateX(var(--drag, 0px)) translateX(var(--x)) scale(var(--s)) perspective(900px) rotateY(var(--ry));
+  /* One wide mask with soft ends: sliding it shows a fade on the left, none, or on the right */
+  -webkit-mask: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent) var(--mp) 0 / 300% 100% no-repeat;
+  mask: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent) var(--mp) 0 / 300% 100% no-repeat;
+  transition:
+    transform .55s cubic-bezier(.3, 1.22, .45, 1),
+    opacity .45s ease,
+    -webkit-mask-position .55s cubic-bezier(.25, 1, .4, 1),
+    mask-position .55s cubic-bezier(.25, 1, .4, 1),
+    visibility 0s .55s;
 }
 .is-carousel .world-grid > li[data-pos="0"],
 .is-carousel .world-grid > li[data-pos="-1"],
 .is-carousel .world-grid > li[data-pos="1"] {
   visibility: visible;
-  transition: transform .24s steps(4), opacity .24s steps(4), visibility 0s;
+  transition-delay: 0s;
 }
-.is-carousel .world-grid > li[data-pos="0"] { z-index: 3; opacity: 1; transform: none; }
-.is-carousel .world-grid > li[data-pos="-1"],
-.is-carousel .world-grid > li[data-pos="1"] { z-index: 2; opacity: .6; }
-.is-carousel .world-grid > li[data-pos="-1"] {
-  transform: translateX(-90%) scale(.76);
-  /* fades out towards the edge in pixel-y bands */
-  -webkit-mask-image: linear-gradient(to right, transparent 0 12%, rgba(0,0,0,.3) 12% 26%, rgba(0,0,0,.65) 26% 40%, #000 40%);
-  mask-image: linear-gradient(to right, transparent 0 12%, rgba(0,0,0,.3) 12% 26%, rgba(0,0,0,.65) 26% 40%, #000 40%);
-}
-.is-carousel .world-grid > li[data-pos="1"] {
-  transform: translateX(90%) scale(.76);
-  -webkit-mask-image: linear-gradient(to left, transparent 0 12%, rgba(0,0,0,.3) 12% 26%, rgba(0,0,0,.65) 26% 40%, #000 40%);
-  mask-image: linear-gradient(to left, transparent 0 12%, rgba(0,0,0,.3) 12% 26%, rgba(0,0,0,.65) 26% 40%, #000 40%);
-}
-.is-carousel .world-grid > li[data-pos="-2"] { transform: translateX(-150%) scale(.6); }
-.is-carousel .world-grid > li[data-pos="2"] { transform: translateX(150%) scale(.6); }
+.is-carousel .world-grid > li[data-pos="0"]  { --x: 0%; --s: 1; --o: 1; z-index: 3; }
+.is-carousel .world-grid > li[data-pos="-1"] { --x: -88%; --s: .78; --ry: 16deg; --o: .62; --mp: 2.5%; z-index: 2; }
+.is-carousel .world-grid > li[data-pos="1"]  { --x: 88%; --s: .78; --ry: -16deg; --o: .62; --mp: 97.5%; z-index: 2; }
+.is-carousel .world-grid > li[data-pos="-2"] { --x: -160%; --s: .55; --ry: 34deg; --mp: 0%; }
+.is-carousel .world-grid > li[data-pos="2"]  { --x: 160%; --s: .55; --ry: -34deg; --mp: 100%; }
 .is-carousel .world-grid > li[data-pos="-1"]:hover,
-.is-carousel .world-grid > li[data-pos="1"]:hover { opacity: .85; }
+.is-carousel .world-grid > li[data-pos="1"]:hover { --o: .9; }
+.is-carousel .world-grid.no-slide > li { transition: none; }
+
+/* When a world lands in the centre: its icon hops and a shine sweeps across the card */
+.is-carousel .world-card { position: relative; overflow: hidden; transition: transform .2s ease; }
+.is-carousel .world-card::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.13) 40%, rgba(255,255,255,.2) 46%, rgba(255,255,255,.13) 52%, transparent 62%);
+  transform: translateX(-110%);
+}
+.is-carousel [data-pos="0"] .world-card::after { animation: card-shine .9s ease-out .3s; }
+.is-carousel [data-pos="0"] .world-card .pixel-icon { animation: icon-land .7s ease-out .25s; }
+.is-carousel [data-pos="0"] .world-card:hover .pixel-icon { animation: bob .6s steps(2) infinite; }
+.is-carousel [data-pos="0"] .world-num { animation: num-flash .6s steps(1) .3s; }
+@keyframes card-shine { to { transform: translateX(110%); } }
+@keyframes icon-land {
+  0%   { transform: none; }
+  30%  { transform: translateY(-16px) scale(1.08); }
+  55%  { transform: translateY(0) scale(1.06, .94); }
+  72%  { transform: translateY(-5px) scale(1); }
+  100% { transform: none; }
+}
+@keyframes num-flash { 0%, 50% { color: var(--ink); } 25%, 75% { color: var(--c); } }
 
 .is-carousel .world-card { display: flex; height: calc(100% - var(--px) * 2); }
 .is-carousel .world-head { gap: 8px; padding: 20px 18px 12px; }
@@ -441,13 +466,16 @@ main {
   width: 28px; height: 28px; padding: 0;
   display: grid; place-items: center;
   border: 0; background: none; cursor: pointer;
+  transition: width .35s cubic-bezier(.3, 1.4, .5, 1);
 }
 .pip::before {
-  content: ""; width: 14px; height: 14px;
+  content: ""; width: calc(100% - 14px); height: 14px;
   box-shadow: inset 0 0 0 3px var(--c);
   opacity: .55;
+  transition: background-color .3s ease, opacity .3s ease, box-shadow .3s ease;
 }
 .pip:hover::before { opacity: 1; }
+.pip[aria-current="true"] { width: 48px; } /* the current world's dot stretches into a bar */
 .pip[aria-current="true"]::before { background: var(--c); opacity: 1; box-shadow: 3px 3px 0 var(--shadow); }
 
 .joy { position: relative; display: flex; justify-content: center; padding: 0 56px; }

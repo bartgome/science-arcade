@@ -6,7 +6,7 @@ A retro, arcade-style science website for Years 7 to 10, with a **Daily Science 
 - **A new puzzle every midnight**, using the student's own device clock. There's no server: each day's puzzle is picked from the date.
 - **The longest word each day is always a science word.** Science words earn bonus points and show a definition, with a link to the topic page where students learn it.
 - Pages for **Year 7** (Introduction to Science, Chemistry, Biology, Physics, Earth & Space) and **Years 8 to 10** (Chemistry, Biology, Physics, Earth & Space). The overviews are drafted to align with the Australian Curriculum v9.
-- **Choose your world with a joystick.** Each year page shows one world at a time, with its neighbours faded at either side. Students click either side of the pixel joystick, press the ◀ ▶ arrow keys, swipe on a phone, or tap a dot to jump, and it loops round from the last world back to World 1. Enter (or a click on the middle card) starts that world. To link straight to a world, add `#world-3` (for example) to the year page's address.
+- **Choose your world with a joystick.** Each year page shows one world at a time, with its neighbours faded at either side. Students click either side of the pixel joystick, press the ◀ ▶ arrow keys, drag or swipe on a phone, or tap a dot to jump. The worlds glide round in a loop from the last world back to World 1. Enter (or a click on the middle card) starts that world. To link straight to a world, add `#world-3` (for example) to the year page's address.
 
 > **Please check the drafted content.** The overviews, goals and vocabulary were written to match the AC v9 Science Understanding topics for each year. Compare them with your school's scope and sequence and edit them freely.
 
