@@ -10,7 +10,7 @@ layout: default
 </section>
 
 <section class="world-select" aria-labelledby="worlds-title">
-  <h2 id="worlds-title" class="section-title joystick">Choose your world</h2>
+  <h2 id="worlds-title" class="section-title">Choose your world</h2>
   <ul class="world-grid">
     {%- for t in topics %}
     <li>
@@ -28,7 +28,23 @@ layout: default
     </li>
     {%- endfor %}
   </ul>
+  {%- comment -%} The joystick only appears once worlds.js turns the grid into a carousel. {%- endcomment %}
+  <div class="world-controls" hidden>
+    <div class="joy">
+      <img class="joy-stick" src="{{ root }}assets/img/icons/joystick.svg" alt="" width="96" height="96" data-left="{{ root }}assets/img/icons/joystick-left.svg" data-right="{{ root }}assets/img/icons/joystick-right.svg">
+      <button class="joy-btn joy-prev" type="button" aria-label="Previous world"><img src="{{ root }}assets/img/icons/arrow.svg" alt="" width="24" height="44"></button>
+      <button class="joy-btn joy-next" type="button" aria-label="Next world"><img src="{{ root }}assets/img/icons/arrow.svg" alt="" width="24" height="44"></button>
+    </div>
+    <div class="world-pips" role="group" aria-label="Jump to a world">
+      {%- for t in topics %}
+      <button class="pip world-{{ t.subject }}" type="button" aria-label="World {{ forloop.index }}: {{ t.title }}"></button>
+      {%- endfor %}
+    </div>
+    <p class="joy-hint"><span class="hint-keys">Joystick or <kbd>◀</kbd> <kbd>▶</kbd> to explore · <kbd>Enter</kbd> to start</span><span class="hint-touch">Swipe or tap the joystick to explore</span></p>
+    <p class="sr-only" aria-live="polite" data-world-status></p>
+  </div>
 </section>
+<script src="{{ root }}assets/js/worlds.js"></script>
 
 <section class="content panel">
   {{ content }}

@@ -167,6 +167,54 @@ kyyyyyyyydkkVk..
 .kVVVVVVVVVVVVk.
 ..kkkkkkkkkkkk..
 ................`,
+  // Tilted frames, shown for a moment when the joystick is pushed (same base as above)
+  'joystick-left': `
+................
+...kkkk.........
+..kwpppk........
+..kppppk........
+..kppPPk........
+...kkkk.........
+....klsk........
+.....klsk.......
+..kkkkksskkkkk..
+.kvwvvvvvvvvvvk.
+.kvyyvvvvvvccvk.
+.kvoovvvvvvCCvk.
+.kvvvvvvvvvvvvk.
+.kVVVVVVVVVVVVk.
+..kkkkkkkkkkkk..
+................`,
+  'joystick-right': `
+................
+.........kkkk...
+........kwpppk..
+........kppppk..
+........kppPPk..
+.........kkkk...
+........klsk....
+.......klsk.....
+..kkkkksskkkkk..
+.kvwvvvvvvvvvvk.
+.kvyyvvvvvvccvk.
+.kvoovvvvvvCCvk.
+.kvvvvvvvvvvvvk.
+.kVVVVVVVVVVVVk.
+..kkkkkkkkkkkk..
+................`,
+  // Arrow beside the joystick (6x11); CSS flips it to point left
+  arrow: `
+k.....
+kk....
+kwk...
+kyyk..
+kyyyk.
+kyyyyk
+kyydk.
+kydk..
+kdk...
+kk....
+k.....`,
   // Marks a science word in the found-words list (9x9)
   sparkle: `
 ....g....
@@ -353,7 +401,7 @@ kCCCCVvkkvVPPPPk
 
 for (const [name, grid] of Object.entries(ICONS)) {
   const rows = grid.trim().split('\n').map((r) => r.trim());
-  const size = rows.length; // square grids: 16x16 for most icons
+  const h = rows.length, w = Math.max(...rows.map((r) => r.length)); // most icons are 16x16
   let rects = '';
   rows.forEach((row, y) => {
     [...row].forEach((ch, x) => {
@@ -361,7 +409,7 @@ for (const [name, grid] of Object.entries(ICONS)) {
       if (col) rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${col}"/>`;
     });
   });
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size * 4}" height="${size * 4}" shape-rendering="crispEdges">${rects}</svg>\n`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w * 4}" height="${h * 4}" shape-rendering="crispEdges">${rects}</svg>\n`;
   fs.writeFileSync(path.join(OUT, `${name}.svg`), svg);
 }
 console.log('icons written to', OUT);
