@@ -24,7 +24,7 @@
     ['Atom', 0], ['Molecule', 0.02], ['Cell', 0.05], ['Organism', 0.08], ['Ecosystem', 0.15],
     ['Planet', 0.25], ['Star', 0.40], ['Galaxy', 0.50], ['Universe', 0.70]
   ];
-  var TOP_RANK = 'Science Bee';
+  var TOP_RANK = 'Multiverse';
 
   // ---------- storage (fails silently if blocked) ----------
   var store = {
@@ -263,7 +263,7 @@
 
     var after = rankIndex(score());
     if (found.length === P.answers.length) {
-      setTimeout(function () { message('SCIENCE BEE! You found every word!', 'pangram', 5000); confetti(); }, 1200);
+      setTimeout(function () { message('MULTIVERSE! You found every word!', 'pangram', 5000); confetti(); }, 1200);
     } else if (after > before && after > 0) {
       setTimeout(function () { message('Rank up: ' + RANKS[after][0] + '!', 'good', 2400); }, pang || sci ? 2300 : 1200);
     }
