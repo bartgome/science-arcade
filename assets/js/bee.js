@@ -277,12 +277,20 @@
     for (var i = 0; i < RANKS.length; i++) if (s >= threshold(i)) idx = i;
     return idx;
   }
+  // Rank pictures live next to the one in the page: assets/img/icons/rank-<name>.svg
+  function rankIcon(name) {
+    var img = $('rank-icon'), base = img ? img.getAttribute('src').replace(/[^\/]*$/, '') : 'assets/img/icons/';
+    return base + 'rank-' + name.toLowerCase().replace(/\s+/g, '-') + '.svg';
+  }
   function renderRank() {
     var s = score();
     var idx = rankIndex(s);
     var complete = found.length === P.answers.length;
+    var name = complete ? TOP_RANK : RANKS[idx][0];
     $('score').textContent = s;
-    $('rank-name').textContent = complete ? TOP_RANK : RANKS[idx][0];
+    $('rank-name').textContent = name;
+    var icon = $('rank-icon'), src = rankIcon(name);
+    if (icon && icon.getAttribute('src') !== src) icon.setAttribute('src', src);
     // The boxes are evenly spaced, one per rank. The bar fills part of the way to the next
     // box according to the points scored since the last rank, so every point shows.
     var last = RANKS.length - 1, part = 1, next = '';
@@ -326,7 +334,7 @@
     });
     var n = found.length;
     $('found-count').textContent = 'You have found ' + n + ' word' + (n === 1 ? '' : 's');
-    $('found-sci').textContent = sciCount ? '⚗ ' + sciCount + ' science word' + (sciCount === 1 ? '' : 's') : '';
+    $('found-sci').textContent = sciCount ? sciCount + ' science word' + (sciCount === 1 ? '' : 's') : '';
     $('found-empty').hidden = n > 0;
   }
 
@@ -339,7 +347,8 @@
     close.type = 'button'; close.className = 'sci-close'; close.textContent = 'X'; close.setAttribute('aria-label', 'Close');
     close.addEventListener('click', function () { card.hidden = true; });
     var h = document.createElement('h4');
-    h.textContent = isPangram(w) ? '★ Pangram + science word ★' : '⚗ Science word' + (fresh ? ' · +' + BONUS + ' bonus' : '');
+    h.textContent = isPangram(w) ? '★ Pangram + science word ★' : 'Science word' + (fresh ? ' · +' + BONUS + ' bonus' : '');
+    if (!isPangram(w)) h.className = 'is-sci';
     var word = document.createElement('p');
     word.className = 'sci-word'; word.textContent = w;
     card.appendChild(close); card.appendChild(h); card.appendChild(word);
@@ -471,9 +480,9 @@
   function buildRanks() {
     var s = score(), idx = rankIndex(s), complete = found.length === P.answers.length;
     var rows = RANKS.map(function (r, i) {
-      return '<tr' + (!complete && i === idx ? ' class="current"' : '') + '><td>' + r[0] + '</td><td>' + threshold(i) + '</td></tr>';
+      return '<tr' + (!complete && i === idx ? ' class="current"' : '') + '><td><img src="' + rankIcon(r[0]) + '" alt="">' + r[0] + '</td><td>' + threshold(i) + '</td></tr>';
     });
-    rows.push('<tr' + (complete ? ' class="current"' : '') + '><td>' + TOP_RANK + ' (find every word!)</td><td>' + maxScore + '</td></tr>');
+    rows.push('<tr' + (complete ? ' class="current"' : '') + '><td><img src="' + rankIcon(TOP_RANK) + '" alt="">' + TOP_RANK + ' (find every word!)</td><td>' + maxScore + '</td></tr>');
     $('ranks-table').innerHTML = rows.reverse().join('');
   }
 

@@ -95,9 +95,11 @@ Edit `_config.yml` and change `title:` (and `tagline:`, which shows in the brows
 - A yellow "Resets in" countdown next to the title shows how long until the next puzzle (midnight on the student's device).
 - Rules are like the NYT Spelling Bee. Words have 4 or more letters, must use the centre letter, and letters can repeat. There's no letter S, which stops plurals filling the list. Pangrams use all 7 letters.
 - Scoring: 4-letter words = 1 point, longer words = 1 point per letter, pangram +7, **science word +3**.
-- Ranks go from **Atom → Molecule → Cell → Organism → Ecosystem → Planet → Star → Galaxy → Universe**, and finding every word earns **Science Bee**.
+- Ranks go from **Atom → Molecule → Cell → Organism → Ecosystem → Planet → Star → Galaxy → Universe**, and finding every word earns **Science Bee**. Each rank has its own pixel icon, shown in the progress bar and the Rankings list.
+- Science words show in green with a little green sparkle; click one in the list to see its definition.
 - Students can see **Hints** (word counts by first letter and length) and **Yesterday's** answers, with the science word of the day and its definition.
 - Sound effects are off by default.
+- All the pixel icons (subjects, ranks, sparkle, logo) are drawn from text grids in `tools/make-icons.mjs`. Edit a grid and run `node tools/make-icons.mjs` to redraw them.
 
 ### The coin intro
 

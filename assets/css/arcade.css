@@ -511,6 +511,7 @@ main {
   text-align: left;
 }
 .bee-rank:hover { --b: var(--yellow); }
+.rank-icon { flex: none; width: 32px; height: 32px; margin-right: -4px; image-rendering: pixelated; }
 .rank-name {
   font-family: var(--font-display);
   font-size: 1.45rem;
@@ -659,7 +660,14 @@ main {
   font: inherit; color: var(--green); background: none; border: 0; padding: 0; cursor: pointer;
   text-transform: capitalize; text-decoration: underline dotted; text-underline-offset: 4px;
 }
-.found-list li.sci::after { content: " ⚗"; color: var(--green); font-size: .9em; }
+/* Green pixel sparkle marks science words (list, count, card and yesterday's list) */
+.found-list li.sci::after, .y-list li.sci::after, .found-sci:not(:empty)::before, .sci-card h4.is-sci::before {
+  content: ""; display: inline-block; width: 18px; height: 18px; vertical-align: -1px;
+  background: url(../img/icons/sparkle.svg) center / contain no-repeat;
+  image-rendering: pixelated;
+}
+.found-list li.sci::after, .y-list li.sci::after { margin-left: 8px; }
+.found-sci:not(:empty)::before, .sci-card h4.is-sci::before { margin-right: 8px; }
 .found-list li.pangram, .found-list li.pangram button { color: var(--yellow); font-weight: 700; }
 .found-list li.new { animation: pop .3s steps(3); }
 .found-empty { color: var(--muted); font-size: 1.3rem; }
@@ -689,7 +697,9 @@ main {
 .ranks-table td { padding: 6px 4px; border-bottom: 2px solid rgba(179,172,223,.25); }
 .ranks-table td:last-child { text-align: right; font-family: var(--font-display); font-size: 1.35rem; }
 .ranks-table tr.current td { color: var(--yellow); }
-.ranks-table tr.current td:first-child::before { content: "▶ "; }
+.ranks-table img { width: 28px; height: 28px; margin-right: 10px; vertical-align: middle; image-rendering: pixelated; }
+.ranks-table td:first-child { position: relative; padding-left: 30px; }
+.ranks-table tr.current td:first-child::before { content: "▶"; position: absolute; left: 4px; top: 50%; transform: translateY(-50%); }
 
 .hint-grid { border-collapse: collapse; margin: 8px 0 14px; font-family: var(--font-display); font-size: 1.3rem; }
 .hint-grid th, .hint-grid td { border: 2px solid rgba(179,172,223,.4); padding: 3px 8px; text-align: center; min-width: 2.4em; }
