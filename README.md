@@ -90,7 +90,9 @@ Edit `_config.yml` and change `title:` (and `tagline:`, which shows in the brows
 
 ## 3. The Daily Science Bee
 
-- Puzzle #1 was 1 December 2026. There are **551 puzzles**, so they won't repeat until **June 2028**, after which the cycle starts again.
+- Puzzle #1 was 1 December 2026. There are **730 different puzzles** (two years), so the cycle doesn't start again until **30 November 2028**.
+- They're built from **214 different hives** (sets of 7 letters) and 218 science words. Every hive is used once before any comes back: no letters repeat in the first 214 days, after that a hive never returns within about 5 months, and a returning hive always has a different centre letter.
+- A countdown under the date shows how long until the next puzzle (midnight on the student's device).
 - Rules are like the NYT Spelling Bee. Words have 4 or more letters, must use the centre letter, and letters can repeat. There's no letter S, which stops plurals filling the list. Pangrams use all 7 letters.
 - Scoring: 4-letter words = 1 point, longer words = 1 point per letter, pangram +7, **science word +3**.
 - Ranks go from **Atom → Molecule → Cell → Organism → Ecosystem → Planet → Star → Galaxy → Universe**, and finding every word earns **Science Bee**.
@@ -110,6 +112,7 @@ The puzzles are pre-built into `assets/js/puzzles.js` by `tools/build-puzzles.mj
 1. uses a common-words Australian English word list (SCOWL) and removes rude or offensive words (a built-in list plus an open-source profanity list)
 2. collects science words from every one-word vocabulary term on the topic pages plus `tools/science-words.txt`
 3. keeps only puzzles whose longest word is a science word. A few uncommon everyday words that are longer than the science word are left out of that day's list.
+4. orders them so hives don't repeat for as long as possible.
 
 To rebuild the puzzles after adding science words, you need [Node.js](https://nodejs.org) on a computer:
 
@@ -121,7 +124,7 @@ npm run build-puzzles
 
 Then commit the updated `assets/js/puzzles.js`. To block a word, add it to `tools/blocklist.txt` and rebuild. (The built-in list is in `tools/blocklist-core.rot13.txt`, encoded so it isn't readable at a glance.)
 
-> Rebuilding changes the puzzle order, so do it during holidays to avoid changing a puzzle students are already playing.
+> Rebuilding keeps every puzzle up to and including tomorrow exactly as it was, and only reorders the days after that. So you can rebuild at any time without changing a puzzle students have played or are playing today.
 
 ## 4. Preview on your own computer (optional)
 

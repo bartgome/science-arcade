@@ -12,8 +12,13 @@
 //     science word that uses all 7 letters (a "pangram"). A puzzle is only
 //     kept if its longest answer(s) are science words, so the longest word
 //     each day is always a science word.
-//  4. Puzzles are put in a fixed order. The website shows puzzle number
+//  4. Puzzles are put in a fixed order (TARGET_DAYS long). Every hive (set of
+//     7 letters) is used once before any hive comes back, and a returning hive
+//     gets a different centre letter. The website shows puzzle number
 //     (days since START_DATE) and loops when it runs out.
+//  5. Puzzles up to and including tomorrow are copied unchanged from the
+//     current assets/js/puzzles.js, so rebuilding never changes a puzzle that
+//     students have already played or are playing today.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,7 +38,7 @@ const MAX_WORDS = 60;              // most answers allowed in a puzzle
 const MAX_SCORE = 260;             // skip puzzles with huge totals
 const EXCLUDE_LETTERS = process.env.EXCL ?? 's'; // like the NYT game: no S (stops plurals)
 const MAX_TRIMMED = Number(process.env.TRIM ?? 4); // max longer non-science words dropped from a puzzle
-const MIN_GAP_DAYS = 40;           // same science word can't repeat within this many days
+const MIN_GAP_DAYS = 150;          // the same hive (7 letters) can't come back within this many days
 const TARGET_DAYS = 730;           // length of the schedule before it loops
 const SCIENCE_BONUS = 3;           // extra points for science words
 const SEED = 20261201;
@@ -140,40 +145,84 @@ for (const pw of pangramWords) {
 const missingDefs = [...new Set(candidates.map((c) => c.word))].filter((w) => !science.get(w).d).sort();
 
 // 4. Schedule ---------------------------------------------------------------
+const rot13 = (s) => s.replace(/[a-z]/g, (c) => String.fromCharCode(((c.charCodeAt(0) - 97 + 13) % 26) + 97));
 let seed = SEED;
 const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
-const byWord = new Map();
+const hiveOf = (letters) => [...new Set(letters)].sort().join('');
+const byHive = new Map(); // "aginrtv" -> candidate puzzles using those 7 letters
 for (const c of candidates) {
   if (!science.get(c.word).d) continue; // featured words need a definition
-  if (!byWord.has(c.word)) byWord.set(c.word, []);
-  byWord.get(c.word).push(c);
+  const h = hiveOf(c.word);
+  if (!byHive.has(h)) byHive.set(h, []);
+  byHive.get(h).push(c);
 }
-for (const list of byWord.values()) list.sort(() => rand() - 0.5);
+for (const [h, list] of byHive) {
+  list.sort(() => rand() - 0.5);
+  // Words with the same letters (like altitude/latitude) give identical puzzles
+  // for the same centre letter, so keep one puzzle per centre letter.
+  const seen = new Set();
+  byHive.set(h, list.filter((c) => !seen.has(c.centre) && seen.add(c.centre)));
+}
 
+// Keep puzzles that have already been played (and today's and tomorrow's).
 const schedule = [];
-const lastUsed = new Map();
-const useCount = new Map();
-const totalAvailable = [...byWord.values()].reduce((s, l) => s + l.length, 0);
-const days = Math.min(TARGET_DAYS, totalAvailable);
-for (let day = 0; day < days; day++) {
-  // Prefer the least-used words that haven't appeared recently.
-  const left = [...byWord.entries()].filter(([, l]) => l.length);
-  if (!left.length) break;
-  let choices = left.filter(([w]) => (day - (lastUsed.get(w) ?? -1e9)) >= MIN_GAP_DAYS);
-  if (!choices.length) { // nothing fresh: use the word seen longest ago
-    const oldest = Math.min(...left.map(([w]) => lastUsed.get(w) ?? -1e9));
-    choices = left.filter(([w]) => (lastUsed.get(w) ?? -1e9) === oldest);
+const lastUsed = new Map();   // hive -> day it was last used
+const useCount = new Map();   // hive -> times used
+const centresUsed = new Map(); // hive -> centre letters already used
+const use = (h, centre, day) => {
+  lastUsed.set(h, day);
+  useCount.set(h, (useCount.get(h) || 0) + 1);
+  if (!centresUsed.has(h)) centresUsed.set(h, new Set());
+  centresUsed.get(h).add(centre);
+};
+const OUT_FILE = path.join(ROOT, 'assets/js/puzzles.js');
+let kept = 0;
+if (fs.existsSync(OUT_FILE)) {
+  const old = JSON.parse(fs.readFileSync(OUT_FILE, 'utf8').replace(/^[\s\S]*?window\.SCIENCE_BEE = /, '').replace(/;\s*$/, ''));
+  if (old.start === START_DATE) {
+    const [y, m, d] = START_DATE.split('-').map(Number);
+    const now = new Date();
+    const today = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(y, m - 1, d)) / 864e5);
+    kept = Math.max(0, Math.min(old.puzzles.length, today + 2));
+    for (let day = 0; day < kept; day++) {
+      const [letters, answers, featured] = old.puzzles[day];
+      const word = rot13(featured);
+      const p = { word, centre: letters[0], others: [...letters.slice(1)], answers: rot13(answers).split(' '), kept: true };
+      if (!science.has(word)) science.set(word, old.science[featured] || {});
+      schedule.push(p);
+      use(hiveOf(letters), p.centre, day);
+      // don't schedule the identical puzzle again
+      const h = hiveOf(letters);
+      if (byHive.has(h)) byHive.set(h, byHive.get(h).filter((c) => c.centre !== p.centre));
+    }
   }
-  const minUse = Math.min(...choices.map(([w]) => useCount.get(w) || 0));
-  const fresh = choices.filter(([w]) => (useCount.get(w) || 0) === minUse);
-  const [w, list] = fresh[Math.floor(rand() * fresh.length)];
-  schedule.push(list.shift());
-  lastUsed.set(w, day);
-  useCount.set(w, (useCount.get(w) || 0) + 1);
+}
+
+const totalAvailable = [...byHive.values()].reduce((s, l) => s + l.length, 0) + kept;
+const days = Math.min(TARGET_DAYS, totalAvailable);
+for (let day = schedule.length; day < days; day++) {
+  // Use every hive once before any hive is used again, never within
+  // MIN_GAP_DAYS of its last appearance if that can be helped.
+  const left = [...byHive.entries()].filter(([, l]) => l.length);
+  if (!left.length) break;
+  let choices = left.filter(([h]) => (day - (lastUsed.get(h) ?? -1e9)) >= MIN_GAP_DAYS);
+  if (!choices.length) { // nothing fresh: use the hive seen longest ago
+    const oldest = Math.min(...left.map(([h]) => lastUsed.get(h) ?? -1e9));
+    choices = left.filter(([h]) => (lastUsed.get(h) ?? -1e9) === oldest);
+  }
+  const minUse = Math.min(...choices.map(([h]) => useCount.get(h) || 0));
+  const fresh = choices.filter(([h]) => (useCount.get(h) || 0) === minUse);
+  const [h, list] = fresh[Math.floor(rand() * fresh.length)];
+  // A returning hive gets a centre letter it hasn't had before.
+  const done = centresUsed.get(h) || new Set();
+  let i = list.findIndex((c) => !done.has(c.centre));
+  if (i < 0) i = 0;
+  const [pick] = list.splice(i, 1);
+  schedule.push(pick);
+  use(h, pick.centre, day);
 }
 
 // 5. Write output -------------------------------------------------------------
-const rot13 = (s) => s.replace(/[a-z]/g, (c) => String.fromCharCode(((c.charCodeAt(0) - 97 + 13) % 26) + 97));
 const usedScience = {};
 for (const p of schedule) for (const w of p.answers) if (science.has(w)) usedScience[rot13(w)] = science.get(w);
 
@@ -185,13 +234,16 @@ const data = {
   science: usedScience,
 };
 const out = `/* Generated by tools/build-puzzles.mjs. Do not edit by hand. */\nwindow.SCIENCE_BEE = ${JSON.stringify(data)};\n`;
-fs.writeFileSync(path.join(ROOT, 'assets/js/puzzles.js'), out);
+fs.writeFileSync(OUT_FILE, out);
 
 const counts = schedule.map((p) => p.answers.length);
 console.log(`dictionary words (playable): ${words.length}`);
 console.log(`science words: ${science.size}; 7-letter science pangrams: ${pangramWords.length}`);
 console.log(`viable puzzles: ${candidates.length} from ${new Set(candidates.map((c) => c.word)).size} science words`);
-console.log(`scheduled: ${schedule.length} days, ${byWord.size} different featured words`);
+const hiveDays = new Map(); const gaps = [];
+schedule.forEach((p, i) => { const h = hiveOf([p.centre, ...p.others].join('')); if (hiveDays.has(h)) gaps.push(i - hiveDays.get(h)); hiveDays.set(h, i); });
+console.log(`scheduled: ${schedule.length} days (${kept} kept from the current file), ${hiveDays.size} different hives, ${new Set(schedule.map((p) => p.word)).size} different featured words`);
+console.log(`shortest gap before a hive repeats: ${gaps.length ? Math.min(...gaps) : '-'} days`);
 console.log(`answers per puzzle: min ${Math.min(...counts)}, avg ${(counts.reduce((a, b) => a + b, 0) / counts.length).toFixed(1)}, max ${Math.max(...counts)}`);
 console.log(`output: assets/js/puzzles.js (${(out.length / 1024).toFixed(0)} KB)`);
 if (missingDefs.length) console.log(`\nViable featured words with NO definition (skipped): ${missingDefs.join(', ')}`);

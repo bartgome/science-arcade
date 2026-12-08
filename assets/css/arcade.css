@@ -134,7 +134,7 @@ kbd {
 .num { font-family: var(--font-display); font-weight: 400; font-size: 1.1em; }
 
 /* ---------- Pixel borders (notched corners) ---------- */
-.panel, .btn, .world-card, .year-card, .vocab-card, .dlg, .topic-banner, .sci-card, .bee-rank {
+.panel, .btn, .world-card, .year-card, .vocab-card, .dlg, .topic-banner, .sci-card, .bee-rank, .bee-timer {
   --b: var(--line);
   border: 0;
   box-shadow:
@@ -453,6 +453,25 @@ main {
   text-shadow: 3px 3px 0 var(--shadow);
 }
 .bee-meta { margin: 4px 0 0; color: var(--muted); font-size: 1.25rem; }
+/* Countdown to the next puzzle (local midnight) */
+.bee-timer {
+  --b: var(--purple);
+  display: inline-flex; align-items: baseline; gap: 10px;
+  margin: 14px var(--px) var(--px);
+  padding: 3px 12px 1px;
+  background: var(--bg-2);
+}
+.bee-timer-label { font-size: 1.2rem; color: var(--muted); }
+.bee-timer-time {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  line-height: 1.1;
+  color: var(--yellow);
+  text-shadow: 2px 2px 0 var(--pink);
+}
+/* Fixed-width digits so the timer doesn't wobble as numbers change */
+.bee-timer-time i { display: inline-block; width: .52em; text-align: center; font-style: normal; }
+.bee-timer-time i.sep { width: .32em; }
 .bee-tools { display: flex; flex-wrap: wrap; gap: 4px; }
 
 .bee-rank {
@@ -537,7 +556,7 @@ main {
 .bee-msg span.pangram { background: var(--yellow); }
 .bee-msg span.err { background: var(--ink); }
 
-.hive { width: min(100%, 330px); height: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.hive { width: min(100%, 330px); height: auto; overflow: visible; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .hex { cursor: pointer; outline: none; }
 .hex .hex-shadow { fill: var(--shadow); }
 .hex .hex-edge { fill: #1a1033; }
@@ -726,12 +745,15 @@ main {
   .bee-meta { font-size: 1.15rem; }
   .bee-tools { display: grid; grid-template-columns: repeat(4, auto); gap: 0; }
   .bee-tools .btn-small { font-size: 1rem; padding: 7px 6px 6px; white-space: nowrap; }
-  .bee-meta-extra { display: none; }
   .site-header { padding: 8px 10px; gap: 2px 12px; }
   .site-nav a { padding: 2px 9px 1px; }
   .hero-title { font-size: clamp(2.8rem, 12.5vw, 3.6rem); }
   .bee-rank { margin-top: 14px; padding: 10px; }
   .bee-input { margin-top: 0; }
+  .bee-timer { margin-top: 10px; }
+  /* Float feedback messages over the top of the hive instead of reserving a row for them. */
+  .bee-play { position: relative; }
+  .bee-msg { position: absolute; top: 3.4rem; left: 0; right: 0; z-index: 2; pointer-events: none; }
   .site-header { justify-content: center; }
   .rank-name { min-width: 0; font-size: 1.2rem; }
   .rank-score { font-size: 1.2rem; }

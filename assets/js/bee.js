@@ -522,6 +522,24 @@
     }
   }
 
+  // ---------- countdown to the next puzzle ----------
+  var lastCountdown = '';
+  function tickCountdown() {
+    var now = new Date();
+    var next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1); // local midnight
+    var s = Math.max(0, Math.floor((next - now) / 1000));
+    var text = pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60);
+    if (text !== lastCountdown) {
+      lastCountdown = text;
+      $('bee-countdown').innerHTML = text.split('').map(function (c) {
+        return c === ':' ? '<i class="sep">:</i>' : '<i>' + c + '</i>';
+      }).join('');
+    }
+    checkNewDay();
+    // Run again just after the next whole second.
+    setTimeout(tickCountdown, 1000 - (Date.now() % 1000) + 20);
+  }
+
   // ---------- wire up ----------
   function init() {
     buildHive();
@@ -557,7 +575,7 @@
       else if (e.key === ' ' && !onControl) { shuffle(); e.preventDefault(); }
     });
 
-    setInterval(checkNewDay, 15000);
+    tickCountdown();
     document.addEventListener('visibilitychange', function () { if (!document.hidden) checkNewDay(); });
     window.addEventListener('focus', checkNewDay);
   }

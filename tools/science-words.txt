@@ -380,3 +380,109 @@ tadpole
 tendril
 thymine | One of the four bases in DNA. It always pairs with adenine. | year10/biology.html
 turbulent | Moving in a wild, irregular way, like turbulent air or water.
+
+# ---- Added December 2026: more 7-letter science words so the daily hive
+# ---- letters don't repeat for many months.
+acetylene | A flammable gas that burns with a very hot flame. Welders use it in oxy-acetylene torches. | year9/chemistry.html
+activation | Activation energy is the minimum energy colliding particles need for a reaction to start. | year10/chemistry.html
+aerobic | Using oxygen. Aerobic respiration uses oxygen to release energy from glucose. | year8/biology.html
+alkalinity | How alkaline (basic) a substance is. High alkalinity means a pH above 7. | year9/chemistry.html
+alligator | A large reptile with scaly skin that lays eggs and lives in rivers and swamps. | year7/biology.html
+altitude | Height above sea level. Air pressure drops as altitude increases. | year10/earth-and-space.html
+antiviral | A medicine that fights viruses, for example by stopping them from copying themselves. | year9/biology.html
+avalanche | A huge mass of snow, ice or rock that suddenly slides down a mountainside. | year9/earth-and-space.html
+binomial | Binomial naming gives every species a two-part scientific name: genus then species, like Homo sapiens. | year7/biology.html
+biological | To do with living things. The biological sciences study plants, animals and other organisms. | year7/biology.html
+bipedal | Walking on two legs, like humans and birds. | year7/biology.html
+bitumen | A black, sticky substance separated from crude oil, used to seal roads. | year7/chemistry.html
+blizzard | A severe snowstorm with strong winds and very poor visibility. | year10/earth-and-space.html
+buckyball | A ball-shaped molecule made of 60 carbon atoms: a form of pure carbon. | year10/chemistry.html
+bullfrog | A large frog. Frogs are amphibians: they live in water as tadpoles and on land as adults. | year7/biology.html
+buoyant | Able to float. A buoyant object is pushed upwards by the fluid around it. | year7/physics.html
+calorific | Calorific value is the amount of energy released when a fuel or food is burned. | year8/physics.html
+capacitance | How much electric charge a capacitor can store. It is measured in farads. | year8/physics.html
+capacitor | An electronic part that stores electric charge and releases it quickly, like in a camera flash. | year8/physics.html
+chloroform | A colourless liquid once used to put patients to sleep before surgery. | year9/chemistry.html
+cholera | A disease caused by bacteria in dirty water. Clean water and sewers stopped its spread. | year9/biology.html
+coefficient | In a balanced equation, the number in front of a formula that shows how many particles react. | year9/chemistry.html
+contaminant | An unwanted substance that makes something impure or unsafe, like a pollutant in water. | year7/chemistry.html
+cyclotron | A machine that uses magnets to speed up charged particles along a spiral path. | year9/chemistry.html
+dandelion | A flowering plant whose fluffy seeds are carried away by the wind. | year7/biology.html
+dehydrate | To lose or remove water. Your body dehydrates if you lose more water than you take in. | year8/biology.html
+deuterium | A form (isotope) of hydrogen with one proton and one neutron in its nucleus. | year9/chemistry.html
+dilution | Adding more solvent, like water, to a solution to make it less concentrated. | year7/chemistry.html
+diurnal | Active during the day and resting at night. The opposite of nocturnal. | year7/biology.html
+dolphin | A marine mammal. It breathes air with lungs and feeds its young milk, so it isn't a fish. | year7/biology.html
+dormant | Inactive for now but able to become active again, like a dormant volcano or seed. | year9/earth-and-space.html
+ductility | The ability of a material, like copper, to be stretched into a thin wire without breaking. | year8/chemistry.html
+ecological | To do with ecology: how living things interact with each other and their environment. | year9/biology.html
+elliptical | Shaped like a stretched circle (an ellipse). Planets travel in elliptical orbits. | year10/earth-and-space.html
+erythrocyte | A red blood cell. Erythrocytes carry oxygen around the body. | year8/biology.html
+excretory | The excretory system removes waste from the body, mainly through the kidneys. | year8/biology.html
+fertility | The ability to produce offspring. For soil, it means how well it supports plant growth. | year10/biology.html
+flotation | Floating. Froth flotation is a way to separate valuable minerals from crushed rock. | year7/chemistry.html
+foliage | The leaves of a plant or tree. | year7/biology.html
+footprint | Your carbon footprint is the total amount of greenhouse gases released by your activities. | year10/earth-and-space.html
+fracture | A break or crack. Minerals that break unevenly, not along flat surfaces, show fracture. | year8/earth-and-space.html
+furnace | A very hot enclosed fire. Blast furnaces are used to extract iron from its ore. | year8/chemistry.html
+galvanic | A galvanic cell makes electricity from a chemical reaction, like a battery. | year9/chemistry.html
+geological | To do with geology: the study of Earth's rocks and how they form and change. | year8/earth-and-space.html
+germicide | A substance that kills germs (harmful microorganisms). | year9/biology.html
+glycerol | A sweet, thick liquid used in soaps and medicines. It is one of the building blocks of fats. | year9/chemistry.html
+glycogen | The form in which animals store glucose, mainly in the liver and muscles. | year8/biology.html
+herbicide | A chemical used to kill weeds and other unwanted plants. | year9/biology.html
+hydrated | Containing water. A hydrated salt has water molecules locked inside its crystals. | year8/chemistry.html
+hydrology | The study of water on Earth: rain, rivers, groundwater and the water cycle. | year10/earth-and-space.html
+hygienic | Clean and free of germs, which helps stop the spread of disease. | year9/biology.html
+inhalation | Breathing in. The diaphragm contracts and flattens, and air rushes into the lungs. | year8/biology.html
+inherited | Passed on from parents to offspring through genes, like eye colour. | year10/biology.html
+inorganic | Not made by living things and usually not based on carbon, like salt or rock. | year9/chemistry.html
+interbreed | To mate and produce offspring. Members of the same species can interbreed and have fertile young. | year7/biology.html
+irradiation | Exposing something to radiation, for example to kill germs on food or medical equipment. | year9/chemistry.html
+keratin | A tough protein that makes up hair, nails, feathers, hooves and horns. | year8/biology.html
+ladybird | A small spotted beetle. Ladybirds are insects that eat aphids, so gardeners love them. | year7/biology.html
+liquefy | To turn into a liquid, for example by melting a solid or cooling a gas. | year8/chemistry.html
+locomotion | Moving from place to place, such as walking, swimming or flying. | year8/biology.html
+micrometre | One millionth of a metre. Cells are measured in micrometres. | year8/biology.html
+monolith | A single, very large block of rock, such as Uluru. | year8/earth-and-space.html
+monoxide | An oxide with one oxygen atom, like carbon monoxide, a poisonous gas. | year9/chemistry.html
+mountain | A large landform rising high above its surroundings, often formed when tectonic plates collide. | year9/earth-and-space.html
+nebular | The nebular theory says the Sun and planets formed from a spinning cloud of gas and dust. | year10/earth-and-space.html
+neutrino | A tiny particle with no charge and almost no mass. Trillions pass through you every second. | year9/chemistry.html
+nonconductor | A material that doesn't let heat or electricity pass through easily; an insulator. | year9/physics.html
+orangutan | A great ape from the rainforests of Borneo and Sumatra, endangered by habitat loss. | year9/biology.html
+pelagic | Living in the open ocean, away from the coast and sea floor, like tuna. | year7/biology.html
+permeable | Letting liquids or gases pass through. Sandstone is permeable; clay is not. | year8/earth-and-space.html
+peroxide | Hydrogen peroxide breaks down into water and oxygen. It is used as a bleach and antiseptic. | year9/chemistry.html
+petrified | Turned to stone. Petrified wood forms when minerals slowly replace the wood. | year8/earth-and-space.html
+phenomena | Things that happen and can be observed, like rainbows or eclipses. One is a phenomenon. | year7/intro-to-science.html
+pheromone | A chemical an animal releases that changes how others of its species behave, like an ant trail. | year9/biology.html
+pigment | A substance that gives colour. Chlorophyll is the green pigment in plants. | year7/chemistry.html
+placebo | A fake treatment, like a sugar pill, used to make fair tests of new medicines. | year7/intro-to-science.html
+placental | Placental mammals grow their young inside the mother, fed through a placenta, like humans and dogs. | year7/biology.html
+plumage | A bird's feathers. | year7/biology.html
+pollination | Moving pollen from the male part of a flower to the female part so that seeds can form. | year9/biology.html
+pollutant | A harmful substance released into the air, water or soil. | year10/earth-and-space.html
+polonium | A rare radioactive element discovered by Marie and Pierre Curie and named after Poland. | year9/chemistry.html
+protozoan | A single-celled organism that behaves like a tiny animal, such as an amoeba. | year8/biology.html
+quadruped | An animal that walks on four legs. | year7/biology.html
+reactive | Likely to take part in chemical reactions. Potassium is very reactive; gold is not. | year10/chemistry.html
+reflector | A surface that bounces light or sound back, like a reflector on a bike. | year9/physics.html
+rotational | To do with spinning around an axis. Earth's rotation causes day and night. | year7/earth-and-space.html
+roundworm | A worm with a round, unsegmented body. Some are parasites of humans and animals. | year9/biology.html
+ruminant | A plant-eating mammal, like a cow or sheep, with a four-part stomach that chews its cud. | year7/biology.html
+taxonomy | The science of naming living things and sorting them into groups. | year7/biology.html
+temblor | Another word for an earthquake. | year9/earth-and-space.html
+terrarium | A sealed glass container holding soil and plants: a tiny model ecosystem. | year9/biology.html
+thunder | The loud sound made when lightning heats the air so fast that it expands explosively. | year9/physics.html
+ungulate | A mammal with hooves, such as a horse, deer or giraffe. | year7/biology.html
+vertebral | To do with the vertebrae (backbone). Animals with a vertebral column are vertebrates. | year7/biology.html
+virology | The study of viruses. | year9/biology.html
+volatile | Evaporating easily at room temperature, like petrol or perfume. | year8/chemistry.html
+voltaic | A voltaic cell makes electricity from a chemical reaction. Volta built the first battery. | year8/physics.html
+waterfall | Where a river drops over a cliff. Erosion slowly moves waterfalls upstream. | year8/earth-and-space.html
+wildfire | An uncontrolled fire in bushland or forest, also called a bushfire. | year10/earth-and-space.html
+wormhole | A theoretical tunnel through space-time that could link distant parts of the universe. | year10/earth-and-space.html
+yoghurt | A food made when bacteria turn the sugar in milk into lactic acid. | year9/biology.html
+zoological | To do with zoology: the study of animals. | year7/biology.html
+organic | Made by living things. In chemistry, organic compounds are based on carbon, like sugars and fuels. | year9/chemistry.html
