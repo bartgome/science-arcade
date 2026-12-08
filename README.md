@@ -86,7 +86,7 @@ Keep the same indenting (spaces, not tabs) and keep the quote marks around the d
 
 ### Change the site name
 
-Edit `_config.yml` and change `title:` (and `tagline:` or `school:` if you like).
+Edit `_config.yml` and change `title:` (and `tagline:`, which shows in the browser tab, or `school:` if you like).
 
 ## 3. The Daily Science Bee
 

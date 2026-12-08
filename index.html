@@ -12,8 +12,6 @@ scripts:
     {%- assign words = site.title | split: ' ' -%}
     {%- for w in words %}<span class="hero-word hero-word-{{ forloop.index }}">{{ w }}</span>{% endfor -%}
   </h1>
-  <p class="hero-sub">{{ site.tagline }}</p>
-  <p class="insert-coin blink">★ Today's challenge is ready ★</p>
 </section>
 
 <section id="bee" class="bee panel" aria-labelledby="bee-title">

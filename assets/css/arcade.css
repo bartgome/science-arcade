@@ -272,7 +272,6 @@ main {
 }
 .hero-word { color: var(--yellow); text-shadow: 4px 4px 0 var(--pink), 8px 8px 0 var(--shadow); }
 .hero-word-2 { color: var(--cyan); text-shadow: 4px 4px 0 var(--purple), 8px 8px 0 var(--shadow); }
-.hero-sub { margin: 12px 0 4px; color: var(--muted); font-size: 1.55rem; text-wrap: balance; }
 .insert-coin {
   font-family: var(--font-display);
   font-size: clamp(1.2rem, 3.5vw, 1.55rem);
@@ -489,7 +488,7 @@ main {
 }
 .rank-track { position: relative; flex: 1; height: 16px; }
 .rank-track::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: var(--muted); }
-.rank-fill { position: absolute; left: 0; top: 4px; height: 8px; width: 0; background: var(--yellow); transition: width .3s steps(6); }
+.rank-fill { position: absolute; left: 6px; top: 4px; height: 8px; width: 0; background: var(--yellow); transition: width .3s steps(6); }
 .rank-dots { position: absolute; inset: 0; display: flex; justify-content: space-between; }
 .rank-dots i {
   display: block; width: 12px; height: 12px; margin-top: 2px;
@@ -713,8 +712,6 @@ html.easy-read .bee-input { font-size: clamp(1.4rem, 5vw, 2rem); }
 @media (max-width: 560px) {
   body { font-size: 1.3rem; }
   .hero { padding: 8px 4px 0; }
-  .hero-sub { font-size: 1.3rem; }
-  .insert-coin { margin: 8px 0 0; }
   .bee { margin-top: 12px; }
   .bee-meta { font-size: 1.15rem; }
   .bee-tools { display: grid; grid-template-columns: repeat(4, auto); gap: 0; }
@@ -723,7 +720,6 @@ html.easy-read .bee-input { font-size: clamp(1.4rem, 5vw, 2rem); }
   .site-header { padding: 8px 10px; gap: 2px 12px; }
   .site-nav a { padding: 2px 9px 1px; }
   .hero-title { font-size: clamp(2.8rem, 12.5vw, 3.6rem); }
-  .hero-sub { margin-top: 6px; }
   .bee-rank { margin-top: 14px; padding: 10px; }
   .bee-input { margin-top: 0; }
   .site-header { justify-content: center; }

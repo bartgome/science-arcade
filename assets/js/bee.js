@@ -283,11 +283,20 @@
     var complete = found.length === P.answers.length;
     $('score').textContent = s;
     $('rank-name').textContent = complete ? TOP_RANK : RANKS[idx][0];
-    $('rank-fill').style.width = (idx / (RANKS.length - 1) * 100) + '%';
+    // The boxes are evenly spaced, one per rank. The bar fills part of the way to the next
+    // box according to the points scored since the last rank, so every point shows.
+    var last = RANKS.length - 1, part = 1, next = '';
+    if (idx < last) {
+      var from = threshold(idx), to = threshold(idx + 1);
+      part = to > from ? Math.min(1, (s - from) / (to - from)) : 1;
+      next = ' ' + (to - s) + ' more to ' + RANKS[idx + 1][0] + '.';
+    }
+    var filled = idx < last ? (idx + part) / last : 1;
+    $('rank-fill').style.width = 'calc((100% - 12px) * ' + filled.toFixed(4) + ')';
     var dots = $('rank-dots');
     if (!dots.children.length) for (var i = 0; i < RANKS.length; i++) dots.appendChild(document.createElement('i'));
     for (var j = 0; j < dots.children.length; j++) dots.children[j].className = j <= idx ? 'on' : '';
-    $('rank-name').parentNode.setAttribute('aria-label', 'Rank: ' + (complete ? TOP_RANK : RANKS[idx][0]) + ', ' + s + ' points. Show rankings.');
+    $('rank-name').parentNode.setAttribute('aria-label', 'Rank: ' + (complete ? TOP_RANK : RANKS[idx][0]) + ', ' + s + ' points.' + next + ' Show rankings.');
   }
 
   // ---------- found list ----------
