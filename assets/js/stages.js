@@ -12,6 +12,11 @@
 
    It all plays with "reduce motion" on too: the section is
    .motion-ok, like the site's other arcade touches.
+
+   Help for every stage, built into the shared pieces: "Read aloud"
+   (speaker buttons and spoken feedback, in the browser's own voice),
+   number keys 1-9 for options and bins, a Continue button on the
+   map, and a clear card to unlock once every stage has stars.
    ============================================================ */
 (function () {
   'use strict';
@@ -49,6 +54,121 @@
     ko: [[784, 0.08], [523, 0.08], [392, 0.08], [262, 0.28]],
     clear: [[523, 0.08], [659, 0.08], [784, 0.08], [1047, 0.24]]
   };
+
+  // ---------- read aloud: the browser's own voice (nothing is sent anywhere); off by default ----------
+  // While it's on, speaker buttons show by intros, questions and cards, and feedback is read out
+  // as it appears. Remembered on this device, like Sound.
+  var canSpeak = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
+  var reading = canSpeak && store.get('sa-read', false) === true;
+  var voice = null, talker = null;
+  var firstRoot = document.querySelector('.stages[data-icons]');
+  var ICON_BASE = firstRoot ? firstRoot.getAttribute('data-icons') : '';
+  function pickVoice() {
+    var all = canSpeak ? window.speechSynthesis.getVoices() : [];
+    function by(re) { return all.filter(function (v) { return re.test(String(v.lang).replace('_', '-')); })[0]; }
+    voice = by(/^en-AU/i) || by(/^en-GB/i) || by(/^en/i) || null;
+  }
+  if (canSpeak) {
+    pickVoice();
+    if (window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener('voiceschanged', pickVoice);
+  }
+  // Ticks and crosses become words; arrows aren't read.
+  function spoken(s) {
+    return String(s).replace(/✓/g, 'Yes!').replace(/✗/g, 'Oops.').replace(/[▶▼▲◀]/g, ' ')
+      .replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function hush() {
+    if (canSpeak) window.speechSynthesis.cancel();
+    if (talker) { talker.classList.remove('is-talking'); talker = null; }
+  }
+  // Said in short pieces: some browsers stop a long one part-way through.
+  // queue: wait for what's being said now, instead of cutting it off.
+  function speak(text, from, queue) {
+    if (!canSpeak) return;
+    if (!queue) hush();
+    var bits = spoken(text).match(/[^.!?]+(?:[.!?]+["”’)]*|$)\s*/g) || [], chunks = [], cur = '';
+    bits.forEach(function (b) { if (cur && (cur + b).length > 180) { chunks.push(cur); cur = ''; } cur += b; });
+    if (cur.trim()) chunks.push(cur);
+    if (!chunks.length) return;
+    if (from) { talker = from; from.classList.add('is-talking'); }
+    chunks.forEach(function (t, i) {
+      var u = new window.SpeechSynthesisUtterance(t.trim());
+      if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-AU';
+      u.rate = 0.95;
+      if (from && i === chunks.length - 1) {
+        u.onend = u.onerror = function () { if (talker === from) { from.classList.remove('is-talking'); talker = null; } };
+      }
+      window.speechSynthesis.speak(u);
+    });
+  }
+  // Read out something that just appeared, if Read aloud is on.
+  function voiceOver(text, queue) { if (reading) speak(text, null, queue); }
+  // A speaker button (shown only while Read aloud is on). Press it again to stop.
+  function speaker(getText) {
+    var b = el('button', 'spk');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Read aloud');
+    b.title = 'Read aloud';
+    b.appendChild(icon(ICON_BASE, 'speaker', 'spk-icon'));
+    b.addEventListener('click', function () {
+      if (talker === b) { hush(); return; }
+      speak(getText(), b);
+    });
+    return b;
+  }
+  // The words in a box, a paragraph (or list item) at a time
+  function textOf(node) {
+    var parts = node.querySelectorAll('p, li');
+    return parts.length ? Array.prototype.map.call(parts, function (n) { return n.textContent.trim(); }).join(' ') : node.textContent.trim();
+  }
+  // A paragraph with a speaker button before it
+  function lead(box, s, cls) {
+    var row = box.appendChild(el('div', 'lead'));
+    var p = para(cls || null, s);
+    row.appendChild(speaker(function () { return p.textContent; }));
+    row.appendChild(p);
+    return p;
+  }
+  // A group's options, numbered as their keys are ("1: ... 2: ..."); crossed-out ones are skipped.
+  function optionsText(group) {
+    return Array.prototype.map.call(group.querySelectorAll('.opt, .bin-btn'), function (b, i) {
+      if (b.classList.contains('is-wrong')) return '';
+      var t = b.querySelector('.opt-text, .bin-label');
+      return (i + 1) + ': ' + (t || b).textContent.trim().replace(/([^.!?])$/, '$1.');
+    }).join(' ');
+  }
+
+  // ---------- number keys: 1-9 answer the question (or pick the bin) you're looking at ----------
+  // The keycaps only show where there's a mouse (see the CSS); the keys work anywhere.
+  function keycap(n) {
+    var k = el('span', 'key', String(n));
+    k.setAttribute('aria-hidden', 'true');
+    return k;
+  }
+  document.addEventListener('keydown', function (e) {
+    var n = /^[1-9]$/.test(e.key) ? +e.key : 0, t = e.target;
+    if (!n || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    var groups = Array.prototype.filter.call(document.querySelectorAll('.stages .choice-opts, .stages .sort-bins'), function (g) {
+      if (!g.querySelector('.opt:not(:disabled), .bin-btn:not(:disabled)')) return false;
+      var r = g.getBoundingClientRect();
+      return r.height > 0 && r.bottom > 0 && r.top < vh;
+    });
+    if (!groups.length) return;
+    // The stage you're working in (it has keyboard focus), or else the group nearest the middle.
+    var f = document.activeElement, stage = f && f.closest ? f.closest('.stage') : null;
+    var g = stage ? groups.filter(function (x) { return stage.contains(x); }).pop() : null;
+    if (!g) {
+      g = groups.map(function (x) { var r = x.getBoundingClientRect(); return { g: x, d: Math.abs((r.top + r.bottom) / 2 - vh / 2) }; })
+        .sort(function (a, b) { return a.d - b.d; })[0].g;
+    }
+    var b = g.querySelectorAll('.opt, .bin-btn')[n - 1];
+    if (!b || b.disabled) return;
+    e.preventDefault();
+    b.focus({ preventScroll: true });
+    b.click();
+  });
 
   // ---------- little helpers ----------
   function el(tag, cls, text) {
@@ -100,6 +220,7 @@
     node.className = 'say' + (kind ? ' is-' + kind : '');
     node.textContent = '';
     rich(node, text);
+    voiceOver(text, !kind); // right/wrong cuts in; a plain message waits its turn
   }
   function sayBox(box) {
     var p = box.appendChild(el('p', 'say'));
@@ -152,16 +273,22 @@
     var wrap = box.appendChild(el('div', 'sorter' + (o.belt ? ' is-belt' : '') + (o.cls ? ' ' + o.cls : '')));
     var top = wrap.appendChild(el('div', 'sort-top'));
     var count = top.appendChild(el('p', 'sort-count'));
-    var slot = top.appendChild(el('div', 'sort-slot'));
+    var slotRow = top.appendChild(el('div', 'sort-slot-row'));
+    var slot = slotRow.appendChild(el('div', 'sort-slot'));
     var bins = wrap.appendChild(el('div', 'sort-bins'));
+    slotRow.appendChild(speaker(function () {
+      var words = card ? Array.prototype.map.call(card.children, function (n) { return n.textContent.trim(); }) : [];
+      return words.join('. ') + '. ' + optionsText(bins);
+    }));
     bins.style.setProperty('--n', o.bins.length);
     var said = sayBox(wrap);
     var log = o.log ? wrap.appendChild(el('ol', 'sort-log')) : null;
     var byId = {};
-    o.bins.forEach(function (b) {
+    o.bins.forEach(function (b, k) {
       var col = bins.appendChild(el('div', 'bin' + (b.world ? ' world-' + b.world : '')));
       var bt = col.appendChild(el('button', 'bin-btn'));
       bt.type = 'button';
+      bt.appendChild(keycap(k + 1));
       if (b.icon) bt.appendChild(icon(base, b.icon, 'bin-icon'));
       if (b.world) bt.appendChild(el('span', 'world-icon icon-' + b.world));
       bt.appendChild(el('span', 'bin-label', b.label));
@@ -219,14 +346,23 @@
   // Multiple choice. A wrong answer greys out (and costs a mistake); the right one ends it.
   //   o.q, o.options [{ text, ok, fb }], o.miss(), o.done(option)
   //   o.open: any answer is fine (a prediction), and o.reply is shown after it. o.keep: no shuffle.
+  // A question, with a speaker that reads it and its numbered options
+  function question(box, q, group) {
+    var row = box.appendChild(el('div', 'lead q-row'));
+    var p = para('choice-q', q);
+    row.appendChild(speaker(function () { return p.textContent + ' ' + optionsText(group()); }));
+    row.appendChild(p);
+  }
   function choice(box, o) {
     var wrap = box.appendChild(el('div', 'choice'));
-    if (o.q) wrap.appendChild(para('choice-q', o.q));
-    var opts = wrap.appendChild(el('div', 'choice-opts'));
+    var opts;
+    if (o.q) question(wrap, o.q, function () { return opts; });
+    opts = wrap.appendChild(el('div', 'choice-opts'));
     var said = sayBox(wrap);
     var all = [];
-    (o.keep || o.open ? o.options.slice() : shuffle(o.options)).forEach(function (op) {
+    (o.keep || o.open ? o.options.slice() : shuffle(o.options)).forEach(function (op, k) {
       var b = opts.appendChild(el('button', 'opt'));
+      b.appendChild(keycap(k + 1));
       rich(b.appendChild(el('span', 'opt-text')), op.text);
       b.type = 'button';
       all.push(b);
@@ -260,12 +396,14 @@
   // Each missed right answer and each wrong tick is a mistake.
   function ticks(box, o) {
     var wrap = box.appendChild(el('div', 'choice ticks'));
-    if (o.q) wrap.appendChild(para('choice-q', o.q));
-    var opts = wrap.appendChild(el('div', 'choice-opts'));
-    var items = shuffle(o.options).map(function (op) {
+    var opts;
+    if (o.q) question(wrap, o.q, function () { return opts; });
+    opts = wrap.appendChild(el('div', 'choice-opts'));
+    var items = shuffle(o.options).map(function (op, k) {
       var b = opts.appendChild(el('button', 'opt opt-tick'));
       b.type = 'button';
       b.setAttribute('aria-pressed', 'false');
+      b.appendChild(keycap(k + 1));
       b.appendChild(el('span', 'tick-box'));
       rich(b.appendChild(el('span', 'opt-text')), op.text);
       b.addEventListener('click', function () {
@@ -337,7 +475,7 @@
       var s = c.s, u = s.upgrade;
       sorter(c.step(), { bins: s.bins, cards: s.cards, belt: true, miss: c.miss, noun: 'Observation', done: function () {
         var st = c.step(u.title);
-        st.appendChild(para(null, u.intro));
+        lead(st, u.intro);
         sorter(st, {
           bins: u.tools.map(function (t) { return { id: t.id, label: t.label, icon: t.id }; }),
           cards: u.items.map(function (it) { return { text: it.text, bin: it.tool, result: it.result }; }),
@@ -371,6 +509,7 @@
         level = Math.max(0, Math.min(s.levels.length - 1, level + tst.change));
         m.set(level);
         beep(tst.change < 0 ? SFX.err : SFX.ok);
+        voiceOver(tst.text);
       }
       function next(st) {
         var a = actions(st);
@@ -379,9 +518,11 @@
           cta(st, 'Run test ' + (t + 1) + ' ▶', function (row) { row.remove(); test(s.tests[t]); t++; next(st); });
         } else {
           a.appendChild(para('say', 'The meter is high. Can you push it all the way to **PROVEN**?'));
+          voiceOver('The meter is high. Can you push it all the way to PROVEN?', true);
           m.arm(function () {
             a.textContent = '';
             a.appendChild(para('say is-bad', s.locked));
+            voiceOver(s.locked);
             cta(a, 'Run test ' + (t + 1) + ' ▶', function () { test(s.twist); twist(); });
           });
         }
@@ -398,13 +539,14 @@
             row.remove();
             test(s.retest);
             st2.appendChild(para('say', 'Strong support again, and **PROVEN** is still locked. It always will be.'));
+            voiceOver('Strong support again, and PROVEN is still locked. It always will be.', true);
             theory();
           });
         } });
       }
       function theory() {
         var th = s.theory, st = c.step('Hypothesis or theory?');
-        st.appendChild(para(null, th.intro));
+        lead(st, th.intro);
         sorter(st, { bins: th.bins, cards: th.cards, miss: c.miss, done: c.finish }, c.icons);
       }
     },
@@ -433,7 +575,7 @@
       }, c.icons);
       function write() {
         var w = s.write, sw = c.step(w.title), prev = c.saved.text[s.id] || [];
-        sw.appendChild(para(null, w.intro));
+        lead(sw, w.intro);
         var form = sw.appendChild(el('div', 'write'));
         var boxes = w.fields.map(function (f, k) {
           var id = c.uid + '-w' + k;
@@ -509,7 +651,7 @@
       var s = c.s;
       sorter(c.step(), { bins: s.bins, cards: s.cards, miss: c.miss, cls: 'is-four', done: function () {
         var st = c.step('Strengths and limitations');
-        st.appendChild(para(null, s.judge.intro));
+        lead(st, s.judge.intro);
         sorter(st, { bins: s.judge.bins, cards: s.judge.cards, miss: c.miss, noun: 'Statement', done: c.finish }, c.icons);
       } }, c.icons);
     },
@@ -524,6 +666,7 @@
         who.appendChild(el('span', 'post-badge', cl.who.replace(/^Dr\s*/, '').charAt(0)));
         who.appendChild(el('span', null, cl.who));
         post.appendChild(el('p', 'post-text', cl.post));
+        who.appendChild(speaker(function () { return cl.who + ' posted: ' + post.querySelector('.post-text').textContent; }));
         if (cl.review) ticks(st, { q: cl.review.q, options: cl.review.options, send: 'Send review', miss: c.miss, done: function () { repeat(cl, c.step()); } });
         else repeat(cl, st);
       }
@@ -531,7 +674,8 @@
         cta(st, 'Send to other labs ▶', function (a) {
           a.remove();
           beep(SFX.reveal);
-          st.appendChild(para(null, cl.repeat));
+          lead(st, cl.repeat);
+          voiceOver(cl.repeat);
           var labs = st.appendChild(el('ol', 'labs'));
           cl.labs.forEach(function (r, j) {
             setTimeout(function () {
@@ -539,6 +683,7 @@
               li.appendChild(el('span', 'lab-p', 'P' + (j + 2) + ' joined'));
               li.appendChild(el('span', 'lab-r', r));
               beep(SFX.tap);
+              voiceOver(r, true);
               if (j === cl.labs.length - 1) setTimeout(function () { decide(cl); }, 500);
             }, 650 * (j + 1));
           });
@@ -567,7 +712,7 @@
     // ---- 7. 65,000+ Years of Science: seasons wheel, then knowledge cards ----
     country: function (c) {
       var s = c.s, cal = s.calendar, st = c.step(cal.name + ': ' + cal.country);
-      st.appendChild(para(null, cal.intro));
+      lead(st, cal.intro);
       var asked = false;
       wheel(st, cal, function () {
         if (asked) return;
@@ -595,11 +740,15 @@
         var box = st2.appendChild(el('div', 'know'));
         box.appendChild(kc.icon === 'sky' ? emuSky() : icon(c.icons, kc.icon, 'know-icon'));
         var steps = box.appendChild(el('ol', 'know-steps'));
+        box.appendChild(speaker(function () {
+          return Array.prototype.map.call(steps.children, function (li) { return li.firstChild.textContent + '. ' + li.lastChild.textContent; }).join(' ');
+        }));
         var a = actions(st2), b = a.appendChild(button('Next ▶', 'btn-yellow'));
         function reveal() {
           var stp = kc.steps[k], li = steps.appendChild(el('li', 'chip-in'));
           li.appendChild(el('b', 'know-label', stp.label));
           li.appendChild(el('span', null, stp.text));
+          voiceOver(stp.label + '. ' + stp.text, true);
           k++;
           if (k === kc.steps.length) {
             a.remove();
@@ -655,8 +804,10 @@
         var hp = side.appendChild(el('p', 'boss-hp'));
         hp.appendChild(el('span', 'hp-label', 'HP'));
         var pips = boss.rounds.map(function () { return hp.appendChild(el('i', 'on')); });
-        var bubble = side.appendChild(el('p', 'bubble'));
+        var bubRow = side.appendChild(el('div', 'bubble-row'));
+        var bubble = bubRow.appendChild(el('p', 'bubble'));
         bubble.setAttribute('aria-live', 'polite');
+        bubRow.appendChild(speaker(function () { return bubble.textContent + ' ' + (opts.isConnected ? optionsText(opts) : ''); }));
         var opts = st.appendChild(el('div', 'choice-opts boss-opts'));
         var said = sayBox(st);
         var r = 0;
@@ -664,9 +815,11 @@
           var rd = boss.rounds[r];
           bubble.textContent = smart('"' + rd.taunt + '"');
           replay(bubble, 'pop-in');
+          if (r > 0 || b > 0) voiceOver(rd.taunt, true);
           opts.textContent = '';
-          shuffle(rd.options).forEach(function (op) {
+          shuffle(rd.options).forEach(function (op, k) {
             var o = opts.appendChild(el('button', 'opt'));
+            o.appendChild(keycap(k + 1));
             rich(o.appendChild(el('span', 'opt-text')), op.text);
             o.type = 'button';
             o.addEventListener('click', function () {
@@ -698,6 +851,7 @@
           sprite.classList.remove('is-hit');
           sprite.classList.add('is-ko');
           bubble.textContent = 'Nooo! Myth busted!';
+          voiceOver('Nooo! Myth busted!', true);
           opts.remove();
           b++;
           if (b < s.bosses.length) {
@@ -916,9 +1070,10 @@
     var fwd = turn.appendChild(button('▶', 'btn-small'));
     fwd.setAttribute('aria-label', 'Next season');
     var count = turn.appendChild(el('span', 'wheel-count'));
+    turn.insertBefore(speaker(function () { return textOf(info); }), count);
     back.addEventListener('click', function () { pick((cur - 1 + n) % n); });
     fwd.addEventListener('click', function () { pick((cur + 1) % n); });
-    function pick(i) {
+    function pick(i, quiet) {
       if (cur > -1) tiles[cur].setAttribute('aria-pressed', 'false');
       cur = i;
       tiles[i].setAttribute('aria-pressed', 'true');
@@ -931,6 +1086,7 @@
       info.appendChild(el('p', 'season-months', se.months));
       info.appendChild(para('season-signs', se.signs));
       replay(info, 'pop-in');
+      if (!quiet) voiceOver(se.name + '. ' + se.months + '. ' + se.signs);
       if (!seen[i]) { seen[i] = 1; seenCount++; tiles[i].classList.add('is-seen'); }
       count.textContent = 'Explored ' + seenCount + ' of ' + n;
       beep(SFX.tap);
@@ -938,7 +1094,7 @@
     }
     var start = 0;
     tiles.forEach(function (t, i) { if (t.classList.contains('is-now')) start = i; });
-    var quiet = soundOn; soundOn = false; pick(start); soundOn = quiet;
+    var quiet = soundOn; soundOn = false; pick(start, true); soundOn = quiet;
   }
 
   // ============================================================
@@ -954,7 +1110,20 @@
     saved.text = saved.text || {};
     function save() { store.set(KEY, saved); }
     var stages = DATA.stages, secs = {}, nodes = {};
-    Array.prototype.forEach.call(root.querySelectorAll('.stage'), function (s) { secs[s.getAttribute('data-stage')] = s; });
+    Array.prototype.forEach.call(root.querySelectorAll('.stage[data-stage]'), function (s) { secs[s.getAttribute('data-stage')] = s; });
+    var cardSec = root.querySelector('[data-card]');
+
+    // Speaker buttons on the section's intro and each stage's intro
+    function addLead(box) {
+      if (!box) return;
+      var words = el('div', 'lead-text');
+      while (box.firstChild) words.appendChild(box.firstChild);
+      box.classList.add('lead');
+      box.appendChild(speaker(function () { return textOf(words); }));
+      box.appendChild(words);
+    }
+    addLead(root.querySelector('.stages-intro'));
+    Array.prototype.forEach.call(root.querySelectorAll('.stage-intro'), addLead);
     Array.prototype.forEach.call(root.querySelectorAll('.map-node'), function (a) { nodes[a.getAttribute('data-stage')] = a; });
 
     function starRow(n, cls) {
@@ -981,6 +1150,221 @@
       });
       root.querySelector('[data-total]').textContent = total;
       root.querySelector('[data-clear]').hidden = cleared() < stages.length;
+      paintContinue();
+      paintCard();
+    }
+
+    // Continue: the first stage without stars (or the clear card, once there are none left)
+    var cont = root.querySelector('[data-continue]');
+    function paintContinue() {
+      if (!cont) return;
+      var next = stages.filter(function (s) { return !saved.stars[s.id]; })[0];
+      if (next) {
+        var i = stages.indexOf(next);
+        cont.textContent = '▶ ' + (cleared() ? 'Continue' : 'Start') + ': Stage ' + (i + 1) + ' · ' + (next.short || next.name);
+        cont.href = '#' + root.id + '-' + next.id;
+      } else {
+        cont.textContent = 'Your clear card ▼';
+        cont.href = '#' + root.id + '-card';
+      }
+    }
+
+    // ---------- the clear card: locked until every stage has stars ----------
+    var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var here = Object.keys(WORLDS).map(function (k) { return WORLDS[k]; }).filter(function (w) { return w.here; })[0];
+    var where = 'Year ' + root.getAttribute('data-year') + (here ? ' · World ' + here.n : '') + ' · Section ' + root.getAttribute('data-section');
+    var cardOpen = null, bits = {};
+    function today() {
+      var d = new Date();
+      return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+    }
+    function niceDate(ymd) {
+      var p = String(ymd).split('-');
+      return p.length === 3 ? +p[2] + ' ' + MON[+p[1] - 1] + ' ' + p[0] : '';
+    }
+    function cardName() { return saved.name || 'Player 1'; }
+    function paintCard() {
+      if (!cardSec) return;
+      var body = cardSec.querySelector('[data-card-body]'), sub = cardSec.querySelector('[data-card-sub]');
+      var open = cleared() === stages.length, done = cleared(), total = 0;
+      if (open && !saved.clearedOn) { saved.clearedOn = today(); save(); }
+      if (open !== cardOpen) {
+        cardOpen = open;
+        body.textContent = '';
+        bits = {};
+        if (open) buildCard(body); else buildLock(body);
+        sub.textContent = open ? 'Show your teacher, or save it as a picture.' : 'Clear every stage to unlock it, then show your teacher.';
+      }
+      if (!open) {
+        bits.lockSub.textContent = 'Clear all ' + stages.length + ' stages to unlock your card. ' + done + ' of ' + stages.length + ' done.';
+        Array.prototype.forEach.call(bits.pips.children, function (pip, i) { pip.classList.toggle('on', i < done); });
+        return;
+      }
+      bits.name.textContent = cardName();
+      bits.grid.textContent = '';
+      stages.forEach(function (s, i) {
+        var n = saved.stars[s.id] || 0, li = bits.grid.appendChild(el('li'));
+        total += n;
+        li.appendChild(el('span', 'cc-n', String(i + 1)));
+        li.appendChild(el('span', 'cc-stage', s.short || s.name));
+        li.appendChild(starRow(n, 'cc-stars'));
+        li.appendChild(el('span', 'sr-only', n + ' of 3 stars'));
+      });
+      bits.total.textContent = total + ' of ' + stages.length * 3 + ' stars';
+      bits.date.textContent = niceDate(saved.clearedOn);
+    }
+    function buildLock(body) {
+      var lk = body.appendChild(el('div', 'card-locked'));
+      lk.appendChild(icon(ICONS, 'lock', 'card-lock'));
+      lk.appendChild(el('p', 'card-locked-title', 'Locked'));
+      bits.lockSub = lk.appendChild(el('p', 'card-locked-sub'));
+      bits.pips = lk.appendChild(el('span', 'card-pips'));
+      bits.pips.setAttribute('aria-hidden', 'true');
+      stages.forEach(function () { bits.pips.appendChild(el('i')); });
+    }
+    function buildCard(body) {
+      var entry = body.appendChild(el('div', 'name-entry'));
+      var lab = entry.appendChild(el('label', 'name-label', 'Enter your name'));
+      var inp = entry.appendChild(el('input', 'name-input'));
+      inp.id = root.id + '-name';
+      lab.htmlFor = inp.id;
+      inp.type = 'text';
+      inp.maxLength = 20;
+      inp.autocomplete = 'off';
+      inp.spellcheck = false;
+      inp.placeholder = 'First name';
+      inp.value = saved.name || '';
+      entry.appendChild(el('p', 'name-note', 'Your name stays on this device.'));
+      inp.addEventListener('input', function () {
+        saved.name = inp.value.trim();
+        save();
+        bits.name.textContent = cardName();
+      });
+      var card = body.appendChild(el('div', 'clear-card'));
+      var top = card.appendChild(el('p', 'cc-top'));
+      top.appendChild(el('span', null, 'Science Arcade'));
+      top.appendChild(el('span', null, where));
+      var head = card.appendChild(el('p', 'cc-clear'));
+      head.appendChild(icon(ICONS, 'star', 'cc-big-star'));
+      head.appendChild(el('span', null, 'Section clear'));
+      head.appendChild(icon(ICONS, 'star', 'cc-big-star'));
+      bits.name = card.appendChild(el('p', 'cc-name'));
+      var what = card.appendChild(el('p', 'cc-what', 'cleared '));
+      what.appendChild(el('b', null, DATA.title));
+      bits.grid = card.appendChild(el('ol', 'cc-grid'));
+      var foot = card.appendChild(el('p', 'cc-foot'));
+      var tot = foot.appendChild(el('span', 'cc-total'));
+      tot.appendChild(icon(ICONS, 'star', 'cc-foot-star'));
+      bits.total = tot.appendChild(el('span'));
+      bits.date = foot.appendChild(el('span', 'cc-date'));
+      var a = actions(body);
+      var pic = a.appendChild(button('Save picture', 'btn-small btn-yellow'));
+      var prt = a.appendChild(button('Print', 'btn-small'));
+      var said = sayBox(body);
+      pic.addEventListener('click', function () { savePicture(pic, said); });
+      prt.addEventListener('click', printCard);
+    }
+
+    // "Save picture": the card drawn again on a canvas, then downloaded as a PNG.
+    function savePicture(btn, said) {
+      btn.disabled = true;
+      var fonts = document.fonts && document.fonts.load ?
+        Promise.all([document.fonts.load('40px "Jersey 10"'), document.fonts.load('20px "Jersey 15"')]) : Promise.resolve();
+      Promise.all([pixelArt(ICONS + 'star.svg'), pixelArt(ICONS + 'star-off.svg'), fonts]).then(function (art) {
+        var cv = drawCard(art[0], art[1]);
+        cv.toBlob(function (blob) {
+          if (!blob) throw new Error('no picture');
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = ((saved.name ? saved.name + ' - ' : '') + DATA.title + ' clear card').replace(/[\\/:*?"<>|]+/g, '') + '.png';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+          btn.disabled = false;
+          say(said, '✓ Saved. Look in your Downloads.', 'good');
+        }, 'image/png');
+      }).catch(function () {
+        btn.disabled = false;
+        say(said, 'Couldn’t make the picture here. Take a screenshot instead.', 'bad');
+      });
+    }
+    // An icon's pixels, read from its SVG file
+    function pixelArt(url) {
+      return fetch(url).then(function (r) { return r.text(); }).then(function (txt) {
+        var doc = new DOMParser().parseFromString(txt, 'image/svg+xml'), vb = doc.documentElement.getAttribute('viewBox').split(/\s+/).map(Number);
+        return { w: vb[2], px: Array.prototype.map.call(doc.querySelectorAll('rect'), function (r) {
+          return [+r.getAttribute('x'), +r.getAttribute('y'), +r.getAttribute('width'), +r.getAttribute('height'), r.getAttribute('fill')];
+        }) };
+      });
+    }
+    function drawCard(star, starOff) {
+      var W = 720, H = 470, S = 2, cv = document.createElement('canvas');
+      cv.width = W * S; cv.height = H * S;
+      var x = cv.getContext('2d');
+      x.scale(S, S);
+      var X = 40, Y = 40, CW = 640, CH = 390, mid = X + CW / 2;
+      var C = { bg: '#0d0b26', shadow: '#05040f', pink: '#ff5fa8', yellow: '#ffd23f', ink: '#f5f2ff', muted: '#b3acdf', orange: '#ff9a3c' };
+      var D = '"Jersey 10", "Arial Narrow", sans-serif', B = '"Jersey 15", "Trebuchet MS", sans-serif';
+      function rect(c, a, b, w, h) { x.fillStyle = c; x.fillRect(a, b, w, h); }
+      function art(a, px, py, size) { var k = size / a.w; a.px.forEach(function (p) { x.fillStyle = p[4]; x.fillRect(px + p[0] * k, py + p[1] * k, p[2] * k, p[3] * k); }); }
+      function text(t, px, py, font, colour, align, spacing) {
+        x.font = font; x.fillStyle = colour; x.textAlign = align || 'left'; x.textBaseline = 'alphabetic';
+        if ('letterSpacing' in x) x.letterSpacing = (spacing || 0) + 'px';
+        x.fillText(t, px, py);
+      }
+      function width(t, font, spacing) { x.font = font; if ('letterSpacing' in x) x.letterSpacing = (spacing || 0) + 'px'; return x.measureText(t).width; }
+      rect(C.bg, 0, 0, W, H);
+      // frame: pink, dark, yellow, then the card
+      rect(C.shadow, X - 2, Y - 2, CW + 24, CH + 24);
+      rect(C.pink, X - 12, Y - 12, CW + 24, CH + 24);
+      rect(C.shadow, X - 8, Y - 8, CW + 16, CH + 16);
+      rect(C.yellow, X - 4, Y - 4, CW + 8, CH + 8);
+      var g = x.createLinearGradient(0, Y, 0, Y + CH);
+      g.addColorStop(0, '#2a1f6e'); g.addColorStop(1, '#17123f');
+      rect(g, X, Y, CW, CH);
+      text('SCIENCE ARCADE', X + 24, Y + 34, '16px ' + D, C.muted, 'left', 1.6);
+      text(where.toUpperCase(), X + CW - 24, Y + 34, '16px ' + D, C.muted, 'right', 1.6);
+      var hw = width('SECTION CLEAR', '26px ' + D, 3.5);
+      text('SECTION CLEAR', mid, Y + 78, '26px ' + D, C.yellow, 'center', 3.5);
+      art(star, mid - hw / 2 - 34, Y + 56, 24);
+      art(star, mid + hw / 2 + 10, Y + 56, 24);
+      var name = cardName(), size = 62;
+      while (size > 26 && width(name, size + 'px ' + D, 0) > CW - 60) size -= 2;
+      text(name, mid + 3, Y + 140 + 3, size + 'px ' + D, C.pink, 'center');
+      text(name, mid, Y + 140, size + 'px ' + D, C.ink, 'center');
+      var w1 = width('cleared ', '21px ' + B), w2 = width(DATA.title, '28px ' + D);
+      text('cleared ', mid - (w1 + w2) / 2, Y + 180, '21px ' + B, C.muted, 'left');
+      text(DATA.title, mid - (w1 + w2) / 2 + w1, Y + 180, '28px ' + D, C.orange, 'left');
+      var gx = X + 24, gy = Y + 200, gw = CW - 48, rows = Math.ceil(stages.length / 3);
+      rect('rgba(5, 4, 15, 0.45)', gx, gy, gw, rows * 32 + 16);
+      stages.forEach(function (s, i) {
+        var colW = (gw - 28) / 3, col = i % 3, row = Math.floor(i / 3), cx = gx + 14 + col * colW, cy = gy + 32 + row * 32, n = saved.stars[s.id] || 0;
+        var label = s.short || s.name, fs = 19;
+        while (fs > 13 && width(label, fs + 'px ' + D, 0.4) > colW - 18 - 66 - 8) fs--;
+        text(String(i + 1), cx, cy, '18px ' + D, C.muted, 'left');
+        text(label, cx + 18, cy, fs + 'px ' + D, C.ink, 'left', 0.4);
+        for (var k = 0; k < 3; k++) art(k < n ? star : starOff, cx + colW - 66 + k * 18, cy - 14, 15);
+      });
+      var fy = gy + rows * 32 + 16 + 44, total = 0;
+      stages.forEach(function (s) { total += saved.stars[s.id] || 0; });
+      art(star, X + 24, fy - 20, 22);
+      text(total + ' of ' + stages.length * 3 + ' stars', X + 54, fy, '24px ' + D, C.ink, 'left', 0.6);
+      text(niceDate(saved.clearedOn), X + CW - 24, fy, '21px ' + D, C.muted, 'right', 0.6);
+      return cv;
+    }
+    // "Print": only the card goes on the page (see html.print-card in the CSS)
+    function printCard() {
+      var html = document.documentElement, card = cardSec.querySelector('.clear-card'), path = [];
+      for (var n = card.parentNode; n && n !== document.body; n = n.parentNode) { n.classList.add('print-path'); path.push(n); }
+      html.classList.add('print-card');
+      function done() {
+        html.classList.remove('print-card');
+        path.forEach(function (n) { n.classList.remove('print-path'); });
+        window.removeEventListener('afterprint', done);
+      }
+      window.addEventListener('afterprint', done);
+      window.print();
     }
 
     // Sound switch (shared with the Science Bee)
@@ -989,15 +1373,38 @@
     snd.addEventListener('click', function () { soundOn = !soundOn; store.set('sb-sound', soundOn); paintSound(); beep(SFX.ok); });
     paintSound();
 
+    // Read aloud switch (only where the browser has a voice)
+    var rd = root.querySelector('[data-read]');
+    function paintRead() {
+      root.classList.toggle('is-reading', reading);
+      if (!rd) return;
+      rd.setAttribute('aria-pressed', reading ? 'true' : 'false');
+      rd.querySelector('span').textContent = reading ? 'on' : 'off';
+    }
+    if (rd && canSpeak) {
+      rd.hidden = false;
+      rd.addEventListener('click', function () {
+        reading = !reading;
+        store.set('sa-read', reading);
+        paintRead();
+        if (reading) speak('Read aloud is on. Press a speaker button to hear the words.');
+        else hush();
+      });
+    }
+    paintRead();
+
+    // Reset: stars, patch note, name and card, for this section on this device
     root.querySelector('[data-reset]').addEventListener('click', function () {
-      if (!window.confirm('Reset all your stars for this section? (Your patch note stays.)')) return;
-      saved.stars = {};
+      if (!window.confirm('Reset this section? This clears the stars, the patch note and the name saved on this device.')) return;
+      hush();
+      saved = { stars: {}, text: {} };
       save();
+      stages.forEach(function (s, i) { if (secs[s.id] && GAMES[s.game]) start(s, i); });
       paintMap();
     });
 
     // Map links glide to their stage and move keyboard focus there.
-    Array.prototype.forEach.call(root.querySelectorAll('.map-node, .stage-top a'), function (a) {
+    Array.prototype.forEach.call(root.querySelectorAll('.map-node, .stage-top a, [data-continue]'), function (a) {
       a.addEventListener('click', function (e) {
         var target = document.getElementById(a.getAttribute('href').slice(1));
         if (!target) return;
@@ -1057,9 +1464,10 @@
       var s = c.s, n = c.mistakes === 0 ? 3 : c.mistakes <= 2 ? 2 : 1;
       var before = cleared(), prev = saved.stars[s.id] || 0;
       var st = c.step(null, 'step-end');
-      if (s.note) st.appendChild(para('stage-note', s.note));
+      if (s.note) lead(st, s.note, 'stage-note');
       if (s.myth) {
         var m = st.appendChild(el('div', 'myth pop-in'));
+        m.appendChild(speaker(function () { return 'Myth alert! ' + s.myth + ' ' + m.querySelector('.myth-bust').textContent; }));
         m.appendChild(el('p', 'myth-head', 'Myth alert!'));
         m.appendChild(el('p', 'myth-says', s.myth));
         m.appendChild(para('myth-bust', s.bust));
@@ -1073,6 +1481,7 @@
       box.appendChild(el('p', 'clear-sub', c.mistakes ? c.mistakes + (c.mistakes === 1 ? ' mistake' : ' mistakes') + '. Play again with fewer for more stars.' : 'No mistakes. Perfect!'));
       if (n > prev) { saved.stars[s.id] = n; save(); }
       if (prev && n > prev) box.appendChild(el('p', 'clear-best', 'New best!'));
+      voiceOver('Stage clear! ' + n + (n === 1 ? ' star.' : ' stars.') + (prev && n > prev ? ' New best!' : ''), true);
       var a = actions(box);
       var again = a.appendChild(button('Play again', 'btn-small'));
       again.addEventListener('click', function () { start(s, idx); go(c.sec); });
@@ -1084,6 +1493,13 @@
       beep(SFX.clear);
       if (before < stages.length && cleared() === stages.length) {
         box.appendChild(el('p', 'clear-all', 'SECTION CLEAR! All ' + stages.length + ' stages done.'));
+        voiceOver('Section clear! Your clear card is unlocked.', true);
+        if (cardSec) {
+          link.classList.remove('btn-yellow');
+          var toCard = a.appendChild(el('a', 'btn btn-small btn-yellow', 'Your clear card ▼'));
+          toCard.href = '#' + cardSec.id;
+          toCard.addEventListener('click', function (e) { e.preventDefault(); go(cardSec); });
+        }
         confetti();
       } else if (n === 3) confetti();
     }

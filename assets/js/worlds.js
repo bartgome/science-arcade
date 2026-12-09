@@ -12,6 +12,31 @@
       title.classList.toggle('off-screen', !entries[entries.length - 1].isIntersecting);
     }).observe(title);
   }
+  // Stars on the cards of worlds with sections of games (stages.js saves them on this device).
+  Array.prototype.forEach.call(document.querySelectorAll('[data-world-stars]'), function (box) {
+    var sets, stars = 0, cleared = 0, count = 0, bar = box.querySelector('.ws-bar');
+    try { sets = JSON.parse(box.getAttribute('data-world-stars')); } catch (e) { return; }
+    sets.forEach(function (set) {
+      var got = {};
+      try { got = (JSON.parse(localStorage.getItem('sa-stages-' + set.key)) || {}).stars || {}; } catch (e) { /* no saving here */ }
+      (set.ids || []).forEach(function (id) {
+        var n = +got[id] || 0, pip = document.createElement('i');
+        stars += n;
+        if (n) { cleared++; pip.className = 'on'; }
+        count++;
+        bar.appendChild(pip);
+      });
+    });
+    if (!count) return;
+    var txt = box.querySelector('[data-ws-text]'), b = document.createElement('b'), sub = document.createElement('span');
+    b.textContent = stars ? stars + ' of ' + count * 3 + ' stars' : count * 3 + ' stars to win';
+    sub.className = 'ws-sub';
+    sub.textContent = stars ? ' · ' + cleared + ' of ' + count + ' stages' : ' · ' + count + ' stages';
+    txt.appendChild(b);
+    txt.appendChild(sub);
+    box.hidden = false;
+  });
+
   var section = document.querySelector('.world-select');
   var list = section && section.querySelector('.world-grid');
   var controls = section && section.querySelector('.world-controls');

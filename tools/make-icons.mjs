@@ -559,6 +559,19 @@ kVVVVVVVk
 ..kVVVk..
 .kVVkVVk.
 .kkk.kkk.`,
+  // Read aloud (stage engine): a speaker with two sound waves
+  speaker: `
+.....w.......
+....ww...y...
+...www....y..
+wwwwww..y..y.
+wwwwww...y.y.
+wwwwww...y.y.
+wwwwww...y.y.
+wwwwww..y..y.
+...www....y..
+....ww...y...
+.....w.......`,
   flame: `
 ................
 .......k........

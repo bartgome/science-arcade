@@ -8,7 +8,11 @@ tagline: "Lab safety, equipment and thinking like a scientist"
 # This page is built from sections of mini games (see _includes/stages.html). The words for
 # section 1 are in _data/year7/nature_of_science.yml. The vocab list below is kept for later:
 # to show its cards again, add {% include vocab.html %} on its own line under the section.
-sections: true
+# "sections" lists the page's sections of games (the same key as in the include below,
+# and the data file's name), so the Year 7 page can show their stars on this world's card.
+sections:
+  - key: y7-nature-of-science
+    data: nature_of_science
 scripts:
   - assets/js/stages.js
 vocab:
