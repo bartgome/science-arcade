@@ -257,9 +257,9 @@ main {
 
 /* "Reduce motion" turned on (often the default on school laptops): animation is off, except in
    parts marked .motion-ok, which keep theirs: the joystick, the coin intro, the world cards and
-   year cards (hover bounces), the Science Bee rankings, the planets by "Choose your world" and
-   the blinking "Level select". The world carousel keeps a gentler glide of its own (see the
-   carousel section). */
+   year cards (hover bounces), the Science Bee rankings, the planets by "Choose your world", the
+   blinking "Level select" and the floating level-up badge. The world carousel keeps a gentler
+   glide of its own (see the carousel section). */
 @media (prefers-reduced-motion: reduce) {
   :not(.motion-ok, .motion-ok *), :not(.motion-ok, .motion-ok *)::before, :not(.motion-ok, .motion-ok *)::after {
     animation: none !important; transition: none !important;
@@ -296,9 +296,12 @@ main {
 /* "Choose your world": a lava world (left) and a gas giant (right) instead of stars. Each icon is a
    16-frame sprite strip (tools/make-icons.mjs) stepped through to spin the planet, while it bounces
    with a squash on landing; the two bounce in turn. worlds.js pauses them while the heading is off
-   screen, and reduced motion leaves them still. 48px = 3x the 16px grid. */
+   screen. 48px = 3x the 16px grid.
+   The bounce is centred on the middle of the letters (.28em above the baseline in this font): a
+   planet's resting centre sits 11% of its size below that line, since it rises 28% and squashes
+   on landing. Hence vertical-align = .28em - (50% + 11%) of the planet's size. */
 .section-title.planets::before, .section-title.planets::after {
-  content: ""; display: inline-block; width: 48px; height: 48px; margin: 0 14px; vertical-align: -8px;
+  content: ""; display: inline-block; width: 48px; height: 48px; margin: 0 14px; vertical-align: calc(.28em - 29px);
   background: url(../img/icons/lava-world.svg) 0 0 / 1600% 100% no-repeat;
   image-rendering: pixelated;
   transform-origin: 50% 100%;
@@ -319,7 +322,7 @@ main {
   100% { transform: translateY(0) scale(1.12, .88); }
 }
 @media (max-width: 560px) {
-  .section-title.planets::before, .section-title.planets::after { width: 32px; height: 32px; margin: 0 8px; vertical-align: -4px; }
+  .section-title.planets::before, .section-title.planets::after { width: 32px; height: 32px; margin: 0 8px; vertical-align: calc(.28em - 19.5px); }
 }
 
 /* ---------- Year select (home) ---------- */
@@ -379,13 +382,34 @@ main {
 .level-up { margin: 16px 0 0; }
 .level-up-badge {
   --b: var(--green);
+  position: relative;
   display: inline-flex; align-items: center; gap: 8px;
   margin: 4px;
   padding: 5px 14px 4px;
   font-family: var(--font-display); font-size: 1.5rem; letter-spacing: .08em; line-height: 1.2; text-transform: uppercase;
   color: var(--green);
-  background: color-mix(in srgb, var(--green) 8%, transparent);
+  background:
+    linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .28) 47%, rgba(255, 255, 255, .28) 53%, transparent 62%) 160% 0 / 260% 100% no-repeat,
+    color-mix(in srgb, var(--green) 8%, transparent);
   animation: level-float 2.6s ease-in-out infinite;
+}
+/* Hovering it: a shine sweeps across and two pixel sparkles pop at its corners, once. */
+.level-up-badge::before, .level-up-badge::after {
+  content: ""; position: absolute; width: 18px; height: 18px; opacity: 0; pointer-events: none;
+  background: url(../img/icons/sparkle.svg) center / contain no-repeat;
+  image-rendering: pixelated;
+}
+.level-up-badge::before { left: -17px; top: -17px; }
+.level-up-badge::after { right: -17px; bottom: -15px; width: 14px; height: 14px; }
+.level-up-badge:hover { animation: level-float 2.6s ease-in-out infinite, badge-shine .6s ease-out; }
+.level-up-badge:hover::before { animation: badge-sparkle .6s steps(5); }
+.level-up-badge:hover::after { animation: badge-sparkle .6s steps(5) .15s backwards; }
+@keyframes badge-shine { from { background-position: 160% 0, 0 0; } to { background-position: -60% 0, 0 0; } }
+@keyframes badge-sparkle {
+  0%   { opacity: 1; transform: scale(.2); }
+  35%  { opacity: 1; transform: scale(1.2); }
+  70%  { opacity: 1; transform: scale(.8); }
+  100% { opacity: 0; transform: scale(.4); }
 }
 .level-up-badge img { width: 21px; height: 21px; image-rendering: pixelated; animation: level-arrow 2.6s ease-in-out infinite; }
 .level-up-x { color: var(--yellow); }
