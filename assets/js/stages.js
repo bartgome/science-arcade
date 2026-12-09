@@ -545,7 +545,7 @@
         });
       }
       function decide(cl) {
-        choice(c.step(), { q: cl.decide.q, options: cl.decide.options, keep: true, miss: c.miss, done: function () {
+        choice(c.step(), { q: cl.decide.q, options: cl.decide.options, miss: c.miss, done: function () {
           k++;
           if (k < s.claims.length) {
             cta(c.play.lastChild, 'Next result ▶', claim);

@@ -65,8 +65,8 @@ stages:
           q: "Which explanation fits ALL the evidence best?"
           options:
             - { text: "The dog chased the bird, and the bird flew away.", ok: true, fb: "Yes! It fits every clue: the running, the wing marks and the dog leaving alone." }
-            - { text: "The dog caught the bird.", fb: "The bird prints end with wing marks, and the paw prints leave alone. The evidence doesn't support this any more." }
-            - { text: "The bird and the dog were playing together.", fb: "The bird's prints spread out as the dog came closer. That looks like running away, not playing." }
+            - { text: "The dog caught the bird where its prints stop.", fb: "Look where the bird prints stop: wing marks on both sides, and the paw prints leave alone. The evidence doesn't support a catch." }
+            - { text: "The bird and the dog were playing a chasing game together.", fb: "The bird's prints spread out as the dog came closer, then it took off. That looks like getting away, not playing." }
     note: >-
       Did your explanation change when new evidence turned up? That's science working
       properly. Your explanation is now **well supported**, but it isn't proven: new
@@ -142,8 +142,8 @@ stages:
       q: "What should a scientist do with this result?"
       options:
         - { text: "Check it, repeat it, and improve the idea.", ok: true, fb: "Yes! Repeats show seedlings in the dark really do grow tall and thin as they stretch to find light. Height alone was the wrong thing to measure." }
-        - { text: "Ignore it. It doesn't fit the idea.", fb: "Scientists can't ignore evidence they don't like. Results that don't fit are often the most interesting ones." }
-        - { text: "Throw the whole idea in the bin.", fb: "Too far! Lots of other evidence still says light helps plants. Improve the idea instead of binning it." }
+        - { text: "Leave it out of the results, because it doesn't fit the idea.", fb: "Scientists can't ignore evidence they don't like. Results that don't fit are often the most interesting ones." }
+        - { text: "Throw the whole idea away and start again from scratch.", fb: "Too far! Lots of other evidence still says light helps plants. Improve the idea instead of binning it." }
     improved: "Bean plants grow healthier (greener, sturdier and heavier) when they get more light."
     retest: { text: "Test 5: With the improved idea, plants in the light were greener, sturdier and heavier than plants kept in the dark. Other classes found the same.", change: 2 }
     theory:
@@ -191,8 +191,8 @@ stages:
       q: "In 2006, Pluto went from planet to dwarf planet. What changed?"
       options:
         - { text: "How scientists define and group objects in space.", ok: true, fb: "Exactly. Pluto is the same as ever. Our knowledge and our categories changed." }
-        - { text: "Pluto got smaller.", fb: "Pluto's size didn't change. Better measurements in 1978 showed it had been small all along." }
-        - { text: "Scientists found out Pluto doesn't exist.", fb: "Pluto is still out there! New Horizons flew past it in 2015." }
+        - { text: "Pluto shrank until it was too small to count.", fb: "Pluto's size didn't change. Better measurements in 1978 showed it had been small all along." }
+        - { text: "Pluto drifted out of its orbit and left the solar system.", fb: "Pluto's orbit didn't change, and it's still out there. New Horizons flew past it in 2015." }
     write:
       title: "Write your own patch note"
       head: "Patch note: Pluto"
@@ -272,8 +272,8 @@ stages:
             - { text: "No plant was watered with plain water to compare.", ok: true, fb: "Without a control, you can't tell whether the drink made any difference." }
             - { text: "'Grew loads' isn't a measurement.", ok: true, fb: "How much? Measuring would make it quantitative." }
             - { text: "It says the experiment PROVED it.", ok: true, fb: "Evidence supports an idea. It doesn't prove it." }
-            - { text: "The plant was green.", fb: "Plants usually are! That's not a problem." }
-            - { text: "Dr Zap's lab coat is purple.", fb: "The colour of a lab coat doesn't change the results." }
+            - { text: "The post is written in capital letters, which isn't polite.", fb: "Shouting is rude, but it doesn't change the science. Check the method instead." }
+            - { text: "Dr Zap's lab coat is purple instead of the usual white.", fb: "The colour of a lab coat doesn't change the results." }
         repeat: "Three other labs repeat the test properly: 20 plants each, with a plain-water control."
         labs:
           - "No difference: drink plants and water plants grew the same."
@@ -294,8 +294,9 @@ stages:
         decide:
           q: "Should scientists trust Dr Sprout's claim?"
           options:
-            - { text: "Yes, for now.", ok: true, fb: "Well tested, shared, checked and repeated. Scientists trust it, and would rethink it if strong new evidence appeared." }
-            - { text: "No.", fb: "Three labs repeated it and got the same result. That's strong evidence." }
+            - { text: "Yes, for now. It's been tested and repeated.", ok: true, fb: "Well tested, shared, checked and repeated. Scientists trust it, and would rethink it if strong new evidence appeared." }
+            - { text: "Not until it's been proven.", fb: "Evidence never proves an idea. Three labs repeated it and got the same result: that's strong enough to trust it, for now." }
+            - { text: "No. Dr Zap's claim failed, so this one probably will too.", fb: "Each claim is judged on its own evidence. Three labs repeated this one and got the same result." }
     loop: [ "Investigate", "Share", "Review", "Repeat", "Trust (for now)" ]
     note: >-
       Sharing, checking and repeating is how science catches mistakes, and how a result
@@ -348,9 +349,9 @@ stages:
           - { label: "Evidence today", text: "Since the mid-2000s, Aboriginal rangers in West Arnhem Land have burnt early in the dry season. Scientists using satellite images found the area burnt by big late-season wildfires dropped sharply." }
         q: "Why light small, cool fires early, instead of waiting?"
         options:
-          - { text: "They burn up dry fuel, so a big hot fire later has less to burn.", ok: true, fb: "Yes. Less fuel means smaller, cooler fires that are easier to control." }
-          - { text: "To clear all the plants away for good.", fb: "Cool burns leave unburnt patches and help plants regrow. They don't clear the land for good." }
-          - { text: "Because fire is fun to watch.", fb: "Cultural burning is careful work, planned around plants, animals and the seasons." }
+          - { text: "They use up dry fuel, so later fires have less to burn.", ok: true, fb: "Yes. Less fuel means smaller, cooler fires that are easier to control." }
+          - { text: "To clear away every plant, so the land stays open and bare.", fb: "Cool burns leave unburnt patches and help plants regrow. They don't clear the land for good." }
+          - { text: "To keep animals away from the area for good.", fb: "Cool burns help animals: unburnt patches give them shelter, and fresh new growth brings them back." }
       - id: emu
         icon: sky
         title: Emu in the Sky
@@ -362,8 +363,8 @@ stages:
         q: "In autumn, the Emu looks like it's running. What does that signal?"
         options:
           - { text: "Emus are laying eggs.", ok: true, fb: "Yes. The sky works like a calendar for what's happening on the ground." }
-          - { text: "It's about to rain.", fb: "Look again at the pattern step. The running Emu is linked to emus on the ground." }
-          - { text: "Summer is starting.", fb: "April–May is autumn. The running Emu is linked to egg-laying." }
+          - { text: "A big storm is on its way in the next few days.", fb: "Look again at the pattern step. The running Emu is linked to emus on the ground." }
+          - { text: "Emu chicks are hatching and leaving the nest.", fb: "Not yet: the chicks come later. In autumn the running Emu signals egg-laying. By June–July it looks like a male emu sitting on his eggs." }
     note: >-
       Observing patterns, testing what works, and sharing and checking knowledge over time:
       the same things scientists do in every stage of this level.
