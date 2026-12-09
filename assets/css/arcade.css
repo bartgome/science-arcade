@@ -277,6 +277,15 @@ main {
   margin: 36px 0 20px;
 }
 .section-title::before, .section-title::after { content: " ★ "; color: var(--pink); }
+/* "Choose your world": pixel joysticks instead of stars (48px = 3x the 16px grid) */
+.section-title.joystick::before, .section-title.joystick::after {
+  content: ""; display: inline-block; width: 48px; height: 48px; margin: 0 14px; vertical-align: -8px;
+  background: url(../img/icons/joystick.svg) center / contain no-repeat;
+  image-rendering: pixelated;
+}
+@media (max-width: 560px) {
+  .section-title.joystick::before, .section-title.joystick::after { width: 32px; height: 32px; margin: 0 8px; vertical-align: -4px; }
+}
 
 /* ---------- Year select (home) ---------- */
 .year-grid, .world-grid {
@@ -365,11 +374,11 @@ main {
 .world-card .pixel-icon { width: 64px; height: 64px; }
 .world-name { font-family: var(--font-display); font-size: 1.7rem; line-height: 1.05; letter-spacing: .03em; color: var(--c); }
 .world-tag { font-size: 1.25rem; color: var(--muted); line-height: 1.3; flex: 1; }
-/* "Enter world": a small pixel button. Hovering (or focusing) the world fills it yellow,
-   grows it a touch and sets its arrow bouncing forward; clicking presses it in. */
+/* "Enter world": a small pixel button. Hovering (or focusing) the world fills it yellow
+   and grows it a touch; clicking presses it in. */
 .enter-world {
   --b: var(--yellow);
-  display: inline-flex; align-items: center; gap: 10px;
+  display: inline-block;
   margin: 4px;
   padding: 5px 14px 4px;
   font-family: var(--font-display); font-size: 1.2rem; letter-spacing: .06em; line-height: 1.2;
@@ -377,17 +386,13 @@ main {
   background: color-mix(in srgb, var(--yellow) 8%, transparent);
   transition: background-color .2s ease, color .2s ease, transform .25s cubic-bezier(.3, 1.4, .5, 1);
 }
-.enter-world svg { flex: none; width: 10px; height: 18px; shape-rendering: crispEdges; }
 .world-card:hover .enter-world,
 .world-card:focus-visible .enter-world {
   color: #1a1033;
   background: var(--yellow);
   transform: scale(1.06);
 }
-.world-card:hover .enter-world svg,
-.world-card:focus-visible .enter-world svg { animation: enter-nudge .7s ease-in-out infinite; }
 .world-card:active .enter-world { transform: translateY(3px); }
-@keyframes enter-nudge { 0%, 100% { transform: none; } 50% { transform: translateX(5px); } }
 
 /* ---------- World carousel (year pages) ----------
    worlds.js adds .is-carousel: one world in the centre, its neighbours small and faded
