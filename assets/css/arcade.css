@@ -468,6 +468,22 @@ main {
 .is-carousel .world-grid > li[data-pos="-1"]:hover,
 .is-carousel .world-grid > li[data-pos="1"]:hover { --o: .9; }
 .is-carousel .world-grid.no-slide > li { transition: none; }
+/* Reduce motion turns every other animation off, but the worlds still glide here rather than
+   jump: a short, flat move that only happens when a student asks for it, with no tilt, no
+   overshoot and none of the arrival flourishes. */
+@media (prefers-reduced-motion: reduce) {
+  .is-carousel .world-grid > li {
+    --ry: 0deg !important;
+    transition: transform .4s cubic-bezier(.25, .8, .25, 1), opacity .4s ease, visibility 0s .4s !important;
+  }
+  .is-carousel .world-grid > li[data-pos="0"],
+  .is-carousel .world-grid > li[data-pos="-1"],
+  .is-carousel .world-grid > li[data-pos="1"] {
+    transition: transform .4s cubic-bezier(.25, .8, .25, 1), opacity .4s ease, visibility 0s 0s !important;
+  }
+  .is-carousel .world-grid > li::after { transition: background-position .4s cubic-bezier(.25, .8, .25, 1) !important; }
+  .is-carousel .world-grid.no-slide > li { transition: none !important; }
+}
 
 /* When a world lands in the centre: its icon hops and a shine sweeps across the card */
 .is-carousel .world-card { position: relative; overflow: hidden; transition: transform .2s ease; }

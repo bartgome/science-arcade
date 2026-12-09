@@ -131,13 +131,13 @@
       if (p === undefined || Math.abs(p) <= 1 || Math.abs(d) > 1) return;
       var from = d !== 0 ? (d < 0 ? -2 : 2) : (dir > 0 ? 2 : -2);
       if (from === p) return;
-      items[i].style.transition = 'none';
+      items[i].style.setProperty('transition', 'none', 'important'); // beats the reduced-motion glide too
       items[i].setAttribute('data-pos', from);
       snapped.push(items[i]);
     });
     if (snapped.length) {
       void list.offsetWidth; // apply the jump before the slide starts
-      snapped.forEach(function (li) { li.style.transition = ''; });
+      snapped.forEach(function (li) { li.style.removeProperty('transition'); });
     }
     endDrag();
     next.forEach(function (d, i) {
