@@ -50,6 +50,24 @@
 
 html { -webkit-text-size-adjust: 100%; }
 
+/* The mouse pointer: a pixel arrow, and a pointing hand over anything you can click, both yellow
+   with a pink shadow like the logo (drawn by tools/make-icons.mjs). Each rule is written three
+   times so every browser gets one it understands: a plain 1x image first, then 1x/2x sets for
+   sharp screens. The numbers are the tip (hot spot), in 1x pixels. Touch screens have no pointer. */
+html {
+  cursor: url(../img/cursor/arrow.png) 2 4, auto;
+  cursor: -webkit-image-set(url(../img/cursor/arrow.png) 1x, url(../img/cursor/arrow@2x.png) 2x) 2 4, auto;
+  cursor: image-set(url(../img/cursor/arrow.png) 1x, url(../img/cursor/arrow@2x.png) 2x) 2 4, auto;
+}
+a[href], button, [role="button"], summary, label[for], select, .hex,
+input[type="button"], input[type="submit"], input[type="reset"], input[type="checkbox"], input[type="radio"] {
+  cursor: url(../img/cursor/hand.png) 8 2, pointer;
+  cursor: -webkit-image-set(url(../img/cursor/hand.png) 1x, url(../img/cursor/hand@2x.png) 2x) 8 2, pointer;
+  cursor: image-set(url(../img/cursor/hand.png) 1x, url(../img/cursor/hand@2x.png) 2x) 8 2, pointer;
+}
+input, textarea { cursor: auto; } /* typing boxes keep the text cursor */
+:disabled { cursor: inherit; }
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -171,7 +189,6 @@ kbd {
   background: var(--btn-bg);
   padding: 11px 18px 10px;
   margin: var(--px);
-  cursor: pointer;
   user-select: none;
   touch-action: manipulation;
   position: relative;
@@ -321,8 +338,27 @@ main {
   86%  { transform: translateY(0) scale(.96, 1.04); animation-timing-function: ease-out; }
   100% { transform: translateY(0) scale(1.12, .88); }
 }
+/* "Select your level" (home): two coins, like the one you insert to start, bouncing like the planets
+   while they spin with the intro coin's four steps. The spin uses the scale property so that it can
+   run alongside the bounce's transform. site.js pauses them while the heading is off screen. */
+.section-title.coins::before, .section-title.coins::after {
+  content: ""; display: inline-block; width: 48px; height: 48px; margin: 0 14px; vertical-align: calc(.28em - 29px);
+  background: url(../img/icons/coin.svg) 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  transform-origin: 50% 100%;
+  animation: coin-turn .9s steps(1) infinite, planet-bounce 1.3s infinite;
+}
+.section-title.coins::after { animation-delay: -.45s, -.65s; }
+.section-title.coins.off-screen::before, .section-title.coins.off-screen::after { animation-play-state: paused; }
+@keyframes coin-turn {
+  0%  { scale: 1 1; }
+  25% { scale: .6 1; }
+  50% { scale: .22 1; }
+  75% { scale: .6 1; }
+}
 @media (max-width: 560px) {
-  .section-title.planets::before, .section-title.planets::after { width: 32px; height: 32px; margin: 0 8px; vertical-align: calc(.28em - 19.5px); }
+  .section-title.planets::before, .section-title.planets::after,
+  .section-title.coins::before, .section-title.coins::after { width: 32px; height: 32px; margin: 0 8px; vertical-align: calc(.28em - 19.5px); }
 }
 
 /* ---------- Year select (home) ---------- */
@@ -592,7 +628,7 @@ main {
 .pip {
   width: 28px; height: 28px; padding: 0;
   display: grid; place-items: center;
-  border: 0; background: none; cursor: pointer;
+  border: 0; background: none;
   transition: width .35s cubic-bezier(.3, 1.4, .5, 1);
 }
 .pip::before {
@@ -613,7 +649,7 @@ main {
 .joy-btn {
   position: absolute; top: 0; bottom: 0; width: 50%;
   display: flex; align-items: center;
-  padding: 0; border: 0; background: none; cursor: pointer;
+  padding: 0; border: 0; background: none;
   touch-action: manipulation;
 }
 .joy-prev { left: 0; justify-content: flex-start; }
@@ -887,7 +923,6 @@ main {
   background: var(--bg-2);
   color: var(--ink);
   font: inherit;
-  cursor: pointer;
   text-align: left;
 }
 .bee-rank:hover { --b: var(--yellow); }
@@ -963,7 +998,7 @@ main {
 .bee-msg span.err { background: var(--ink); }
 
 .hive { width: min(100%, 330px); height: auto; overflow: visible; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-.hex { cursor: pointer; outline: none; }
+.hex { outline: none; }
 .hex .hex-shadow { fill: var(--shadow); }
 .hex .hex-edge { fill: #1a1033; }
 .hex .hex-fill { fill: #d9d4ff; }
@@ -1006,7 +1041,7 @@ main {
 .sci-card .sci-close {
   position: absolute; top: 6px; right: 8px;
   background: none; border: 0; color: var(--ink);
-  font-family: var(--font-display); font-size: 1.4rem; cursor: pointer; padding: 4px 8px;
+  font-family: var(--font-display); font-size: 1.4rem; padding: 4px 8px;
 }
 
 .bee-found {
@@ -1038,7 +1073,7 @@ main {
   text-transform: capitalize;
 }
 .found-list li.sci button {
-  font: inherit; color: var(--green); background: none; border: 0; padding: 0; cursor: pointer;
+  font: inherit; color: var(--green); background: none; border: 0; padding: 0;
   text-transform: capitalize; text-decoration: underline dotted; text-underline-offset: 4px;
 }
 /* Green pixel sparkle marks science words (list, count, card and yesterday's list) */

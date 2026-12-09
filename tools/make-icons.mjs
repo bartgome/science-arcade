@@ -3,6 +3,7 @@
 // Each character is one pixel; "." is transparent. Edit a grid and re-run.
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../assets/img/icons');
@@ -547,4 +548,77 @@ for (const [name, planet] of Object.entries(SPIN)) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${FRAMES * 16} 16" width="${FRAMES * 64}" height="64" shape-rendering="crispEdges">${paths}</svg>\n`;
   fs.writeFileSync(path.join(OUT, `${name}.svg`), svg);
 }
-console.log('icons written to', OUT);
+// ---------------------------------------------------------------------------
+// The mouse pointer (assets/img/cursor/): a yellow arrow, and a pointing hand over anything you
+// can click, each with a pink shadow like the logo. Pointers must be PNG (Safari won't use SVG),
+// so each is written twice: 2px a grid pixel (arrow.png) and 4px (arrow@2x.png, for sharp screens).
+// The CSS (html and the "can click" rule near the top of arcade.css) gives each one's hot spot,
+// the tip, in 1x pixels: the arrow's at 2 4 and the hand's at 8 2.
+const CURSOR_OUT = path.resolve(OUT, '../cursor');
+const CURSOR_PALETTE = { ...PALETTE, x: '#ffe9a8' };
+const CURSORS = {
+  arrow: `
+k.........
+kk........
+kxk.......
+kyok......
+kyyok.....
+kyyyok....
+kyyyyok...
+kyyyyook..
+kyyookkkk.
+kyokyokppp
+kykpkyok..
+kkppkyokp.
+.pp..kyok.
+.....kyokp
+......kkpp
+.......pp.`,
+  hand: `
+...kk..........
+..kxok.........
+..kyokp........
+..kyokkk.......
+..kyokxokkk....
+..kyokyokxokk..
+kkkyokyokyokxk.
+kxkyyyyyyyyyokp
+kyyyyyyyyyyyokp
+.kyyyyyyyyyyokp
+..kyyyyyyyyyokp
+..kyyyyyyyyokpp
+...kyyyyyyyokp.
+...kyoooooookp.
+...kkkkkkkkkkp.
+....pppppppppp.`,
+};
+const CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+const crc32 = (buf) => { let c = ~0; for (const b of buf) c = CRC[(c ^ b) & 255] ^ (c >>> 8); return ~c >>> 0; };
+function png(grid, scale) {
+  const rows = grid.trim().split('\n').map((r) => r.trim());
+  const w = Math.max(...rows.map((r) => r.length)), h = rows.length, W = w * scale, H = h * scale;
+  const raw = Buffer.alloc((W * 4 + 1) * H); // each row: filter byte 0, then RGBA pixels
+  for (let Y = 0; Y < H; Y++) {
+    for (let X = 0; X < W; X++) {
+      const hex = CURSOR_PALETTE[rows[Math.floor(Y / scale)][Math.floor(X / scale)]];
+      if (!hex) continue;
+      const o = Y * (W * 4 + 1) + 1 + X * 4;
+      raw[o] = parseInt(hex.slice(1, 3), 16); raw[o + 1] = parseInt(hex.slice(3, 5), 16); raw[o + 2] = parseInt(hex.slice(5, 7), 16); raw[o + 3] = 255;
+    }
+  }
+  const chunk = (type, data) => {
+    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+    const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(body));
+    return Buffer.concat([len, body, crc]);
+  };
+  const head = Buffer.alloc(13);
+  head.writeUInt32BE(W, 0); head.writeUInt32BE(H, 4); head[8] = 8; head[9] = 6; // 8-bit RGBA
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
+}
+fs.mkdirSync(CURSOR_OUT, { recursive: true });
+for (const [name, grid] of Object.entries(CURSORS)) {
+  fs.writeFileSync(path.join(CURSOR_OUT, `${name}.png`), png(grid, 2));
+  fs.writeFileSync(path.join(CURSOR_OUT, `${name}@2x.png`), png(grid, 4));
+}
+console.log('icons written to', OUT, 'and pointers to', CURSOR_OUT);

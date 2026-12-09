@@ -1,4 +1,19 @@
-/* Site-wide helper: the coin intro on the home page.
+/* Site-wide helpers: moving heading icons, and the coin intro on the home page. */
+
+/* Headings with moving icons beside them (the coins by "Select your level") rest while they're
+   off screen. (The planets on the year pages are handled by worlds.js.) */
+(function () {
+  'use strict';
+  if (!('IntersectionObserver' in window)) return;
+  var heads = document.querySelectorAll('.section-title.coins');
+  if (!heads.length) return;
+  var watch = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { e.target.classList.toggle('off-screen', !e.isIntersecting); });
+  });
+  for (var i = 0; i < heads.length; i++) watch.observe(heads[i]);
+})();
+
+/* The coin intro on the home page.
    Every visit opens on the arcade machine and the mouse pointer is a coin: move it into the slot
    to start. On a phone or tablet, drag the coin into the slot (or tap the coin or the slot); with
    a keyboard, press Enter. The page head adds .coin-lock to show the machine; the CSS draws it. */
