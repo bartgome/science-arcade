@@ -4,21 +4,19 @@ layout: default
 {%- include root.html -%}
 {%- assign topics = site.pages | where: "layout", "topic" | where: "year", page.year | sort: "order" -%}
 <section class="level-banner">
-  <p class="eyebrow blink-slow">Level select</p>
+  <p class="eyebrow blink-slow motion-ok">Level select</p>
   <h1><span class="level-word">Year</span> <span class="level-num">{{ page.year }}</span></h1>
-  <p class="level-up">
-    {%- if page.levelup -%}
-    <span class="level-up-badge"><img src="{{ root }}assets/img/icons/level-up.svg" alt="" width="21" height="21">Level up{% if page.levelup > 1 %} <span class="level-up-x">&times;{{ page.levelup }}</span>{% else %}!{% endif %}</span>
-    {%- endif -%}
-  </p>
+  {%- if page.levelup %}
+  <p class="level-up"><span class="level-up-badge"><img src="{{ root }}assets/img/icons/level-up.svg" alt="" width="21" height="21">Level up{% if page.levelup > 1 %} <span class="level-up-x">&times;{{ page.levelup }}</span>{% else %}!{% endif %}</span></p>
+  {%- endif %}
 </section>
 
 <section class="world-select" aria-labelledby="worlds-title">
-  <h2 id="worlds-title" class="section-title planets">Choose your world</h2>
+  <h2 id="worlds-title" class="section-title planets motion-ok">Choose your world</h2>
   <ul class="world-grid">
     {%- for t in topics %}
     <li>
-      <a class="world-card world-{{ t.subject }}" href="{{ root }}{{ t.url | remove_first: '/' }}">
+      <a class="world-card motion-ok world-{{ t.subject }}" href="{{ root }}{{ t.url | remove_first: '/' }}">
         <span class="world-head">
           <span class="world-num">World {{ forloop.index }}</span>
           <img class="pixel-icon" src="{{ root }}assets/img/icons/{{ t.subject }}.svg" alt="" width="64" height="64">
@@ -53,7 +51,3 @@ layout: default
   </div>
 </section>
 <script src="{{ root }}assets/js/worlds.js"></script>
-
-<section class="content panel">
-  {{ content }}
-</section>

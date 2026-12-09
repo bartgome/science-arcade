@@ -83,10 +83,14 @@
   }
   function pushStick(side) { holdStick(side); releaseStick(); }
   // The effects that go with every push (see .fx-left / .fx-right in the CSS): restart them.
+  var fxTimer = null;
   function fx(side) {
     joy.classList.remove('fx-left', 'fx-right');
     void joy.offsetWidth;
     joy.classList.add('fx-' + side);
+    // Clear them once played, so the hover effects (which they override) come back.
+    clearTimeout(fxTimer);
+    fxTimer = setTimeout(function () { joy.classList.remove('fx-left', 'fx-right'); }, 700);
   }
 
   // Attract mode: until someone uses the joystick it gives a little wiggle every few seconds,
@@ -202,12 +206,14 @@
     btn.addEventListener('pointerenter', function (e) {
       if (e.pointerType !== 'mouse') return;
       hoverSide = side;
+      joy.classList.add('hover-' + side);
       stopAttract();
       if (!held) setStick(side + '-half');
     });
     btn.addEventListener('pointerleave', function (e) {
       if (e.pointerType !== 'mouse') return;
       if (hoverSide === side) hoverSide = null;
+      joy.classList.remove('hover-' + side);
       if (!held) setStick(rest());
     });
   }

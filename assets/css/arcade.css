@@ -243,13 +243,22 @@ main {
 .blink { animation: blink 1.2s steps(1) infinite; }
 .blink-slow { animation: blink 2s steps(1) infinite; }
 @keyframes bob { 50% { transform: translateY(-6px); } }
+/* Hover bounce for icons: squash, hop up --hop pixels, stretch, land. */
+@keyframes icon-bounce {
+  0%   { transform: translateY(0) scale(1.1, .9); transform-origin: 50% 100%; animation-timing-function: cubic-bezier(.2, .6, .4, 1); }
+  14%  { transform: translateY(calc(var(--hop, 8px) * -.2)) scale(.94, 1.06); transform-origin: 50% 100%; animation-timing-function: cubic-bezier(.2, .6, .4, 1); }
+  46%  { transform: translateY(calc(var(--hop, 8px) * -1)) scale(1); transform-origin: 50% 100%; animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+  86%  { transform: translateY(0) scale(.97, 1.03); transform-origin: 50% 100%; animation-timing-function: ease-out; }
+  100% { transform: translateY(0) scale(1.1, .9); transform-origin: 50% 100%; }
+}
 @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
 @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
 
 /* "Reduce motion" turned on (often the default on school laptops): animation is off, except in
-   parts marked .motion-ok, which keep theirs: the joystick and the coin intro. Movement there
-   only happens when a student acts, or is small and on the spot. The world carousel keeps a
-   gentler glide of its own (see the carousel section). */
+   parts marked .motion-ok, which keep theirs: the joystick, the coin intro, the world cards and
+   year cards (hover bounces), the Science Bee rankings, the planets by "Choose your world" and
+   the blinking "Level select". The world carousel keeps a gentler glide of its own (see the
+   carousel section). */
 @media (prefers-reduced-motion: reduce) {
   :not(.motion-ok, .motion-ok *), :not(.motion-ok, .motion-ok *)::before, :not(.motion-ok, .motion-ok *)::after {
     animation: none !important; transition: none !important;
@@ -342,6 +351,12 @@ main {
 .year-card-9 .year-num  { color: var(--green);  text-shadow: 5px 5px 0 #1d7a4a; }
 .year-card-10 .year-num { color: var(--orange); text-shadow: 5px 5px 0 var(--red); }
 .year-worlds { display: flex; gap: 6px; min-height: 28px; }
+.year-worlds img { --hop: 6px; }
+.year-card:hover .year-worlds img { animation: icon-bounce .7s infinite; }
+.year-card:hover .year-worlds img:nth-child(2) { animation-delay: -.6s; }
+.year-card:hover .year-worlds img:nth-child(3) { animation-delay: -.5s; }
+.year-card:hover .year-worlds img:nth-child(4) { animation-delay: -.4s; }
+.year-card:hover .year-worlds img:nth-child(5) { animation-delay: -.3s; }
 .year-count { font-family: var(--font-display); font-size: 1.15rem; letter-spacing: .04em; color: var(--muted); }
 
 /* ---------- Year page ---------- */
@@ -358,10 +373,9 @@ main {
 .level-word { color: var(--ink); text-shadow: 4px 4px 0 var(--shadow); }
 .level-num { color: var(--yellow); text-shadow: 5px 5px 0 var(--pink), 10px 10px 0 var(--shadow); }
 .tagline { color: var(--muted); font-size: 1.5rem; margin: 10px 0 0; }
-/* Years 8-10: a "Level up" badge under the year (x2 for Year 9, x3 for Year 10). It floats
-   gently, its arrow nudging upward just ahead of it. Year 7 keeps the space empty, so the
-   worlds sit at the same height on every year page. */
-.level-up { margin: 16px 0 0; min-height: 46px; }
+/* Years 8-10: a "Level up" badge under the year (x2 for Year 9, x3 for Year 10; Year 7 has none).
+   It floats gently, its arrow nudging upward just ahead of it. */
+.level-up { margin: 16px 0 0; }
 .level-up-badge {
   --b: var(--green);
   display: inline-flex; align-items: center; gap: 8px;
@@ -412,7 +426,8 @@ main {
   .world-name { flex: 1; display: flex; align-items: center; justify-content: center; }
 }
 .world-card:hover { color: var(--ink); transform: translateY(-6px); }
-.world-card:hover .pixel-icon { animation: bob .6s steps(2) infinite; }
+.world-card .pixel-icon { --hop: 12px; }
+.world-card:hover .pixel-icon { animation: icon-bounce .7s infinite; }
 .world-num { font-family: var(--font-display); font-size: 1.15rem; letter-spacing: .06em; color: var(--c); }
 .world-card .pixel-icon { width: 64px; height: 64px; }
 .world-name { font-family: var(--font-display); font-size: 1.7rem; line-height: 1.05; letter-spacing: .03em; color: var(--c); }
@@ -510,7 +525,8 @@ main {
 }
 
 /* When a world lands in the centre: its icon hops and a shine sweeps across the card */
-.is-carousel .world-card { position: relative; overflow: hidden; transition: transform .2s ease; }
+/* Hovering a world makes it hop up with a little bounce. */
+.is-carousel .world-card { position: relative; overflow: hidden; transition: transform .4s cubic-bezier(.3, 1.9, .45, 1); }
 .is-carousel .world-card::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.13) 40%, rgba(255,255,255,.2) 46%, rgba(255,255,255,.13) 52%, transparent 62%);
@@ -518,7 +534,7 @@ main {
 }
 .is-carousel [data-pos="0"] .world-card::after { animation: card-shine .9s ease-out .3s; }
 .is-carousel [data-pos="0"] .world-card .pixel-icon { animation: icon-land .7s ease-out .25s; }
-.is-carousel [data-pos="0"] .world-card:hover .pixel-icon { animation: bob .6s steps(2) infinite; }
+.is-carousel [data-pos="0"] .world-card:hover .pixel-icon { animation: icon-bounce .7s infinite; }
 .is-carousel [data-pos="0"] .world-num { animation: num-flash .6s steps(1) .3s; }
 @keyframes card-shine { to { transform: translateX(110%); } }
 @keyframes icon-land {
@@ -581,9 +597,15 @@ main {
 .joy-prev img { transform: scaleX(-1); }
 .joy-prev:hover img { transform: scaleX(-1) translateX(4px); }
 .joy-next:hover img { transform: translateX(4px); }
+/* Mouse over one half (worlds.js adds .hover-left / .hover-right): that arrow keeps beckoning
+   and that side's button glows, while the stick leans that way. */
+.joy.hover-left .joy-prev img  { animation: arrow-beckon-l .6s ease-in-out infinite; filter: brightness(1.25); }
+.joy.hover-right .joy-next img { animation: arrow-beckon-r .6s ease-in-out infinite; filter: brightness(1.25); }
+@keyframes arrow-beckon-l { 0%, 100% { transform: scaleX(-1) translateX(3px); } 50% { transform: scaleX(-1) translateX(9px); } }
+@keyframes arrow-beckon-r { 0%, 100% { transform: translateX(3px); } 50% { transform: translateX(9px); } }
 /* Held over to one side (mouse button or arrow key down) */
-.joy.hold-left .joy-prev img { transform: scaleX(-1) translateX(7px); filter: brightness(1.35); }
-.joy.hold-right .joy-next img { transform: translateX(7px); filter: brightness(1.35); }
+.joy.hold-left .joy-prev img { animation: none; transform: scaleX(-1) translateX(7px); filter: brightness(1.35); }
+.joy.hold-right .joy-next img { animation: none; transform: translateX(7px); filter: brightness(1.35); }
 
 /* Each push: the stage thunks and springs back, that side's button lights up,
    motion lines trail the ball and the arrow kicks out. worlds.js restarts these
@@ -608,6 +630,14 @@ main {
 .joy-light { position: absolute; top: 60px; width: 12px; height: 12px; opacity: 0; pointer-events: none; }
 .joy-light-l { left: 18px; --glow: var(--yellow); }
 .joy-light-r { left: 66px; --glow: var(--cyan); }
+.joy.hover-left .joy-light-l, .joy.hover-right .joy-light-r {
+  opacity: 1; background: var(--glow);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--glow) 40%, transparent);
+  animation: joy-light-hover .8s steps(2) infinite;
+}
+@keyframes joy-light-hover {
+  50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--glow) 55%, transparent), 0 0 0 8px color-mix(in srgb, var(--glow) 20%, transparent); }
+}
 .joy.fx-left .joy-light-l, .joy.fx-right .joy-light-r { animation: joy-light .65s ease-out; }
 @keyframes joy-light {
   0%, 20% {
@@ -836,7 +866,8 @@ main {
   text-align: left;
 }
 .bee-rank:hover { --b: var(--yellow); }
-.rank-icon { flex: none; width: 32px; height: 32px; margin-right: -4px; image-rendering: pixelated; }
+.rank-icon { --hop: 7px; flex: none; width: 32px; height: 32px; margin-right: -4px; image-rendering: pixelated; }
+.bee-rank:hover .rank-icon, .bee-rank:focus-visible .rank-icon { animation: icon-bounce .7s infinite; }
 .rank-name {
   font-family: var(--font-display);
   font-size: 1.45rem;
@@ -1022,7 +1053,8 @@ main {
 .ranks-table td { padding: 6px 4px; border-bottom: 2px solid rgba(179,172,223,.25); }
 .ranks-table td:last-child { text-align: right; font-family: var(--font-display); font-size: 1.35rem; }
 .ranks-table tr.current td { color: var(--yellow); }
-.ranks-table img { width: 28px; height: 28px; margin-right: 10px; vertical-align: middle; image-rendering: pixelated; }
+.ranks-table img { --hop: 6px; width: 28px; height: 28px; margin-right: 10px; vertical-align: middle; image-rendering: pixelated; }
+.ranks-table tr:hover img { animation: icon-bounce .7s infinite; }
 .ranks-table td:first-child { position: relative; padding-left: 30px; }
 .ranks-table tr.current td:first-child::before { content: "▶"; position: absolute; left: 4px; top: 50%; transform: translateY(-50%); }
 

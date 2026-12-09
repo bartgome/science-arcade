@@ -27,7 +27,7 @@ scripts:
     </div>
   </div>
 
-  <button type="button" class="bee-rank" data-open="dlg-ranks" aria-label="Show rankings">
+  <button type="button" class="bee-rank motion-ok" data-open="dlg-ranks" aria-label="Show rankings">
     <img class="rank-icon" id="rank-icon" src="{{ root }}assets/img/icons/rank-atom.svg" alt="" width="32" height="32">
     <span class="rank-name" id="rank-name">Atom</span>
     <span class="rank-track" aria-hidden="true"><span class="rank-fill" id="rank-fill"></span><span class="rank-dots" id="rank-dots"></span></span>
@@ -96,7 +96,7 @@ scripts:
   <dialog id="dlg-ranks" class="dlg">
     <h3 tabindex="-1" autofocus>Rankings</h3>
     <p>Ranks are based on a percentage of today's total points. Climb from an atom to the whole universe… and beyond!</p>
-    <table class="ranks-table" id="ranks-table"></table>
+    <table class="ranks-table motion-ok" id="ranks-table"></table>
     <form method="dialog"><button class="btn">Close</button></form>
   </dialog>
 
@@ -110,7 +110,7 @@ scripts:
     {%- assign yp = site.pages | where: "layout", "year" | where: "year", y | first -%}
     {%- assign yt = site.pages | where: "layout", "topic" | where: "year", y | sort: "order" -%}
     <li>
-      <a class="year-card year-card-{{ y }}" href="{{ root }}year{{ y }}/index.html">
+      <a class="year-card motion-ok year-card-{{ y }}" href="{{ root }}year{{ y }}/index.html">
         <span class="year-label">Year</span>
         <span class="year-num">{{ y }}</span>
         <span class="year-worlds">
