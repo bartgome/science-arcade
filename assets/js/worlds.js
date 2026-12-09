@@ -1,8 +1,8 @@
 /* Year pages: turns the "Choose your world" grid into a carousel steered by a pixel joystick.
    One world sits in the centre with its neighbours small and faded either side, and it wraps
-   round (last world -> first). Click either half of the joystick, press the arrow keys, drag or
-   swipe on a phone, tap a dot or click a side world to move; Enter (or clicking the centre
-   world) starts it. Without JavaScript the plain grid of worlds is shown instead. */
+   round (last world -> first). Click (or hold) either half of the joystick, press (or hold) the
+   arrow keys, drag or swipe on a phone, tap a dot or click a side world to move; Enter (or
+   clicking the centre world) starts it. Without JavaScript the plain grid of worlds is shown. */
 (function () {
   'use strict';
   var section = document.querySelector('.world-select');
@@ -33,27 +33,71 @@
   var m = /^#world-(\d+)$/.exec(location.hash);
   if (m && +m[1] >= 1 && +m[1] <= n) cur = +m[1] - 1;
 
-  // ----- Joystick frames: neutral, half-tilted and fully tilted each way.
+  // ----- The joystick. Frames: neutral, half-tilted and fully tilted each way.
   var frames = { home: stick.getAttribute('src') };
   ['left', 'left-half', 'right', 'right-half'].forEach(function (k) {
     frames[k] = stick.getAttribute('data-' + k);
     new Image().src = frames[k]; // preload so the first push doesn't flicker
   });
-  var tiltTimers = [];
+  var seq = [];          // timers for the frame sequence that is playing
+  var held = null;       // 'left' / 'right' while the stick is held over
+  var hoverSide = null;  // the half the mouse is over (the stick leans that way)
+  var pressedAt = 0;
   function setStick(k) { if (stick.getAttribute('src') !== frames[k]) stick.src = frames[k]; }
-  function clearTilt() { tiltTimers.forEach(clearTimeout); tiltTimers = []; }
-  function tilt(dir) {
-    clearTilt();
-    var side = dir < 0 ? 'left' : 'right';
-    joy.classList.remove('tilt-left', 'tilt-right');
-    joy.classList.add('tilt-' + side);
-    setStick(side + '-half');
-    [[60, side], [240, side + '-half'], [310, 'home']].forEach(function (f) {
-      tiltTimers.push(setTimeout(function () {
-        setStick(f[1]);
-        if (f[1] === 'home') joy.classList.remove('tilt-left', 'tilt-right');
-      }, f[0]));
+  function clearSeq() { seq.forEach(clearTimeout); seq = []; }
+  function later(ms, fn) { seq.push(setTimeout(fn, ms)); }
+  function play(steps) {
+    clearSeq();
+    steps.forEach(function (st) { later(st[0], function () { setStick(st[1]); }); });
+  }
+  function rest() { return hoverSide ? hoverSide + '-half' : 'home'; }
+  function setHold(side) {
+    joy.classList.toggle('hold-left', side === 'left');
+    joy.classList.toggle('hold-right', side === 'right');
+  }
+  // Push the stick over and keep it there (until releaseStick).
+  function holdStick(side) {
+    held = side;
+    pressedAt = Date.now();
+    setHold(side);
+    play([[0, side + '-half'], [60, side]]);
+  }
+  // Let go: it springs back through the half-way frame (after showing the full tilt briefly).
+  function releaseStick() {
+    if (!held) return;
+    var side = held;
+    held = null;
+    later(Math.max(0, 200 - (Date.now() - pressedAt)), function () {
+      if (held) return;
+      setHold(null);
+      setStick(side + '-half');
+      later(70, function () { if (!held) setStick(rest()); });
     });
+  }
+  function pushStick(side) { holdStick(side); releaseStick(); }
+  // The effects that go with every push (see .fx-left / .fx-right in the CSS): restart them.
+  function fx(side) {
+    joy.classList.remove('fx-left', 'fx-right');
+    void joy.offsetWidth;
+    joy.classList.add('fx-' + side);
+  }
+
+  // Attract mode: until someone uses the joystick it gives a little wiggle every few seconds,
+  // like an arcade machine waiting for a player. Never for people who prefer less motion.
+  var interacted = false, inView = false, attractTimer = null;
+  function stopAttract() { interacted = true; clearTimeout(attractTimer); }
+  function attract() {
+    attractTimer = setTimeout(attract, 6500);
+    if (interacted || held || document.hidden || !inView) return;
+    fx('left');
+    play([[0, 'left-half'], [70, 'left'], [230, 'left-half'], [300, 'home'],
+          [420, 'right-half'], [490, 'right'], [650, 'right-half'], [720, 'home']]);
+    later(420, function () { fx('right'); });
+  }
+  var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) { inView = entries[0].isIntersecting; }, { threshold: 0.6 }).observe(joy);
+    attractTimer = setTimeout(attract, 2500);
   }
 
   // Position of world i relative to the centre, wrapping round.
@@ -98,24 +142,70 @@
     pips.forEach(function (p, i) { p.setAttribute('aria-current', i === cur ? 'true' : 'false'); });
   }
 
-  function go(i) {
+  // holding: the stick is already being held over (mouse button or arrow key down).
+  function go(i, holding) {
     i = ((i % n) + n) % n;
     if (i === cur) { endDrag(); return; }
     var dir = offset(i) < 0 ? -1 : 1;
+    var side = dir < 0 ? 'left' : 'right';
     var focusCard = cards.indexOf(document.activeElement) !== -1;
     cur = i;
     lastMove = Date.now();
-    tilt(dir);
+    stopAttract();
+    if (!holding) pushStick(side);
+    fx(side);
     place(targets(dir), dir);
     if (focusCard) cards[cur].focus({ preventScroll: true });
     status.textContent = 'World ' + (cur + 1) + ' of ' + n + ': ' + names[cur];
     try { history.replaceState(history.state, '', '#world-' + (cur + 1)); } catch (e) { /* ignore */ }
   }
 
-  function step(dir) { go(cur + dir); }
+  function step(dir, holding) { go(cur + dir, holding); }
 
-  controls.querySelector('.joy-prev').addEventListener('click', function () { step(-1); });
-  controls.querySelector('.joy-next').addEventListener('click', function () { step(1); });
+  // Joystick halves. With a mouse: press and hold to keep going; hovering leans the stick.
+  // Taps and the keyboard (Enter / Space on a focused half) give a single push.
+  function joyButton(btn, dir) {
+    var side = dir < 0 ? 'left' : 'right';
+    var repeat = null, down = false, skipClick = false;
+    function stop() {
+      if (!down) return;
+      down = false;
+      clearTimeout(repeat); clearInterval(repeat);
+      releaseStick();
+    }
+    btn.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'touch' || e.button !== 0) return;
+      e.preventDefault();
+      down = true;
+      skipClick = true;
+      try { btn.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      holdStick(side);
+      step(dir, true);
+      repeat = setTimeout(function () {
+        repeat = setInterval(function () { step(dir, true); }, 260);
+      }, 450);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (type) {
+      btn.addEventListener(type, stop);
+    });
+    btn.addEventListener('click', function () {
+      if (skipClick) { skipClick = false; return; }
+      step(dir);
+    });
+    btn.addEventListener('pointerenter', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      hoverSide = side;
+      stopAttract();
+      if (!held) setStick(side + '-half');
+    });
+    btn.addEventListener('pointerleave', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      if (hoverSide === side) hoverSide = null;
+      if (!held) setStick(rest());
+    });
+  }
+  joyButton(controls.querySelector('.joy-prev'), -1);
+  joyButton(controls.querySelector('.joy-next'), 1);
   pips.forEach(function (p, i) { p.addEventListener('click', function () { go(i); }); });
 
   // Clicking a faded side world brings it to the centre instead of opening it.
@@ -128,6 +218,7 @@
     });
   });
 
+  var keyHeld = null;
   document.addEventListener('keydown', function (e) {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     var t = e.target;
@@ -135,12 +226,24 @@
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
-      if (e.repeat && Date.now() - lastMove < 220) return; // holding a key: steady, not a blur
-      step(e.key === 'ArrowLeft' ? -1 : 1);
+      var dir = e.key === 'ArrowLeft' ? -1 : 1;
+      if (!e.repeat) {
+        keyHeld = e.key;
+        holdStick(dir < 0 ? 'left' : 'right'); // the stick stays over while the key is down
+        step(dir, true);
+      } else if (Date.now() - lastMove >= 220) { // holding a key: steady, not a blur
+        step(dir, true);
+      }
     } else if (e.key === 'Enter' && (t === document.body || t === document.documentElement)) {
       e.preventDefault();
       cards[cur].click();
     }
+  });
+  document.addEventListener('keyup', function (e) {
+    if (e.key === keyHeld) { keyHeld = null; releaseStick(); }
+  });
+  window.addEventListener('blur', function () {
+    if (keyHeld) { keyHeld = null; releaseStick(); }
   });
 
   // ----- Phones: the row follows your finger, then glides on to the next world (or back).
@@ -153,10 +256,11 @@
   }
   function lean(dx) {
     var a = Math.abs(dx), side = dx < 0 ? 'right' : 'left'; // pulling left heads for the next world
-    clearTilt();
+    clearSeq();
     setStick(a > 70 ? side : a > 20 ? side + '-half' : 'home');
   }
   list.addEventListener('touchstart', function (e) {
+    stopAttract();
     if (e.touches.length !== 1) { drag = null; return; }
     drag = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), dx: 0, horiz: null };
   }, { passive: true });
@@ -183,7 +287,7 @@
       step(d.dx < 0 ? 1 : -1);
     } else {
       endDrag(); // not far enough: glide back
-      setStick('home');
+      setStick(rest());
     }
   }
   list.addEventListener('touchend', function () { release(false); }, { passive: true });

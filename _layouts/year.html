@@ -31,7 +31,11 @@ layout: default
   {%- comment -%} The joystick only appears once worlds.js turns the grid into a carousel. {%- endcomment %}
   <div class="world-controls" hidden>
     <div class="joy">
-      <img class="joy-stick" src="{{ root }}assets/img/icons/joystick.svg" alt="" width="96" height="96" data-left="{{ root }}assets/img/icons/joystick-left.svg" data-left-half="{{ root }}assets/img/icons/joystick-left-half.svg" data-right="{{ root }}assets/img/icons/joystick-right.svg" data-right-half="{{ root }}assets/img/icons/joystick-right-half.svg">
+      <span class="joy-stage" aria-hidden="true">
+        <img class="joy-stick" src="{{ root }}assets/img/icons/joystick.svg" alt="" width="96" height="96" data-left="{{ root }}assets/img/icons/joystick-left.svg" data-left-half="{{ root }}assets/img/icons/joystick-left-half.svg" data-right="{{ root }}assets/img/icons/joystick-right.svg" data-right-half="{{ root }}assets/img/icons/joystick-right-half.svg">
+        <span class="joy-light joy-light-l"></span><span class="joy-light joy-light-r"></span>
+        <span class="joy-lines joy-lines-l"></span><span class="joy-lines joy-lines-r"></span>
+      </span>
       <button class="joy-btn joy-prev" type="button" aria-label="Previous world"><img src="{{ root }}assets/img/icons/arrow.svg" alt="" width="24" height="44"></button>
       <button class="joy-btn joy-next" type="button" aria-label="Next world"><img src="{{ root }}assets/img/icons/arrow.svg" alt="" width="24" height="44"></button>
     </div>

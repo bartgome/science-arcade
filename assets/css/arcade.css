@@ -390,21 +390,24 @@ main {
   justify-self: center;
   width: min(376px, calc(74vw + 16px));
   margin: 0;
-  padding: 8px; /* keeps each card's pixel shadow inside the fade mask */
+  padding: 8px; /* keeps each card's pixel shadow inside the edge fade */
   position: relative;
   z-index: 1;
   opacity: var(--o);
   visibility: hidden;
   transform: translateX(var(--drag, 0px)) translateX(var(--x)) scale(var(--s)) perspective(900px) rotateY(var(--ry));
-  /* One wide mask with soft ends: sliding it shows a fade on the left, none, or on the right */
-  -webkit-mask: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent) var(--mp) 0 / 300% 100% no-repeat;
-  mask: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent) var(--mp) 0 / 300% 100% no-repeat;
   transition:
     transform .55s cubic-bezier(.3, 1.22, .45, 1),
     opacity .45s ease,
-    -webkit-mask-position .55s cubic-bezier(.25, 1, .4, 1),
-    mask-position .55s cubic-bezier(.25, 1, .4, 1),
     visibility 0s .55s;
+}
+/* The edge fade: one wide wash of the page colour with clear middle. Sliding it shows a fade
+   on the left, none, or on the right. (Painted rather than a CSS mask, which some browsers
+   draw in the wrong place on moving, tilted layers.) */
+.is-carousel .world-grid > li::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(to right, var(--bg), transparent 15%, transparent 85%, var(--bg)) var(--mp) 0 / 300% 100% no-repeat;
+  transition: background-position .55s cubic-bezier(.25, 1, .4, 1);
 }
 .is-carousel .world-grid > li[data-pos="0"],
 .is-carousel .world-grid > li[data-pos="-1"],
@@ -479,20 +482,98 @@ main {
 .pip[aria-current="true"]::before { background: var(--c); opacity: 1; box-shadow: 3px 3px 0 var(--shadow); }
 
 .joy { position: relative; display: flex; justify-content: center; padding: 0 56px; }
-.joy-stick { width: 96px; height: 96px; image-rendering: pixelated; }
+/* The stick, its two buttons' lights and its motion lines move together as one "stage".
+   The 16x16 icon is drawn at 6px a pixel: the yellow button sits at (3,10), the cyan one at (11,10). */
+.joy-stage { position: relative; width: 96px; height: 96px; transform-origin: 50% 100%; }
+.joy-stick { display: block; width: 96px; height: 96px; image-rendering: pixelated; }
 .joy-btn {
   position: absolute; top: 0; bottom: 0; width: 50%;
   display: flex; align-items: center;
   padding: 0; border: 0; background: none; cursor: pointer;
+  touch-action: manipulation;
 }
 .joy-prev { left: 0; justify-content: flex-start; }
 .joy-next { right: 0; justify-content: flex-end; }
-.joy-btn img { width: 24px; height: 44px; image-rendering: pixelated; transition: transform 80ms steps(2); }
+.joy-btn img { width: 24px; height: 44px; image-rendering: pixelated; transition: transform .25s cubic-bezier(.3, 1.4, .5, 1), filter .2s ease; }
 .joy-prev img { transform: scaleX(-1); }
 .joy-prev:hover img { transform: scaleX(-1) translateX(4px); }
 .joy-next:hover img { transform: translateX(4px); }
-.joy-prev:active img, .joy.tilt-left .joy-prev img { transform: scaleX(-1) translateX(8px); filter: brightness(1.3); }
-.joy-next:active img, .joy.tilt-right .joy-next img { transform: translateX(8px); filter: brightness(1.3); }
+/* Held over to one side (mouse button or arrow key down) */
+.joy.hold-left .joy-prev img { transform: scaleX(-1) translateX(7px); filter: brightness(1.35); }
+.joy.hold-right .joy-next img { transform: translateX(7px); filter: brightness(1.35); }
+
+/* Each push: the stage thunks and springs back, that side's button lights up,
+   motion lines trail the ball and the arrow kicks out. worlds.js restarts these
+   by re-adding .fx-left / .fx-right. */
+.joy.fx-left .joy-stage  { animation: joy-thunk-l .5s ease-out; }
+.joy.fx-right .joy-stage { animation: joy-thunk-r .5s ease-out; }
+@keyframes joy-thunk-l {
+  0%   { transform: none; }
+  18%  { transform: translateX(-4px) scale(1.07, .9); }
+  45%  { transform: translateX(1px) scale(.97, 1.05); }
+  70%  { transform: scale(1.01, .99); }
+  100% { transform: none; }
+}
+@keyframes joy-thunk-r {
+  0%   { transform: none; }
+  18%  { transform: translateX(4px) scale(1.07, .9); }
+  45%  { transform: translateX(-1px) scale(.97, 1.05); }
+  70%  { transform: scale(1.01, .99); }
+  100% { transform: none; }
+}
+
+.joy-light { position: absolute; top: 60px; width: 12px; height: 12px; opacity: 0; pointer-events: none; }
+.joy-light-l { left: 18px; --glow: var(--yellow); }
+.joy-light-r { left: 66px; --glow: var(--cyan); }
+.joy.fx-left .joy-light-l, .joy.fx-right .joy-light-r { animation: joy-light .65s ease-out; }
+@keyframes joy-light {
+  0%, 20% {
+    opacity: 1; background: #fff;
+    box-shadow: 0 0 0 4px var(--glow), 0 0 0 8px color-mix(in srgb, var(--glow) 45%, transparent), 0 0 0 14px color-mix(in srgb, var(--glow) 18%, transparent);
+  }
+  100% {
+    opacity: 0; background: var(--glow);
+    box-shadow: 0 0 0 4px transparent, 0 0 0 12px transparent, 0 0 0 20px transparent;
+  }
+}
+
+/* Three pixel streaks behind the ball: on its right when pushed left, on its left when pushed right */
+.joy-lines {
+  position: absolute; top: 8px; width: 22px; height: 26px; opacity: 0; pointer-events: none;
+  background:
+    linear-gradient(var(--line), var(--line)) 0 0 / 16px 4px no-repeat,
+    linear-gradient(var(--line), var(--line)) 6px 11px / 16px 4px no-repeat,
+    linear-gradient(var(--line), var(--line)) 2px 22px / 12px 4px no-repeat;
+}
+.joy-lines-r { left: 52px; }
+.joy-lines-l { left: 22px; transform: scaleX(-1); }
+.joy.fx-left .joy-lines-r  { animation: joy-lines-r .3s ease-out 30ms; }
+.joy.fx-right .joy-lines-l { animation: joy-lines-l .3s ease-out 30ms; }
+@keyframes joy-lines-r {
+  0%   { opacity: 0; transform: translateX(-8px); }
+  30%  { opacity: .9; }
+  100% { opacity: 0; transform: translateX(10px); }
+}
+@keyframes joy-lines-l {
+  0%   { opacity: 0; transform: scaleX(-1) translateX(-8px); }
+  30%  { opacity: .9; }
+  100% { opacity: 0; transform: scaleX(-1) translateX(10px); }
+}
+
+.joy.fx-left .joy-prev img  { animation: arrow-kick-l .45s ease-out; }
+.joy.fx-right .joy-next img { animation: arrow-kick-r .45s ease-out; }
+@keyframes arrow-kick-l {
+  0%   { transform: scaleX(-1); }
+  25%  { transform: scaleX(-1) translateX(11px); filter: brightness(1.8); }
+  60%  { transform: scaleX(-1) translateX(-2px); }
+  100% { transform: scaleX(-1); }
+}
+@keyframes arrow-kick-r {
+  0%   { transform: none; }
+  25%  { transform: translateX(11px); filter: brightness(1.8); }
+  60%  { transform: translateX(-2px); }
+  100% { transform: none; }
+}
 .joy-btn:focus-visible { outline: none; }
 .joy-btn:focus-visible img { outline: 4px dashed var(--yellow); outline-offset: 6px; }
 
