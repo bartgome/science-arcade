@@ -12,7 +12,7 @@
       title.classList.toggle('off-screen', !entries[entries.length - 1].isIntersecting);
     }).observe(title);
   }
-  // Stars on the cards of worlds with sections of games (stages.js saves them on this device).
+  // Stars on the cards of worlds with areas of games (stages.js saves them on this device).
   Array.prototype.forEach.call(document.querySelectorAll('[data-world-stars]'), function (box) {
     var sets, stars = 0, cleared = 0, count = 0, bar = box.querySelector('.ws-bar');
     try { sets = JSON.parse(box.getAttribute('data-world-stars')); } catch (e) { return; }

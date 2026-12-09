@@ -5,12 +5,12 @@ year: 7
 subject: intro
 order: 1
 tagline: "Lab safety, equipment and thinking like a scientist"
-# This page is built from sections of mini games (see _includes/stages.html). The words for
-# section 1 are in _data/year7/nature_of_science.yml. The vocab list below is kept for later:
-# to show its cards again, add {% include vocab.html %} on its own line under the section.
-# "sections" lists the page's sections of games (the same key as in the include below,
+# This page is built from areas of mini games (see _includes/stages.html). The words for
+# area 1 are in _data/year7/nature_of_science.yml. The vocab list below is kept for later:
+# to show its cards again, add {% include vocab.html %} on its own line under the area.
+# "areas" lists the page's areas of games (the same key as in the include below,
 # and the data file's name), so the Year 7 page can show their stars on this world's card.
-sections:
+areas:
   - key: y7-nature-of-science
     data: nature_of_science
 scripts:
@@ -48,5 +48,5 @@ vocab:
     def: "A statement that answers the aim using evidence from your results."
 ---
 {::nomarkdown}
-{% include stages.html data=site.data.year7.nature_of_science section=1 key="y7-nature-of-science" %}
+{% include stages.html data=site.data.year7.nature_of_science area=1 key="y7-nature-of-science" %}
 {:/}

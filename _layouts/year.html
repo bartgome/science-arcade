@@ -24,10 +24,10 @@ layout: default
         </span>
         <span class="world-body">
           <span class="world-tag">{{ t.tagline }}</span>
-          {%- if t.sections.first.key %}
-          {%- comment -%} Worlds with sections of games show their stars (filled in by worlds.js from what stages.js saved). {%- endcomment -%}
+          {%- if t.areas.first.key %}
+          {%- comment -%} Worlds with areas of games show their stars (filled in by worlds.js from what stages.js saved). {%- endcomment -%}
           {%- capture yfolder %}year{{ t.year }}{% endcapture %}
-          <span class="world-stars" hidden data-world-stars='[{%- for s in t.sections -%}{%- assign sd = site.data[yfolder][s.data] -%}{"key":{{ s.key | jsonify }},"ids":{{ sd.stages | map: "id" | jsonify }}}{% unless forloop.last %},{% endunless %}{%- endfor -%}]'>
+          <span class="world-stars" hidden data-world-stars='[{%- for s in t.areas -%}{%- assign sd = site.data[yfolder][s.data] -%}{"key":{{ s.key | jsonify }},"ids":{{ sd.stages | map: "id" | jsonify }}}{% unless forloop.last %},{% endunless %}{%- endfor -%}]'>
             <span class="ws-top"><img src="{{ root }}assets/img/icons/star.svg" alt="" width="18" height="18"> <span data-ws-text></span></span>
             <span class="ws-bar" aria-hidden="true"></span>
           </span>

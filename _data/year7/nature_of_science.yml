@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------
-#  Year 7 · World 1 · Section 1: The nature of science
-#  Every word students read in this section's nine stages lives here.
-#  Shown by _includes/sections/nature-of-science.html and played by
+#  Year 7 · World 1 · Area 1: The nature of science
+#  Every word students read in this area's nine stages lives here.
+#  Shown by _includes/stages.html and played by
 #  assets/js/stages.js.
 #
 #  Editing tips
@@ -16,9 +16,9 @@
 
 title: The nature of science
 intro: >-
-  Scientists don't just know things. They **find things out**. In this section you'll
+  Scientists don't just know things. They **find things out**. In this area you'll
   read tracks like a detective, test an idea, review another scientist's work and battle
-  three famous myths. Clear all nine stages to finish the section. Your stars are saved
+  three famous myths. Clear all nine stages to finish the area. Your stars are saved
   on this device.
 
 stages:

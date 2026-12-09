@@ -1,16 +1,16 @@
 /* ============================================================
-   Science Arcade: stages (mini games) in a section of a world's page.
+   Science Arcade: stages (mini games) in an area of a world's page.
    Markup: _includes/stages.html. Words: a file in _data, such as
    _data/year7/nature_of_science.yml. Each stage's "game" picks its
    builder in GAMES below; the sorting game, multiple choice and
-   "tick every one" pieces are shared, so new sections can reuse them.
+   "tick every one" pieces are shared, so new areas can reuse them.
 
    Stars: every stage starts on 3 stars and its mistakes bring that
    down (none: 3, one or two: 2, more: 1). The best result for each
    stage is saved on this device only (localStorage), with the
    student's patch note. Nothing is sent anywhere.
 
-   It all plays with "reduce motion" on too: the section is
+   It all plays with "reduce motion" on too: the area is
    .motion-ok, like the site's other arcade touches.
 
    Help for every stage, built into the shared pieces: "Read aloud"
@@ -1113,7 +1113,7 @@
     Array.prototype.forEach.call(root.querySelectorAll('.stage[data-stage]'), function (s) { secs[s.getAttribute('data-stage')] = s; });
     var cardSec = root.querySelector('[data-card]');
 
-    // Speaker buttons on the section's intro and each stage's intro
+    // Speaker buttons on the area's intro and each stage's intro
     function addLead(box) {
       if (!box) return;
       var words = el('div', 'lead-text');
@@ -1172,7 +1172,7 @@
     // ---------- the clear card: locked until every stage has stars ----------
     var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     var here = Object.keys(WORLDS).map(function (k) { return WORLDS[k]; }).filter(function (w) { return w.here; })[0];
-    var where = 'Year ' + root.getAttribute('data-year') + (here ? ' · World ' + here.n : '') + ' · Section ' + root.getAttribute('data-section');
+    var where = 'Year ' + root.getAttribute('data-year') + (here ? ' · World ' + here.n : '') + ' · Area ' + root.getAttribute('data-area');
     var cardOpen = null, bits = {};
     function today() {
       var d = new Date();
@@ -1246,7 +1246,7 @@
       top.appendChild(el('span', null, where));
       var head = card.appendChild(el('p', 'cc-clear'));
       head.appendChild(icon(ICONS, 'star', 'cc-big-star'));
-      head.appendChild(el('span', null, 'Section clear'));
+      head.appendChild(el('span', null, 'Area clear'));
       head.appendChild(icon(ICONS, 'star', 'cc-big-star'));
       bits.name = card.appendChild(el('p', 'cc-name'));
       var what = card.appendChild(el('p', 'cc-what', 'cleared '));
@@ -1325,8 +1325,8 @@
       rect(g, X, Y, CW, CH);
       text('SCIENCE ARCADE', X + 24, Y + 34, '16px ' + D, C.muted, 'left', 1.6);
       text(where.toUpperCase(), X + CW - 24, Y + 34, '16px ' + D, C.muted, 'right', 1.6);
-      var hw = width('SECTION CLEAR', '26px ' + D, 3.5);
-      text('SECTION CLEAR', mid, Y + 78, '26px ' + D, C.yellow, 'center', 3.5);
+      var hw = width('AREA CLEAR', '26px ' + D, 3.5);
+      text('AREA CLEAR', mid, Y + 78, '26px ' + D, C.yellow, 'center', 3.5);
       art(star, mid - hw / 2 - 34, Y + 56, 24);
       art(star, mid + hw / 2 + 10, Y + 56, 24);
       var name = cardName(), size = 62;
@@ -1393,9 +1393,9 @@
     }
     paintRead();
 
-    // Reset: stars, patch note, name and card, for this section on this device
+    // Reset: stars, patch note, name and card, for this area on this device
     root.querySelector('[data-reset]').addEventListener('click', function () {
-      if (!window.confirm('Reset this section? This clears the stars, the patch note and the name saved on this device.')) return;
+      if (!window.confirm('Reset this area? This clears the stars, the patch note and the name saved on this device.')) return;
       hush();
       saved = { stars: {}, text: {} };
       save();
@@ -1492,8 +1492,8 @@
       paintMap();
       beep(SFX.clear);
       if (before < stages.length && cleared() === stages.length) {
-        box.appendChild(el('p', 'clear-all', 'SECTION CLEAR! All ' + stages.length + ' stages done.'));
-        voiceOver('Section clear! Your clear card is unlocked.', true);
+        box.appendChild(el('p', 'clear-all', 'AREA CLEAR! All ' + stages.length + ' stages done.'));
+        voiceOver('Area clear! Your clear card is unlocked.', true);
         if (cardSec) {
           link.classList.remove('btn-yellow');
           var toCard = a.appendChild(el('a', 'btn btn-small btn-yellow', 'Your clear card ▼'));
