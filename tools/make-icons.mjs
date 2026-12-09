@@ -549,6 +549,211 @@ for (const [name, planet] of Object.entries(SPIN)) {
   fs.writeFileSync(path.join(OUT, `${name}.svg`), svg);
 }
 // ---------------------------------------------------------------------------
+// Looping animations for the five world icons (intro-loop.svg and so on): a strip of 16x16
+// frames side by side, which the CSS steps through. Frame 0 is what shows while the icon is
+// still, so it matches the plain icon. Each loop is drawn here from the icon above:
+//   intro      light comes in from the top right, a glint passes through the lens on the same
+//              line, and the light comes out focused to a twinkling point
+//   chemistry  the green chemical boils: bubbles rise and pop, the surface bubbles up, and a
+//              bubble climbs the neck and puffs out of the top
+//   biology    the double helix turns (redrawn from the curve each frame), with small sparkles
+//   physics    the pendulum swings, fastest through the middle, with a streak behind it there
+//   earth      the ringed planet turns (a pale storm crosses its band); its very slight bob is CSS
+// If you change the number of frames, change --frames for that icon in arcade.css too.
+const LOOP_PALETTE = { ...PALETTE, x: '#ffe9a8', i: PALETTE.C, L: PALETTE.l, K: PALETTE.c };
+const grid16 = (name) => ICONS[name].trim().split('\n').map((r) => r.trim().padEnd(16, '.').split(''));
+const blank16 = () => Array.from({ length: 16 }, () => Array(16).fill('.'));
+const copy = (g) => g.map((r) => r.slice());
+const inside = (x, y) => x >= 0 && x < 16 && y >= 0 && y < 16;
+const put = (g, x, y, ch) => { if (inside(x, y)) g[y][x] = ch; };
+const pick = (g, x, y) => (inside(x, y) ? g[y][x] : '.');
+const NEXT = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+function outlineAround(g, isShape) {
+  const add = [];
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    if (g[y][x] === '.' && NEXT.some(([a, b]) => isShape(pick(g, x + a, y + b)))) add.push([x, y]);
+  }
+  add.forEach(([x, y]) => { g[y][x] = 'k'; });
+  return g;
+}
+
+const LOOPS = {
+  intro() {
+    const base = grid16('intro');
+    const lens = (x, y) => 'cwK'.includes(base[y][x]) && y >= 3 && y <= 8 && x >= 3 && x <= 8;
+    // three parallel rays (x + y = 9, 11, 13) across the empty top-right corner, up to the rim
+    const rays = [9, 11, 13].map((s) => {
+      const pts = [];
+      for (let x = 15; x >= 0; x--) { const y = s - x; if (y < 0) continue; if (base[y][x] !== '.') break; pts.push([x, y]); }
+      return pts;
+    });
+    const frames = [];
+    for (let f = 0; f < 14; f++) {
+      const g = copy(base);
+      rays.forEach((pts) => { // grow in (frames 1-3), stay, then drain away from the far end (8-10)
+        const n = pts.length;
+        let from = 0, to = 0;
+        if (f >= 1 && f <= 3) to = Math.ceil((n * f) / 3);
+        else if (f >= 4 && f <= 7) to = n;
+        else if (f >= 8 && f <= 10) { from = Math.floor((n * (f - 7)) / 3); to = n; }
+        for (let i = from; i < to; i++) { const [x, y] = pts[i]; g[y][x] = (i + f) % 3 === 0 ? 'w' : 'x'; }
+      });
+      const s = { 4: 13, 5: 11, 6: 9, 7: 7 }[f]; // the glint's line, top right to bottom left
+      if (s) {
+        for (let y = 3; y <= 8; y++) for (let x = 3; x <= 8; x++) {
+          if (!lens(x, y)) continue;
+          g[y][x] = x + y === s ? 'w' : x + y === s - 1 ? 'l' : (f === 5 || f === 6) && (x + y) % 2 === 0 ? 'l' : 'c';
+        }
+      }
+      const cone = [[1, 9], [2, 10], [1, 10], [2, 11], [2, 12]]; // the light, narrowing to a point
+      if (f >= 6 && f <= 10) cone.slice(0, f === 6 ? 2 : 5).forEach(([x, y]) => { g[y][x] = f >= 9 ? 'x' : 'y'; });
+      const star = { 7: 1, 8: 2, 9: 2, 10: 1, 11: 0 }[f];
+      if (star !== undefined) {
+        put(g, 2, 13, 'w');
+        if (star >= 1) [[1, 13], [3, 13], [2, 14], [2, 12]].forEach(([x, y]) => put(g, x, y, 'y'));
+        if (star >= 2) [[0, 13], [4, 13], [2, 15]].forEach(([x, y]) => put(g, x, y, 'x'));
+      }
+      frames.push(g);
+    }
+    return frames;
+  },
+
+  chemistry() {
+    const base = grid16('chemistry');
+    const N = 12, frames = [];
+    const liquid = (x, y) => y >= 9 && y <= 13 && 'gGw'.includes(base[y][x]);
+    const bubbles = [[4, 0], [9, 4], [11, 8], [6, 6]]; // [column, frame it starts at the bottom]
+    for (let f = 0; f < N; f++) {
+      const g = copy(base);
+      for (let y = 9; y <= 13; y++) for (let x = 0; x < 16; x++) if (base[y][x] === 'w') g[y][x] = 'g';
+      bubbles.forEach(([x, start]) => {
+        const t = (f - start + N) % N; // 0-4 rising from row 13 to row 9, 5 pops, 6 splashes
+        if (t <= 4) {
+          const y = 13 - t;
+          if (liquid(x, y)) g[y][x] = 'w';
+        }
+        if (t === 5) put(g, x, 8, 'g');
+        if (t === 6) { put(g, x - 1, 7, 'w'); put(g, x + 1, 7, 'w'); }
+      });
+      (f % 2 ? [6, 10] : [5, 8]).forEach((x) => { if (g[8][x] === 'l') g[8][x] = 'g'; }); // surface bubbling
+      const n = (f - 3 + N) % N; // one bubble up the neck (rows 7 to 2), then a puff out of the top
+      if (n <= 5) { const y = 7 - n, x = n % 2 ? 8 : 7; if (g[y][x] === 'l') g[y][x] = 'g'; }
+      if (n === 6) { put(g, 7, 0, 'g'); put(g, 8, 0, 'g'); }
+      if (n === 7) { put(g, 6, 0, 'l'); put(g, 9, 0, 'l'); }
+      frames.push(g);
+    }
+    return frames;
+  },
+
+  biology() {
+    const N = 16, frames = [];
+    const P = 15, A = 3.6, CX = 7.5; // one full twist every 15 rows
+    for (let f = 0; f < N; f++) {
+      const g = blank16();
+      const turn = (2 * Math.PI * f) / N;
+      const xAt = (s, y) => CX + A * Math.cos((2 * Math.PI * (y - 1)) / P - turn + s * Math.PI);
+      const zAt = (s, y) => Math.sin((2 * Math.PI * (y - 1)) / P - turn + s * Math.PI);
+      for (let y = 1; y <= 14; y++) { // rungs, behind both strands, where the strands are apart
+        if ((y + f) % 2) continue;
+        const l = Math.round(Math.min(xAt(0, y), xAt(1, y))), r = Math.round(Math.max(xAt(0, y), xAt(1, y)));
+        if (r - l < 3) continue;
+        for (let x = l + 1; x < r; x++) g[y][x] = x - l <= (r - l) / 2 ? 'l' : 'w';
+      }
+      const strand = (s, front) => { // pink and cyan, darker where the strand is round the back
+        const ch = s ? (front ? 'c' : 'C') : front ? 'p' : 'P';
+        for (let y = 1; y <= 14; y++) {
+          if (zAt(s, y) > 0 !== front) continue;
+          const x0 = Math.round(xAt(s, y) - 0.5), x1 = Math.round(xAt(s, y + 0.5) - 0.5);
+          for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) g[y][x] = ch;
+        }
+      };
+      strand(0, false); strand(1, false); strand(0, true); strand(1, true);
+      outlineAround(g, (c) => 'pPcClw'.includes(c));
+      [[1, 3, 0], [14, 11, 8], [13, 2, 4], [2, 12, 12]].forEach(([x, y, at]) => { // sparkles
+        const t = (f - at + N) % N;
+        if ((t === 0 || t === 2) && g[y][x] === '.') g[y][x] = 'y';
+        if (t === 1) {
+          if (g[y][x] === '.') g[y][x] = 'w';
+          NEXT.forEach(([a, b]) => { if (pick(g, x + a, y + b) === '.') put(g, x + a, y + b, 'y'); });
+        }
+      });
+      frames.push(g);
+    }
+    return frames;
+  },
+
+  physics() {
+    const N = 14, frames = [];
+    const BOB = ['..kkkk..', '.kwccck.', 'kwccccCk', 'kcccccCk', 'kccccCCk', 'kcccCCCk', '.kCCCCk.', '..kkkk..'];
+    const PX = 8, PY = 4, L = 7.4, MAX = (27 * Math.PI) / 180;
+    for (let f = 0; f < N; f++) {
+      const g = blank16();
+      for (let x = 4; x <= 12; x++) { g[1][x] = 'k'; g[3][x] = 'k'; g[2][x] = x === 4 || x === 12 ? 'k' : 'l'; }
+      const th = MAX * Math.cos((2 * Math.PI * f) / N);
+      const ox = Math.round(PX + L * Math.sin(th) - 3.5), oy = Math.round(PY + L * Math.cos(th) - 3.5);
+      for (let y = PY; y <= oy; y++) put(g, Math.round(PX + (y - PY) * Math.tan(th)), y, 'l'); // string
+      BOB.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') put(g, ox + i, oy + j, ch); }));
+      const v = -Math.sin((2 * Math.PI * f) / N); // > 0: moving right
+      if (Math.abs(v) > 0.55) { // a streak behind the bob while it's going fast
+        const back = v > 0 ? -1 : 1, tx = back < 0 ? ox - 1 : ox + 8;
+        [[tx, oy + 5, 'c'], [tx + back, oy + 4, 'C'], [tx, oy + 3, 'C']].forEach(([x, y, ch]) => { if (pick(g, x, y) === '.') put(g, x, y, ch); });
+      }
+      frames.push(g);
+    }
+    return frames;
+  },
+
+  earth() {
+    const base = grid16('earth');
+    const N = 16, frames = [];
+    const CX = 7.2, CY = 7.6, R = 5.4;
+    const body = (x, y) => 'vV'.includes(base[y][x]) && y <= 12 && !(x >= 12 && y <= 9);
+    const MAP = { // 32 columns of longitude for each row: a dark band with a pale storm
+      5: 'vvvvvvvvvvvvvvvvvvvvllvvvvvvvvvv',
+      6: 'VVVVVVVVVvvvvVVVVVVlllVVVVVvvvVV',
+      7: 'vvvvvvvvvvvvvvvvvvvvllvvvvvvvvvv',
+      8: 'vvvvVVVvvvvvvvvvvvvvvvvvvvvVVvvv',
+      10: 'V'.repeat(32), 11: 'V'.repeat(32), 12: 'V'.repeat(32),
+    };
+    for (let f = 0; f < N; f++) {
+      const g = copy(base);
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        if (!body(x, y)) continue;
+        const u = (x + 0.5 - CX) / R, v = (y + 0.5 - CY) / R;
+        const lon = Math.asin(Math.max(-1, Math.min(1, u / Math.sqrt(Math.max(0.05, 1 - v * v)))));
+        const col = (((Math.floor((lon / Math.PI + 0.5) * 16 + f * 2)) % 32) + 32) % 32;
+        let ch = (MAP[y] || 'v'.repeat(32))[31 - col];
+        if (base[y][x] === 'V' && u * 0.7 + v * 0.7 > 0.35) ch = 'V'; // keep the shaded edge
+        g[y][x] = ch;
+      }
+      frames.push(g);
+    }
+    return frames;
+  },
+};
+
+for (const [name, draw] of Object.entries(LOOPS)) {
+  const frames = draw();
+  const runs = {};
+  frames.forEach((g, f) => g.forEach((row, y) => {
+    for (let x = 0; x < 16;) {
+      const ch = row[x];
+      let end = x + 1;
+      while (end < 16 && row[end] === ch) end++;
+      if (ch !== '.') {
+        if (!LOOP_PALETTE[ch]) throw new Error(`${name}: no colour for "${ch}"`);
+        runs[ch] = (runs[ch] || '') + `M${f * 16 + x} ${y}h${end - x}v1h-${end - x}z`;
+      }
+      x = end;
+    }
+  }));
+  const paths = Object.entries(runs).map(([ch, d]) => `<path fill="${LOOP_PALETTE[ch]}" d="${d}"/>`).join('');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${frames.length * 16} 16" width="${frames.length * 64}" height="64" shape-rendering="crispEdges">${paths}</svg>\n`;
+  fs.writeFileSync(path.join(OUT, `${name}-loop.svg`), svg);
+  console.log(`${name}-loop.svg: ${frames.length} frames`);
+}
+
+// ---------------------------------------------------------------------------
 // The mouse pointer (assets/img/cursor/): a yellow arrow, and a pointing hand over anything you
 // can click, each with a pink shadow like the logo. Pointers must be PNG (Safari won't use SVG),
 // so each is written twice: 2px a grid pixel (arrow.png) and 4px (arrow@2x.png, for sharp screens).

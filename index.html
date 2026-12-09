@@ -114,7 +114,7 @@ scripts:
         <span class="year-label">Year</span>
         <span class="year-num">{{ y }}</span>
         <span class="year-worlds">
-          {%- for t in yt %}<img src="{{ root }}assets/img/icons/{{ t.subject }}.svg" alt="" width="28" height="28" title="{{ t.title }}">{% endfor -%}
+          {%- for t in yt %}<img class="world-icon icon-{{ t.subject }}" src="{{ root }}assets/img/icons/{{ t.subject }}-loop.svg" alt="" width="28" height="28" title="{{ t.title }}">{% endfor -%}
         </span>
         <span class="year-count">{{ yt.size }} worlds</span>
       </a>

@@ -19,7 +19,7 @@ layout: default
       <a class="world-card motion-ok world-{{ t.subject }}" href="{{ root }}{{ t.url | remove_first: '/' }}">
         <span class="world-head">
           <span class="world-num">World {{ forloop.index }}</span>
-          <img class="pixel-icon" src="{{ root }}assets/img/icons/{{ t.subject }}.svg" alt="" width="64" height="64">
+          <img class="pixel-icon world-icon icon-{{ t.subject }}" src="{{ root }}assets/img/icons/{{ t.subject }}-loop.svg" alt="" width="64" height="64">
           <span class="world-name">{{ t.title }}</span>
         </span>
         <span class="world-body">
