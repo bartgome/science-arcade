@@ -90,7 +90,7 @@
   }
 
   // Attract mode: until someone uses the joystick it gives a little wiggle every few seconds,
-  // like an arcade machine waiting for a player. Never for people who prefer less motion.
+  // like an arcade machine waiting for a player.
   var interacted = false, inView = false, attractTimer = null;
   function stopAttract() { interacted = true; clearTimeout(attractTimer); }
   function attract() {
@@ -101,8 +101,8 @@
           [420, 'right-half'], [490, 'right'], [650, 'right-half'], [720, 'home']]);
     later(420, function () { fx('right'); });
   }
-  var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!reduceMotion && 'IntersectionObserver' in window) {
+  // It plays with "reduce motion" on too: it is small and stops for good once anyone uses it.
+  if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (entries) { inView = entries[0].isIntersecting; }, { threshold: 0.6 }).observe(joy);
     attractTimer = setTimeout(attract, 2500);
   }

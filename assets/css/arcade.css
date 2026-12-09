@@ -246,8 +246,14 @@ main {
 @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
 @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
 
+/* "Reduce motion" turned on (often the default on school laptops): animation is off, except in
+   parts marked .motion-ok, which keep theirs: the joystick and the coin intro. Movement there
+   only happens when a student acts, or is small and on the spot. The world carousel keeps a
+   gentler glide of its own (see the carousel section). */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  :not(.motion-ok, .motion-ok *), :not(.motion-ok, .motion-ok *)::before, :not(.motion-ok, .motion-ok *)::after {
+    animation: none !important; transition: none !important;
+  }
 }
 
 /* ---------- Landing hero ---------- */
