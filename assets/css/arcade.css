@@ -243,13 +243,14 @@ main {
 .blink { animation: blink 1.2s steps(1) infinite; }
 .blink-slow { animation: blink 2s steps(1) infinite; }
 @keyframes bob { 50% { transform: translateY(-6px); } }
-/* Hover bounce for icons: squash, hop up --hop pixels, stretch, land. */
+/* Hover bounce for icons: squash, hop up --hop pixels, stretch, land. --squash sets how much
+   it squashes (.1 = 10% wider and shorter on landing). */
 @keyframes icon-bounce {
-  0%   { transform: translateY(0) scale(1.1, .9); transform-origin: 50% 100%; animation-timing-function: cubic-bezier(.2, .6, .4, 1); }
-  14%  { transform: translateY(calc(var(--hop, 8px) * -.2)) scale(.94, 1.06); transform-origin: 50% 100%; animation-timing-function: cubic-bezier(.2, .6, .4, 1); }
+  0%   { transform: translateY(0) scale(calc(1 + var(--squash, .1)), calc(1 - var(--squash, .1))); transform-origin: 50% 100%; animation-timing-function: cubic-bezier(.2, .6, .4, 1); }
+  14%  { transform: translateY(calc(var(--hop, 8px) * -.2)) scale(calc(1 - var(--squash, .1) * .6), calc(1 + var(--squash, .1) * .6)); transform-origin: 50% 100%; animation-timing-function: cubic-bezier(.2, .6, .4, 1); }
   46%  { transform: translateY(calc(var(--hop, 8px) * -1)) scale(1); transform-origin: 50% 100%; animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
-  86%  { transform: translateY(0) scale(.97, 1.03); transform-origin: 50% 100%; animation-timing-function: ease-out; }
-  100% { transform: translateY(0) scale(1.1, .9); transform-origin: 50% 100%; }
+  86%  { transform: translateY(0) scale(calc(1 - var(--squash, .1) * .3), calc(1 + var(--squash, .1) * .3)); transform-origin: 50% 100%; animation-timing-function: ease-out; }
+  100% { transform: translateY(0) scale(calc(1 + var(--squash, .1)), calc(1 - var(--squash, .1))); transform-origin: 50% 100%; }
 }
 @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
 @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
@@ -426,7 +427,7 @@ main {
   .world-name { flex: 1; display: flex; align-items: center; justify-content: center; }
 }
 .world-card:hover { color: var(--ink); transform: translateY(-6px); }
-.world-card .pixel-icon { --hop: 12px; }
+.world-card .pixel-icon { --hop: 5px; --squash: .05; }
 .world-card:hover .pixel-icon { animation: icon-bounce .7s infinite; }
 .world-num { font-family: var(--font-display); font-size: 1.15rem; letter-spacing: .06em; color: var(--c); }
 .world-card .pixel-icon { width: 64px; height: 64px; }
@@ -866,7 +867,7 @@ main {
   text-align: left;
 }
 .bee-rank:hover { --b: var(--yellow); }
-.rank-icon { --hop: 7px; flex: none; width: 32px; height: 32px; margin-right: -4px; image-rendering: pixelated; }
+.rank-icon { --hop: 3px; --squash: .05; flex: none; width: 32px; height: 32px; margin-right: -4px; image-rendering: pixelated; }
 .bee-rank:hover .rank-icon, .bee-rank:focus-visible .rank-icon { animation: icon-bounce .7s infinite; }
 .rank-name {
   font-family: var(--font-display);
@@ -1053,7 +1054,7 @@ main {
 .ranks-table td { padding: 6px 4px; border-bottom: 2px solid rgba(179,172,223,.25); }
 .ranks-table td:last-child { text-align: right; font-family: var(--font-display); font-size: 1.35rem; }
 .ranks-table tr.current td { color: var(--yellow); }
-.ranks-table img { --hop: 6px; width: 28px; height: 28px; margin-right: 10px; vertical-align: middle; image-rendering: pixelated; }
+.ranks-table img { --hop: 3px; --squash: .05; width: 28px; height: 28px; margin-right: 10px; vertical-align: middle; image-rendering: pixelated; }
 .ranks-table tr:hover img { animation: icon-bounce .7s infinite; }
 .ranks-table td:first-child { position: relative; padding-left: 30px; }
 .ranks-table tr.current td:first-child::before { content: "▶"; position: absolute; left: 4px; top: 50%; transform: translateY(-50%); }
