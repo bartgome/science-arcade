@@ -5,6 +5,13 @@
    clicking the centre world) starts it. Without JavaScript the plain grid of worlds is shown. */
 (function () {
   'use strict';
+  // The spinning planets either side of the heading only move while it is on screen.
+  var title = document.getElementById('worlds-title');
+  if (title && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      title.classList.toggle('off-screen', !entries[entries.length - 1].isIntersecting);
+    }).observe(title);
+  }
   var section = document.querySelector('.world-select');
   var list = section && section.querySelector('.world-grid');
   var controls = section && section.querySelector('.world-controls');

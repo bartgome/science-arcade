@@ -447,4 +447,95 @@ for (const [name, grid] of Object.entries(ICONS)) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w * 4}" height="${h * 4}" shape-rendering="crispEdges">${rects}</svg>\n`;
   fs.writeFileSync(path.join(OUT, `${name}.svg`), svg);
 }
+
+// ---------------------------------------------------------------------------
+// Spinning planets beside "Choose your world" (lava world left, gas giant right).
+// Each is a strip of 16 frames, 16x16 each, in which the planet turns once on its axis.
+// The surface is a map 32 columns of longitude wide, wrapped onto a sphere; the half
+// facing us is 16 columns. Light comes from the top left: the lower-right crescent uses
+// the darker shade of each colour, and the highlight stays put while the surface turns.
+// Frame 0 is what shows when the planets are still.
+const SPIN_PALETTE = { ...PALETTE, Y: '#d4a017', D: '#94560f', R: '#7a1f45' };
+const SPIN = {
+  'gas-giant': {
+    shade: { y: 'Y', o: 'd', d: 'D', r: 'P' },
+    highlight: { w: [[4, 3], [3, 4]] },
+    map: `
+................................
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyoooy
+oooooooooooooyyyoooooooooooooooo
+oooooooooooooooooooooooodddooooo
+yyyyyyyyyyyyyyyyyyyyoooyyyyyyyyy
+dddddddddddddddddddddddddddddddd
+oooooooooyyyoooooooooooooooddddo
+ooooooooooooooooyyyooooooooooooo
+yyyyrrryyyyyyyyyyyyyyyyyyyyyyyyy
+yyyyyrryyyyyyyyyyyyyyyyyyyyyyyyy
+dddddddddddddddddddddddddddddddd
+yyyoooooooooooooooddddoooooooooo
+yyyyyyyyyyyyyyyyyyyyyyyyyoooyyyy
+oooooooooooooooooooooooooooooooo
+................................`,
+  },
+  'lava-world': {
+    shade: { P: 'R', o: 'd', y: 'o' },
+    highlight: { p: [[4, 3], [3, 4], [5, 3]] },
+    map: `
+................................
+PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+PPPPoPPPPPPPPPPPPPoPPPPPPPPPPPPP
+PPPPPoPPPPPPPPPPPooPPPPPPyPPPoPP
+PPPPPooPPPPPPPPPoPPPPPPPPPPPooPP
+PPPPPPoyoPPPPPPoPPPPPPPPPPPoPPPP
+PPPPPPPPPooPPPooPPPPPPPPPooPPPPP
+PPPPPPPPPPPoyoPPPPPPPPPPoPPPPPPP
+PPPPPPPPPPPPoPPPPPPPPPoyoPPPPPPP
+PPPPPPPPPPPPoPPPPPPPooPPPooPPPPP
+PPPPPPPPPPPoPPPPPPPoPPPPPPPoPPPP
+PPPPyPPPPPooPPPPPPoPPPPPPPPPooPP
+PPPPPPPPPoPPPPPPPPoPPPPPPPPPPPoP
+PPPoPPPPPPPPPPPPPPPPPPPPPoPPPPPP
+PPPPoPPPPPPPPPPPPPPoPPPPPPPPPPPP
+................................`,
+  },
+};
+const FRAMES = 16, R = 7, CX = 8, CY = 8;
+const inDisc = (x, y) => (x + 0.5 - CX) ** 2 + (y + 0.5 - CY) ** 2 <= R * R;
+for (const [name, planet] of Object.entries(SPIN)) {
+  const map = planet.map.trim().split('\n').map((r) => r.trim());
+  const W = map[0].length;
+  const runs = {}; // colour -> path data, one run of same-coloured pixels per subpath
+  for (let f = 0; f < FRAMES; f++) {
+    const phase = (f * W) / FRAMES;
+    const frame = [];
+    for (let y = 0; y < 16; y++) {
+      frame.push([]);
+      for (let x = 0; x < 16; x++) {
+        if (!inDisc(x, y)) { frame[y].push(null); continue; }
+        const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => !inDisc(x + a, y + b));
+        if (edge) { frame[y].push('k'); continue; }
+        const u = x + 0.5 - CX, v = y + 0.5 - CY;
+        const lon = Math.asin(Math.max(-1, Math.min(1, u / Math.sqrt(R * R - v * v))));
+        const col = (((Math.floor((lon / Math.PI + 0.5) * (W / 2) - phase)) % W) + W) % W;
+        let ch = map[y][col];
+        if ((u / R) * 0.7 + (v / R) * 0.7 > 0.45) ch = planet.shade[ch] || ch;
+        frame[y].push(ch);
+      }
+    }
+    for (const [ch, pts] of Object.entries(planet.highlight)) pts.forEach(([x, y]) => { frame[y][x] = ch; });
+    frame.forEach((row, y) => {
+      for (let x = 0; x < 16;) {
+        const ch = row[x];
+        let end = x + 1;
+        while (end < 16 && row[end] === ch) end++;
+        if (ch) runs[ch] = (runs[ch] || '') + `M${f * 16 + x} ${y}h${end - x}v1h-${end - x}z`;
+        x = end;
+      }
+    });
+  }
+  const paths = Object.entries(runs).map(([ch, d]) => `<path fill="${SPIN_PALETTE[ch]}" d="${d}"/>`).join('');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${FRAMES * 16} 16" width="${FRAMES * 64}" height="64" shape-rendering="crispEdges">${paths}</svg>\n`;
+  fs.writeFileSync(path.join(OUT, `${name}.svg`), svg);
+}
 console.log('icons written to', OUT);

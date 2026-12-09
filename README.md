@@ -100,7 +100,7 @@ Edit `_config.yml` and change `title:` (and `tagline:`, which shows in the brows
 - Science words show in green with a little green sparkle; click one in the list to see its definition.
 - Students can see **Hints** (word counts by first letter and length) and **Yesterday's** answers, with the science word of the day and its definition.
 - Sound effects are off by default.
-- All the pixel icons (subjects, ranks, sparkle, logo) are drawn from text grids in `tools/make-icons.mjs`. Edit a grid and run `node tools/make-icons.mjs` to redraw them.
+- All the pixel icons (subjects, ranks, sparkle, logo, joystick) are drawn from text grids in `tools/make-icons.mjs`. Edit a grid and run `node tools/make-icons.mjs` to redraw them. The two spinning planets beside "Choose your world" (lava world and gas giant) are drawn there too, from a flat surface map that the script wraps round a sphere 16 times to make each rotation strip.
 
 ### The coin intro
 

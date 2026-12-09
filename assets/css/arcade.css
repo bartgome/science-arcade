@@ -277,14 +277,33 @@ main {
   margin: 36px 0 20px;
 }
 .section-title::before, .section-title::after { content: " ★ "; color: var(--pink); }
-/* "Choose your world": pixel joysticks instead of stars (48px = 3x the 16px grid) */
-.section-title.joystick::before, .section-title.joystick::after {
+/* "Choose your world": a lava world (left) and a gas giant (right) instead of stars. Each icon is a
+   16-frame sprite strip (tools/make-icons.mjs) stepped through to spin the planet, while it bounces
+   with a squash on landing; the two bounce in turn. worlds.js pauses them while the heading is off
+   screen, and reduced motion leaves them still. 48px = 3x the 16px grid. */
+.section-title.planets::before, .section-title.planets::after {
   content: ""; display: inline-block; width: 48px; height: 48px; margin: 0 14px; vertical-align: -8px;
-  background: url(../img/icons/joystick.svg) center / contain no-repeat;
+  background: url(../img/icons/lava-world.svg) 0 0 / 1600% 100% no-repeat;
   image-rendering: pixelated;
+  transform-origin: 50% 100%;
+  animation: planet-spin 6s steps(16, jump-none) infinite, planet-bounce 1.3s infinite;
+}
+.section-title.planets::after {
+  background-image: url(../img/icons/gas-giant.svg);
+  animation-duration: 3.6s, 1.3s;
+  animation-delay: 0s, -.65s;
+}
+.section-title.planets.off-screen::before, .section-title.planets.off-screen::after { animation-play-state: paused; }
+@keyframes planet-spin { from { background-position: 0 0; } to { background-position: 100% 0; } }
+@keyframes planet-bounce {
+  0%   { transform: translateY(0) scale(1.12, .88); animation-timing-function: cubic-bezier(.2, .6, .4, 1); }
+  12%  { transform: translateY(-6%) scale(.94, 1.06); animation-timing-function: cubic-bezier(.2, .6, .4, 1); }
+  45%  { transform: translateY(-28%) scale(1, 1); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+  86%  { transform: translateY(0) scale(.96, 1.04); animation-timing-function: ease-out; }
+  100% { transform: translateY(0) scale(1.12, .88); }
 }
 @media (max-width: 560px) {
-  .section-title.joystick::before, .section-title.joystick::after { width: 32px; height: 32px; margin: 0 8px; vertical-align: -4px; }
+  .section-title.planets::before, .section-title.planets::after { width: 32px; height: 32px; margin: 0 8px; vertical-align: -4px; }
 }
 
 /* ---------- Year select (home) ---------- */
