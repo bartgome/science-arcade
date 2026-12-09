@@ -55,9 +55,9 @@ html { -webkit-text-size-adjust: 100%; }
    times so every browser gets one it understands: a plain 1x image first, then 1x/2x sets for
    sharp screens. The numbers are the tip (hot spot), in 1x pixels. Touch screens have no pointer. */
 html {
-  cursor: url(../img/cursor/arrow.png) 2 4, auto;
-  cursor: -webkit-image-set(url(../img/cursor/arrow.png) 1x, url(../img/cursor/arrow@2x.png) 2x) 2 4, auto;
-  cursor: image-set(url(../img/cursor/arrow.png) 1x, url(../img/cursor/arrow@2x.png) 2x) 2 4, auto;
+  cursor: url(../img/cursor/arrow.png) 2 2, auto;
+  cursor: -webkit-image-set(url(../img/cursor/arrow.png) 1x, url(../img/cursor/arrow@2x.png) 2x) 2 2, auto;
+  cursor: image-set(url(../img/cursor/arrow.png) 1x, url(../img/cursor/arrow@2x.png) 2x) 2 2, auto;
 }
 a[href], button, [role="button"], summary, label[for], select, .hex,
 input[type="button"], input[type="submit"], input[type="reset"], input[type="checkbox"], input[type="radio"] {
