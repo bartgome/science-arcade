@@ -1,5 +1,8 @@
 <!DOCTYPE html>
 {%- include root.html -%}
+{%- comment -%} Each build stamps the CSS and scripts with its time, so after an update browsers fetch them
+     fresh with the new pages, never an old copy alongside a new page or the other way round. {%- endcomment -%}
+{%- assign v = site.time | date: '%s' -%}
 <html lang="en-AU">
 <head>
   <meta charset="utf-8">
@@ -9,7 +12,7 @@
   <meta name="theme-color" content="#0d0b26">
   <link rel="icon" href="{{ root }}assets/img/icons/arcade.svg" type="image/svg+xml">
   <link rel="preload" href="{{ root }}assets/fonts/jersey-10-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{{ root }}assets/css/arcade.css">
+  <link rel="stylesheet" href="{{ root }}assets/css/arcade.css?v={{ v }}">
   {%- if page.intro %}
   <script>
     // Coin intro: every visit to the home page opens on the arcade machine (run by assets/js/site.js).
@@ -38,10 +41,10 @@
   <main id="main">
     {{ content }}
   </main>
-  <script src="{{ root }}assets/js/site.js"></script>
+  <script src="{{ root }}assets/js/site.js?v={{ v }}"></script>
   {%- if page.scripts %}
   {%- for s in page.scripts %}
-  <script src="{{ root }}{{ s }}"></script>
+  <script src="{{ root }}{{ s }}?v={{ v }}"></script>
   {%- endfor %}
   {%- endif %}
 </body>

@@ -270,21 +270,26 @@ main {
   100% { transform: translateY(0) scale(calc(1 + var(--squash, .1)), calc(1 - var(--squash, .1))); transform-origin: 50% 100%; }
 }
 /* World icons loop: tools/make-icons.mjs draws each one as a strip of frames (intro-loop.svg and
-   so on). The picture is the whole strip cropped to one square frame, and stepping object-position
-   along it plays the loop. Frame 0 is the still icon. The world facing you in the carousel loops
-   all the time; anywhere else (the other worlds, the Year cards on the home page and the banner on
-   a world's page) it loops while you hover. It plays with reduce motion on too (.motion-ok), like
-   the site's other arcade touches. --frames must match the strip; the planet also bobs a touch. */
+   so on). The strip is the icon's background, and stepping background-position along it plays the
+   loop, the same way as the planets by "Choose your world" (background-position animates in every
+   browser; Safari has been unreliable animating an <img>'s object-position). Frame 0 is the still
+   icon. The world facing you in the carousel loops all the time; anywhere else (the other worlds,
+   the Year cards on the home page and the banner on a world's page) it loops while you hover. It
+   plays with reduce motion on too (.motion-ok), like the site's other arcade touches. Each icon's
+   frame count (--frames and the background width) must match its strip; the planet also bobs. */
 .world-icon {
-  aspect-ratio: 1; object-fit: cover; object-position: 0 0; image-rendering: pixelated;
+  display: inline-block; flex: none; aspect-ratio: 1;
+  background: 0% 0% / 1600% 100% no-repeat;
+  image-rendering: pixelated;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; /* still prints */
   --loop-anim: icon-loop var(--loop) steps(var(--frames), jump-none) infinite, var(--bob, none) var(--loop) infinite;
 }
-.icon-intro     { --frames: 14; --loop: 1.35s; }
-.icon-chemistry { --frames: 12; --loop: 1.3s; }
-.icon-biology   { --frames: 16; --loop: 1.4s; }
-.icon-physics   { --frames: 14; --loop: 1.35s; }
-.icon-earth     { --frames: 16; --loop: 2s; --bob: icon-bob; }
-@keyframes icon-loop { to { object-position: 100% 0; } }
+.icon-intro     { background-image: url(../img/icons/intro-loop.svg);     background-size: 1400% 100%; --frames: 14; --loop: 1.35s; }
+.icon-chemistry { background-image: url(../img/icons/chemistry-loop.svg); background-size: 1200% 100%; --frames: 12; --loop: 1.3s; }
+.icon-biology   { background-image: url(../img/icons/biology-loop.svg);   background-size: 1600% 100%; --frames: 16; --loop: 1.4s; }
+.icon-physics   { background-image: url(../img/icons/physics-loop.svg);   background-size: 1400% 100%; --frames: 14; --loop: 1.35s; }
+.icon-earth     { background-image: url(../img/icons/earth-loop.svg);     background-size: 1600% 100%; --frames: 16; --loop: 2s; --bob: icon-bob; }
+@keyframes icon-loop { from { background-position: 0% 0%; } to { background-position: 100% 0%; } }
 @keyframes icon-bob {
   0%, 100% { transform: none; animation-timing-function: cubic-bezier(.3, .7, .5, 1); }
   45% { transform: translateY(-4%); animation-timing-function: cubic-bezier(.5, 0, .7, .3); }
@@ -295,8 +300,9 @@ main {
 
 /* "Reduce motion" turned on (often the default on school laptops): animation is off, except in
    parts marked .motion-ok, which keep theirs: the joystick, the coin intro, the world cards and
-   year cards (hover bounces), the Science Bee (shake, pops, confetti), the planets by "Choose
-   your world", the blinking "Level select" and the floating level-up badge. The world carousel keeps a gentler
+   year cards (with the world icons' loops), the icon on a world's page, the Science Bee (shake,
+   pops, confetti), the planets by "Choose your world", the coins by "Select your level", the
+   blinking "Level select" and the floating level-up badge. The world carousel keeps a gentler
    glide of its own (see the carousel section). */
 @media (prefers-reduced-motion: reduce) {
   :not(.motion-ok, .motion-ok *), :not(.motion-ok, .motion-ok *)::before, :not(.motion-ok, .motion-ok *)::after {
@@ -412,7 +418,8 @@ main {
 .year-card-9 .year-num  { color: var(--green);  text-shadow: 5px 5px 0 #1d7a4a; }
 .year-card-10 .year-num { color: var(--orange); text-shadow: 5px 5px 0 var(--red); }
 .year-worlds { display: flex; gap: 6px; min-height: 28px; }
-.year-card:hover .year-worlds img { animation: var(--loop-anim); }
+.year-worlds .world-icon { width: 28px; height: 28px; }
+.year-card:hover .year-worlds .world-icon { animation: var(--loop-anim); }
 .year-count { font-family: var(--font-display); font-size: 1.15rem; letter-spacing: .04em; color: var(--muted); }
 
 /* ---------- Year page ---------- */
@@ -799,10 +806,6 @@ main {
 }
 .topic-banner .pixel-icon { width: clamp(64px, 12vw, 96px); height: auto; flex: none; animation: bob 1.6s steps(2) infinite; }
 .topic-banner:hover .world-icon { animation: var(--loop-anim), bob 1.6s steps(2) infinite; }
-@media (prefers-reduced-motion: reduce) {
-  .topic-banner .world-icon { animation: none; }
-  .topic-banner:hover .world-icon { animation: var(--loop-anim); }
-}
 .topic-banner h1 { margin: 0; font-size: clamp(2.6rem, 9vw, 4rem); line-height: 1; color: var(--c); text-shadow: 4px 4px 0 var(--shadow); }
 .topic-banner .eyebrow { color: var(--ink); }
 
