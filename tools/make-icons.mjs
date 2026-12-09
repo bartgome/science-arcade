@@ -67,21 +67,21 @@ lwwwwkyyyyklwwwl
 ................`,
   chemistry: `
 ................
+................
 .....kkkkkk.....
 .....kllllk.....
 ......kllk......
 ......kllk......
 ......kllk......
 .....kllllk.....
-....kllllllk....
-...kllllllllk...
-..kggggggggggk..
-..kgwggggGgggk..
-.kgggggGgggwggk.
-.kggwggggggggGk.
-.kGggggggwgggGk.
-..kkkkkkkkkkkk..
-................`,
+....kggggggk....
+...kgggggggGk...
+..kgggggggggGk..
+..kgggggggggGk..
+.kgggggggggggGk.
+.kgggggggggggGk.
+.kGggggggggggGk.
+..kkkkkkkkkkkk..`,
   biology: `
 ................
 ...kk......kk...
@@ -554,13 +554,15 @@ for (const [name, planet] of Object.entries(SPIN)) {
 // still, so it matches the plain icon. Each loop is drawn here from the icon above:
 //   intro      light comes in from the top right, a glint passes through the lens on the same
 //              line, and the light comes out focused to a twinkling point
-//   chemistry  the green chemical boils: bubbles rise and pop, the surface bubbles up, and a
-//              bubble climbs the neck and puffs out of the top
+//   chemistry  the green chemical boils: bubbles start as tiny dots at the bottom and grow as
+//              they rise, bulge through the surface and pop; the vapour climbs the neck and
+//              puffs out of the top. Nothing is ever drawn on or outside the glass except that
+//              puff above the mouth.
 //   biology    the double helix turns (redrawn from the curve each frame), with small sparkles
 //   physics    the pendulum swings, fastest through the middle, with a streak behind it there
 //   earth      the ringed planet turns (a pale storm crosses its band); its very slight bob is CSS
 // If you change the number of frames, change --frames for that icon in arcade.css too.
-const LOOP_PALETTE = { ...PALETTE, x: '#ffe9a8', i: PALETTE.C, L: PALETTE.l, K: PALETTE.c };
+const LOOP_PALETTE = { ...PALETTE, x: '#ffe9a8', h: '#b8ffc6', i: PALETTE.C, L: PALETTE.l, K: PALETTE.c };
 const grid16 = (name) => ICONS[name].trim().split('\n').map((r) => r.trim().padEnd(16, '.').split(''));
 const blank16 = () => Array.from({ length: 16 }, () => Array(16).fill('.'));
 const copy = (g) => g.map((r) => r.slice());
@@ -620,26 +622,43 @@ const LOOPS = {
 
   chemistry() {
     const base = grid16('chemistry');
-    const N = 12, frames = [];
-    const liquid = (x, y) => y >= 9 && y <= 13 && 'gGw'.includes(base[y][x]);
-    const bubbles = [[4, 0], [9, 4], [11, 8], [6, 6]]; // [column, frame it starts at the bottom]
+    const N = 24, frames = [];
+    // Inside the glass: the air above the liquid ('l') and the liquid itself ('g', 'G').
+    const inGlass = (x, y) => 'lgG'.includes(pick(base, x, y));
+    const SURFACE = 8; // top row of liquid
+    // Bubbles grow as they rise: a tiny dot, a bright dot, a 2x2 blob, then 3x3 and 4x4 rings.
+    const SIZE = [['h'], ['w'], ['wh', 'hh'], ['.w.', 'wgh', '.h.'], ['.wh.', 'wggh', 'hggh', '.hh.']];
+    // Each bubble's life, frame by frame: [size, left, top] or a word for what happens instead.
+    const BIG = [ // up the middle, under the neck, then its vapour escapes out of the top
+      [0, 7, 14], [0, 7, 14], [0, 7, 13], [1, 7, 13], [1, 7, 12], [1, 7, 12], [2, 7, 11], [2, 7, 11],
+      [2, 7, 10], [3, 6, 9], [3, 6, 9], [3, 6, 8], [4, 6, 8], [4, 6, 7], 'pop', 'drip',
+      ['v', 7, 6], ['v', 8, 5], ['v', 7, 4], ['v', 8, 3], 'puff', 'fade'];
+    const LEFT = [[0, 4, 14], [0, 4, 13], [1, 4, 13], [1, 4, 12], [2, 4, 11], [2, 4, 10], [2, 5, 9], [2, 5, 8], 'pop', 'drip'];
+    const RIGHT = [[0, 11, 14], [0, 11, 13], [1, 11, 12], [1, 10, 11], [1, 10, 10], [2, 9, 9], [2, 9, 8], 'pop', 'drip'];
+    const lives = [[BIG, 0, 7.5], [LEFT, 12, 5.5], [RIGHT, 3, 9.5]]; // [life, first frame, column it pops at]
     for (let f = 0; f < N; f++) {
       const g = copy(base);
-      for (let y = 9; y <= 13; y++) for (let x = 0; x < 16; x++) if (base[y][x] === 'w') g[y][x] = 'g';
-      bubbles.forEach(([x, start]) => {
-        const t = (f - start + N) % N; // 0-4 rising from row 13 to row 9, 5 pops, 6 splashes
-        if (t <= 4) {
-          const y = 13 - t;
-          if (liquid(x, y)) g[y][x] = 'w';
+      const dot = (x, y, ch) => { if (inGlass(x, y)) g[y][x] = ch; }; // never on or outside the glass
+      lives.forEach(([life, start, px]) => {
+        const step = life[(f - start + N) % N];
+        if (!step) return;
+        const cx = Math.floor(px), cx2 = Math.ceil(px);
+        if (step === 'pop') { // the bubble bursts: a dent in the surface and a spray of drops
+          dot(cx, SURFACE, 'l'); if (cx2 !== cx) dot(cx2, SURFACE, 'l');
+          [[cx - 1, SURFACE - 1, 'g'], [cx2 + 1, SURFACE - 1, 'g'], [cx, SURFACE - 2, 'w'], [cx2, SURFACE - 1, 'h']].forEach(([x, y, ch]) => dot(x, y, ch));
+        } else if (step === 'drip') { // the drops fall back
+          [[cx - 1, SURFACE - 1, 'h'], [cx2 + 1, SURFACE - 1, 'h']].forEach(([x, y, ch]) => dot(x, y, ch));
+        } else if (step === 'puff') { // the vapour leaves the mouth of the flask
+          put(g, 7, 1, 'h'); put(g, 8, 1, 'h'); put(g, 7, 0, 'w');
+        } else if (step === 'fade') {
+          put(g, 6, 0, 'l'); put(g, 9, 0, 'l');
+        } else if (step[0] === 'v') { // vapour climbing the neck
+          dot(step[1], step[2], 'g');
+        } else {
+          const [size, left, top] = step;
+          SIZE[size].forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') dot(left + i, top + j, ch); }));
         }
-        if (t === 5) put(g, x, 8, 'g');
-        if (t === 6) { put(g, x - 1, 7, 'w'); put(g, x + 1, 7, 'w'); }
       });
-      (f % 2 ? [6, 10] : [5, 8]).forEach((x) => { if (g[8][x] === 'l') g[8][x] = 'g'; }); // surface bubbling
-      const n = (f - 3 + N) % N; // one bubble up the neck (rows 7 to 2), then a puff out of the top
-      if (n <= 5) { const y = 7 - n, x = n % 2 ? 8 : 7; if (g[y][x] === 'l') g[y][x] = 'g'; }
-      if (n === 6) { put(g, 7, 0, 'g'); put(g, 8, 0, 'g'); }
-      if (n === 7) { put(g, 6, 0, 'l'); put(g, 9, 0, 'l'); }
       frames.push(g);
     }
     return frames;

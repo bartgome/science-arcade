@@ -285,7 +285,7 @@ main {
   --loop-anim: icon-loop var(--loop) steps(var(--frames), jump-none) infinite, var(--bob, none) var(--loop) infinite;
 }
 .icon-intro     { background-image: url(../img/icons/intro-loop.svg);     background-size: 1400% 100%; --frames: 14; --loop: 1.35s; }
-.icon-chemistry { background-image: url(../img/icons/chemistry-loop.svg); background-size: 1200% 100%; --frames: 12; --loop: 1.3s; }
+.icon-chemistry { background-image: url(../img/icons/chemistry-loop.svg); background-size: 2400% 100%; --frames: 24; --loop: 2.4s; }
 .icon-biology   { background-image: url(../img/icons/biology-loop.svg);   background-size: 1600% 100%; --frames: 16; --loop: 1.4s; }
 .icon-physics   { background-image: url(../img/icons/physics-loop.svg);   background-size: 1400% 100%; --frames: 14; --loop: 1.35s; }
 .icon-earth     { background-image: url(../img/icons/earth-loop.svg);     background-size: 1600% 100%; --frames: 16; --loop: 2s; --bob: icon-bob; }
