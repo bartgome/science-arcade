@@ -134,7 +134,7 @@ kbd {
 .num { font-family: var(--font-display); font-weight: 400; font-size: 1.1em; }
 
 /* ---------- Pixel borders (notched corners) ---------- */
-.panel, .btn, .world-card, .year-card, .vocab-card, .dlg, .topic-banner, .sci-card, .bee-rank, .bee-timer {
+.panel, .btn, .world-card, .year-card, .vocab-card, .dlg, .topic-banner, .sci-card, .bee-rank, .bee-timer, .enter-world {
   --b: var(--line);
   border: 0;
   box-shadow:
@@ -365,8 +365,29 @@ main {
 .world-card .pixel-icon { width: 64px; height: 64px; }
 .world-name { font-family: var(--font-display); font-size: 1.7rem; line-height: 1.05; letter-spacing: .03em; color: var(--c); }
 .world-tag { font-size: 1.25rem; color: var(--muted); line-height: 1.3; flex: 1; }
-.press-start { font-family: var(--font-display); font-size: 1.2rem; letter-spacing: .06em; color: var(--yellow); }
-.world-card:hover .press-start { animation: blink .6s steps(1) infinite; }
+/* "Enter world": a small pixel button. Hovering (or focusing) the world fills it yellow,
+   grows it a touch and sets its arrow bouncing forward; clicking presses it in. */
+.enter-world {
+  --b: var(--yellow);
+  display: inline-flex; align-items: center; gap: 10px;
+  margin: 4px;
+  padding: 5px 14px 4px;
+  font-family: var(--font-display); font-size: 1.2rem; letter-spacing: .06em; line-height: 1.2;
+  color: var(--yellow);
+  background: color-mix(in srgb, var(--yellow) 8%, transparent);
+  transition: background-color .2s ease, color .2s ease, transform .25s cubic-bezier(.3, 1.4, .5, 1);
+}
+.enter-world svg { flex: none; width: 10px; height: 18px; shape-rendering: crispEdges; }
+.world-card:hover .enter-world,
+.world-card:focus-visible .enter-world {
+  color: #1a1033;
+  background: var(--yellow);
+  transform: scale(1.06);
+}
+.world-card:hover .enter-world svg,
+.world-card:focus-visible .enter-world svg { animation: enter-nudge .7s ease-in-out infinite; }
+.world-card:active .enter-world { transform: translateY(3px); }
+@keyframes enter-nudge { 0%, 100% { transform: none; } 50% { transform: translateX(5px); } }
 
 /* ---------- World carousel (year pages) ----------
    worlds.js adds .is-carousel: one world in the centre, its neighbours small and faded
@@ -456,10 +477,8 @@ main {
   font-size: clamp(1.9rem, 6.5vw, 2.2rem);
 }
 .is-carousel .world-tag { font-size: 1.35rem; }
-.is-carousel .press-start { font-size: 1.4rem; }
-.is-carousel [data-pos="0"] .press-start { animation: blink 1.2s steps(1) infinite; }
-.is-carousel [data-pos="0"] .world-card:hover .press-start { animation-duration: .6s; }
-.is-carousel [data-pos]:not([data-pos="0"]) .press-start { visibility: hidden; }
+.is-carousel .enter-world { font-size: 1.35rem; }
+.is-carousel [data-pos]:not([data-pos="0"]) .enter-world { visibility: hidden; }
 
 .world-controls { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .world-controls[hidden] { display: none; }
