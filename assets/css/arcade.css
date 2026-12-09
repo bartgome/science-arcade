@@ -257,8 +257,8 @@ main {
 
 /* "Reduce motion" turned on (often the default on school laptops): animation is off, except in
    parts marked .motion-ok, which keep theirs: the joystick, the coin intro, the world cards and
-   year cards (hover bounces), the Science Bee rankings, the planets by "Choose your world", the
-   blinking "Level select" and the floating level-up badge. The world carousel keeps a gentler
+   year cards (hover bounces), the Science Bee (shake, pops, confetti), the planets by "Choose
+   your world", the blinking "Level select" and the floating level-up badge. The world carousel keeps a gentler
    glide of its own (see the carousel section). */
 @media (prefers-reduced-motion: reduce) {
   :not(.motion-ok, .motion-ok *), :not(.motion-ok, .motion-ok *)::before, :not(.motion-ok, .motion-ok *)::after {

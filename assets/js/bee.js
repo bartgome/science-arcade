@@ -487,11 +487,11 @@
   }
 
   // ---------- confetti ----------
+  // It plays with "reduce motion" on too (.motion-ok), like the rest of the Science Bee.
   function confetti() {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var colours = ['#ffd23f', '#ff5fa8', '#3de8ff', '#5cff7a', '#b28cff', '#ff9a3c'];
     var box = document.createElement('div');
-    box.className = 'confetti';
+    box.className = 'confetti motion-ok';
     for (var i = 0; i < 70; i++) {
       var c = document.createElement('i');
       c.style.left = Math.random() * 100 + 'vw';
