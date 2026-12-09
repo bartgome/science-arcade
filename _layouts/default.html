@@ -12,12 +12,10 @@
   <link rel="stylesheet" href="{{ root }}assets/css/arcade.css">
   {%- if page.intro %}
   <script>
-    // Coin-insert intro: once per visit (browser tab), never for people who prefer less motion.
-    try {
-      if (!sessionStorage.getItem('sa-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.documentElement.classList.add('play-intro');
-      }
-    } catch (e) {}
+    // Coin intro: every visit to the home page opens on the arcade machine (run by assets/js/site.js).
+    // If that script never arrives, let people in anyway.
+    document.documentElement.classList.add('coin-lock');
+    setTimeout(function () { if (!window.saCoinReady) document.documentElement.classList.remove('coin-lock'); }, 8000);
   </script>
   {%- endif %}
 </head>

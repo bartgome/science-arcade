@@ -106,7 +106,7 @@ Edit `_config.yml` and change `title:` (and `tagline:`, which shows in the brows
 
 ### The coin intro
 
-The first time a student opens the home page in a browser tab, a short animation plays: a coin drops into an arcade machine and the site "powers on". It lasts under 3 seconds, and a click, tap or key press skips it. It doesn't replay when they come back to the home page in the same tab, and it never plays for anyone whose device is set to reduce motion. To turn it off completely, delete the line `intro: true` from the top of `index.html`.
+Every time someone opens the home page, an arcade machine greets them and their mouse pointer turns into a coin. Dropping the coin into the machine's slot "unlocks" the site: the screen shows CREDIT 01 and PLAYER 1, then zooms away as the site powers on. On a phone or tablet they drag the coin into the slot (or just tap the coin or the slot), and on a keyboard they press Enter. Clicking during the credits skips ahead. It plays even on devices set to reduce motion, as the joystick on the year pages does; the rest of the site keeps still for them. If JavaScript is off, or the site's script fails to load, the machine doesn't block anyone. To turn it off completely, delete the line `intro: true` from the top of `index.html`.
 
 The rules no longer pop up on the first visit. Students open them with the **How to play** button.
 

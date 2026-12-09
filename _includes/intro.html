@@ -1,8 +1,10 @@
-<!-- Coin-insert intro (home page only). Plays once per visit; click or press any key to skip.
-     Shown by the small script in the page head; hidden again by assets/js/site.js. -->
-<div class="coin-intro" id="coin-intro" aria-hidden="true">
+<!-- Coin intro (home page only). Every visit opens on the arcade machine, and the mouse pointer
+     is a coin: drop it in the slot to start. On a phone or tablet, drag the coin into the slot or
+     tap it; with a keyboard, press Enter. The page head shows this and assets/js/site.js runs it.
+     Without JavaScript it never appears. -->
+<div class="coin-intro motion-ok" id="coin-intro" role="dialog" aria-modal="true" aria-label="{{ site.title }}: insert a coin to start">
   <div class="cab">
-    <svg class="cab-art" viewBox="0 0 64 104" shape-rendering="crispEdges" focusable="false">
+    <svg class="cab-art" viewBox="0 0 64 104" shape-rendering="crispEdges" focusable="false" aria-hidden="true">
       <rect x="3" y="0" width="58" height="104" fill="#1a1033"/>
       <rect x="0" y="56" width="64" height="16" fill="#1a1033"/>
       <rect x="4" y="1" width="56" height="14" fill="#ff5fa8"/>
@@ -31,13 +33,18 @@
       <rect x="31" y="81" width="2" height="7" fill="#1a1033"/>
       <rect x="28" y="91" width="8" height="2" fill="#1a1033"/>
     </svg>
-    <p class="cab-marquee">{{ site.title }}</p>
-    <div class="cab-screen">
+    <p class="cab-marquee" aria-hidden="true">{{ site.title }}</p>
+    <div class="cab-screen" aria-hidden="true">
       <p class="cs cs-1"><span>Insert</span><span>coin</span></p>
       <p class="cs cs-2"><span>Credit 01</span></p>
       <p class="cs cs-3"><span>Player 1</span><span class="cs-start">Press start</span></p>
     </div>
-    <div class="coin-drop"><div class="coin"><img src="{{ root }}assets/img/icons/coin.svg" alt="" width="64" height="64"></div></div>
+    <img class="cab-pointer" src="{{ root }}assets/img/icons/arrow.svg" alt="" width="24" height="44">
   </div>
-  <p class="coin-intro-hint">Tap or press any key to skip</p>
+  <span class="coin-spot" aria-hidden="true"></span>
+  <p class="coin-intro-hint" id="coin-hint">
+    <span class="hint-keys">Your mouse is a coin: pop it in the slot <span class="hint-or">(or press <kbd>Enter</kbd>)</span></span>
+    <span class="hint-touch">Drag the coin into the slot, or tap it</span>
+  </p>
+  <button type="button" class="coin-token" aria-label="Insert coin" aria-describedby="coin-hint"><span class="coin-bob"><img src="{{ root }}assets/img/icons/coin.svg" alt="" width="64" height="64"></span></button>
 </div>

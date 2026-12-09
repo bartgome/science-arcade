@@ -1132,10 +1132,15 @@ main {
 }
 .dlg h3:focus { outline: none; }
 
-/* ===== Coin-insert intro (home page, once per visit) ===== */
+/* ===== Coin intro (home page, every visit) =====
+   The arcade machine pops up and the mouse pointer becomes a coin (.coin-token, steered by
+   assets/js/site.js). Dropping it in the slot (.is-paid) flashes the screen, shows CREDIT 01 and
+   PLAYER 1, then zooms into the screen and the site powers on. The page can't scroll meanwhile. */
+html.coin-lock { overflow: hidden; }
 .coin-intro { display: none; }
-html.play-intro .coin-intro {
-  --cab-h: min(62vh, 470px);
+html.coin-lock .coin-intro {
+  --cab-h: min(60vh, 470px);
+  --coin: calc(var(--cab-h) * .13);
   position: fixed;
   inset: 0;
   z-index: 995; /* under the scanlines, over everything else */
@@ -1143,15 +1148,16 @@ html.play-intro .coin-intro {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3vh;
+  gap: 2.4vh;
   background: radial-gradient(ellipse at 50% 45%, #22195a 0%, var(--bg) 62%);
-  cursor: pointer;
   touch-action: none;
   overflow: hidden;
-  animation: intro-out .45s ease-in 2.35s forwards;
+  user-select: none;
+  -webkit-user-select: none;
 }
-html.skip-intro .coin-intro { animation: intro-out .22s ease-in forwards !important; }
-html.skip-intro .coin-intro .cab { animation: cab-zoom .22s ease-in forwards !important; }
+.coin-intro.is-paid { animation: intro-out .45s ease-in 1.5s forwards; }
+.coin-intro.is-skip { animation: intro-out .22s ease-in forwards !important; }
+.coin-intro.is-skip .cab { animation: cab-zoom .22s ease-in forwards !important; }
 @keyframes intro-out { to { opacity: 0; visibility: hidden; } }
 
 .cab {
@@ -1159,10 +1165,15 @@ html.skip-intro .coin-intro .cab { animation: cab-zoom .22s ease-in forwards !im
   height: var(--cab-h);
   aspect-ratio: 64 / 104;
   transform-origin: 50% 34%;
-  animation: cab-in .3s steps(3) both, cab-zoom .5s cubic-bezier(.6, 0, 1, 1) 2.3s forwards;
+  animation: cab-in .5s steps(6) both;
   filter: drop-shadow(0 0 calc(var(--cab-h) * .06) rgba(178, 140, 255, .35));
 }
-@keyframes cab-in { from { transform: translateY(6%) scale(.92); opacity: 0; } }
+.coin-intro.is-paid .cab { animation: cab-zoom .5s cubic-bezier(.6, 0, 1, 1) 1.45s forwards; }
+@keyframes cab-in {
+  0%   { transform: translateY(14%) scale(.55); opacity: 0; }
+  60%  { transform: translateY(-2%) scale(1.06); opacity: 1; }
+  100% { transform: none; }
+}
 @keyframes cab-zoom { to { transform: scale(7); } }
 .cab-art { display: block; width: 100%; height: 100%; }
 
@@ -1194,8 +1205,8 @@ html.skip-intro .coin-intro .cab { animation: cab-zoom .22s ease-in forwards !im
   position: absolute; inset: 0;
   background: #fff;
   opacity: 0;
-  animation: screen-flash .14s steps(2) 1.22s;
 }
+.coin-intro.is-paid .cab-screen::after { animation: screen-flash .14s steps(2) .02s; }
 @keyframes screen-flash { from, to { opacity: .85; } }
 
 .cs {
@@ -1210,66 +1221,92 @@ html.skip-intro .coin-intro .cab { animation: cab-zoom .22s ease-in forwards !im
   text-align: center;
   opacity: 0;
 }
-.cs-1 { color: var(--yellow); text-shadow: 0 0 8px rgba(255,210,63,.7); animation: cs-on 1.22s; }
-.cs-1 span { animation: blink .5s steps(1) infinite; }
-.cs-2 { color: var(--green); text-shadow: 0 0 8px rgba(92,255,122,.7); animation: cs-on .56s 1.22s; }
-.cs-3 { color: var(--cyan); text-shadow: 0 0 8px rgba(61,232,255,.7); animation: cs-on 2s 1.78s forwards; }
+.cs-1 { color: var(--yellow); text-shadow: 0 0 8px rgba(255,210,63,.7); opacity: 1; }
+.cs-1 span { animation: blink .8s steps(1) infinite; }
+.cs-2 { color: var(--green); text-shadow: 0 0 8px rgba(92,255,122,.7); }
+.cs-3 { color: var(--cyan); text-shadow: 0 0 8px rgba(61,232,255,.7); }
 .cs-3 .cs-start { color: var(--ink); animation: blink .22s steps(1) infinite; }
+.coin-intro.is-paid .cs-1 { opacity: 0; }
+.coin-intro.is-paid .cs-2 { animation: cs-on .6s .12s; }
+.coin-intro.is-paid .cs-3 { animation: cs-on 2s .72s forwards; }
 @keyframes cs-on { from, to { opacity: 1; } }
 
-/* The coin falls, bounces on the slot, turns edge-on and drops in.
-   .coin-drop's bottom edge sits on the top of the slot, so the coin vanishes into it. */
-.coin-drop {
+/* The slot blinks for attention, and a pixel arrow beside the coin door points at it. */
+.cab-slot { animation: slot-idle 1s steps(1) infinite; }
+@keyframes slot-idle { 50% { fill: #ffd23f; } }
+.coin-intro.is-paid .cab-slot { animation: slot-glow .7s steps(1); }
+@keyframes slot-glow { 0% { fill: #ffffff; } 20% { fill: #ffd23f; } 40% { fill: #ffffff; } 60% { fill: #ffd23f; } 80% { fill: #ff9a3c; } }
+.coin-intro.is-paid .cab-marquee-bg { animation: marquee-glow .3s steps(1) .05s 3; }
+@keyframes marquee-glow { 50% { fill: #fff3b0; } }
+.cab-pointer {
   position: absolute;
-  left: 50%; width: 25%;
-  bottom: 22.1%;
-  height: 150vh;
-  transform: translateX(-50%);
-  overflow: hidden;
-  pointer-events: none;
-}
-.coin {
-  position: absolute; left: 0; bottom: 0; width: 100%;
-  transform: translateY(-90vh);
-  animation: coin-drop .95s .3s forwards;
-}
-.coin img {
-  display: block; width: 100%; height: auto;
+  left: 71%; top: 77.6%; width: 9.4%; height: 10.6%;
   image-rendering: pixelated;
-  animation: coin-spin .32s steps(1) .3s 3, coin-edge .01s 1.03s forwards;
+  transform: scaleX(-1);
+  animation: point-at .7s steps(2) infinite;
 }
-@keyframes coin-drop {
-  0%   { transform: translateY(-90vh); animation-timing-function: cubic-bezier(.45, 0, .9, .6); }
-  55%  { transform: translateY(0); animation-timing-function: ease-out; }
-  67%  { transform: translateY(-24%); animation-timing-function: ease-in; }
-  78%  { transform: translateY(0); animation-timing-function: ease-in; }
-  100% { transform: translateY(110%); }
+@keyframes point-at { 50% { transform: scaleX(-1) translateX(-35%); } }
+.coin-intro.is-nudge .cab-pointer { animation: point-at .16s steps(2) 4; filter: brightness(1.6); }
+.coin-intro.is-paid .cab-pointer { visibility: hidden; }
+
+/* The coin. It rests below the machine, spinning, until the mouse picks it up (it then follows
+   the pointer, which is hidden) or a finger drags it. site.js moves it with transform. */
+.coin-spot { width: var(--coin); height: var(--coin); flex: none; }
+.coin-token {
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 2;
+  width: var(--coin); height: var(--coin);
+  margin: 0; padding: 0; border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  visibility: hidden;
+  filter: drop-shadow(0 0 calc(var(--coin) * .12) rgba(255, 210, 63, .55));
+  -webkit-tap-highlight-color: transparent;
 }
+.coin-intro.is-ready .coin-token { visibility: visible; }
+.coin-token:focus { outline: none; }
+.coin-token:focus-visible { outline: 3px dashed var(--yellow); outline-offset: 6px; border-radius: 50%; }
+.coin-intro.is-carrying .coin-token:focus-visible { outline: none; }
+.coin-bob { display: block; width: 100%; height: 100%; animation: bob 1s steps(2) infinite; }
+.coin-token img { display: block; width: 100%; height: 100%; image-rendering: pixelated; animation: coin-spin .9s steps(1) infinite; }
+.coin-intro.is-carrying .coin-bob { animation: none; }
+.coin-intro.is-carrying .coin-token img { animation: coin-flip 1.4s steps(1) infinite; } /* mostly face-on while it's the pointer */
+.coin-intro.is-carrying.is-mouse, .coin-intro.is-carrying.is-mouse * { cursor: none; }
+.coin-intro.is-carrying.is-mouse .coin-token { pointer-events: none; }
+.coin-intro.is-carrying.is-touch .coin-token { cursor: grabbing; }
+.coin-intro.is-inserting .coin-bob, .coin-intro.is-inserting .coin-token img { animation: none; }
+.coin-intro.is-paid .coin-token { visibility: hidden; }
 @keyframes coin-spin {
   0%  { transform: scaleX(1); }
   25% { transform: scaleX(.6); }
   50% { transform: scaleX(.22); }
   75% { transform: scaleX(.6); }
 }
-@keyframes coin-edge { to { transform: scaleX(.22); } }
-
-.cab-slot { animation: slot-glow .7s steps(1) 1.15s; }
-@keyframes slot-glow { 0% { fill: #ffffff; } 20% { fill: #ffd23f; } 40% { fill: #ffffff; } 60% { fill: #ffd23f; } 80% { fill: #ff9a3c; } }
-.cab-marquee-bg { animation: marquee-glow .3s steps(1) 1.22s 3; }
-@keyframes marquee-glow { 50% { fill: #fff3b0; } }
+@keyframes coin-flip {
+  0%, 72% { transform: scaleX(1); }
+  79% { transform: scaleX(.6); }
+  86% { transform: scaleX(.22); }
+  93% { transform: scaleX(.6); }
+}
 
 .coin-intro-hint {
   margin: 0;
+  padding: 0 16px;
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   letter-spacing: .06em;
   text-transform: uppercase;
+  text-align: center;
   color: var(--muted);
 }
+.coin-intro-hint kbd { font-size: 1rem; padding: 0 5px; }
+.coin-intro.is-paid .coin-intro-hint { visibility: hidden; }
 
 /* The site "powers on" as the intro zooms away. */
-html.play-intro main, html.play-intro .site-header { animation: power-on .4s steps(4) 2.4s both; }
+html.coin-paid main, html.coin-paid .site-header { animation: power-on .4s steps(4) 1.55s both; }
+html.coin-skip main, html.coin-skip .site-header { animation: none; }
 @keyframes power-on { from { opacity: 0; transform: scale(.97); } }
-html.skip-intro main, html.skip-intro .site-header { animation: none; }
 
 @media print { .coin-intro { display: none !important; } }
