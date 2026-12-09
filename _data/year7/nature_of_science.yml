@@ -404,6 +404,8 @@ stages:
     intro: >-
       Three myths have invaded the arcade! Knock out each boss by choosing the best
       comeback. A wrong answer gives the boss a laugh, so think it through.
+    # Every answer is about the same length, and the right one is never the longest,
+    # so length can't give it away. The game also mixes up their order each time.
     bosses:
       - name: The Fact Hoarder
         sprite: boss-hoarder
@@ -411,61 +413,61 @@ stages:
           - taunt: "Science is just a list of facts to memorise!"
             hint: "Think about what scientists actually DO."
             options:
-              - { text: "Science is a way of finding things out: asking questions and testing ideas with evidence.", ok: true }
-              - { text: "True. The scientist who memorises the most facts wins." }
-              - { text: "Science is whatever famous scientists say it is." }
+              - { text: "Science is how we find things out, by testing ideas with evidence.", ok: true }
+              - { text: "True. Scientists spend most of their time memorising facts from textbooks." }
+              - { text: "It's a list of facts, but you only need to memorise the important ones." }
           - taunt: "Facts never change. Once it's in a textbook, it's done forever!"
             hint: "Remember Pluto's patch notes."
             options:
-              - { text: "Knowledge gets updated when new evidence turns up. Pluto was a planet until 2006!", ok: true }
-              - { text: "Textbooks are never wrong." }
-              - { text: "Facts change whenever someone disagrees with them." }
+              - { text: "New evidence updates what we know. Pluto was a planet until 2006!", ok: true }
+              - { text: "Facts never change, but textbooks sometimes print them with mistakes." }
+              - { text: "Facts only change when someone famous disagrees." }
           - taunt: "Only people in white lab coats can do science!"
             hint: "Remember 65,000+ Years of Science."
             options:
-              - { text: "First Nations Australians have built knowledge by observing and testing for over 65,000 years.", ok: true }
-              - { text: "True. The coat is what makes it science." }
-              - { text: "Only adults are allowed to make observations." }
+              - { text: "First Nations Australians have done science for over 65,000 years.", ok: true }
+              - { text: "True. Without a lab coat, an observation doesn't count as real science." }
+              - { text: "Anyone can do science, but only inside a proper laboratory." }
       - name: The Guess Goblin
         sprite: boss-goblin
         rounds:
           - taunt: "A theory is just a guess. Anyone can make one up!"
             hint: "What backs up a scientific theory?"
             options:
-              - { text: "A scientific theory is a well-tested explanation, backed by lots of evidence.", ok: true }
-              - { text: "You're right. Theories are just hunches." }
-              - { text: "A theory is a guess that's very old." }
+              - { text: "A theory is a well-tested explanation backed by lots of evidence.", ok: true }
+              - { text: "You're right. A theory is what scientists call a guess before they test it." }
+              - { text: "A theory is a guess that has been around for a very long time." }
           - taunt: "Germ theory is 'just a theory', so I don't need to wash my hands!"
             hint: "How much evidence is behind germ theory?"
             options:
-              - { text: "Germ theory is backed by over 150 years of evidence. Wash your hands!", ok: true }
-              - { text: "Correct. Only facts matter, not theories." }
-              - { text: "Germs are too small to matter." }
+              - { text: "Germ theory has over 150 years of evidence. Wash your hands!", ok: true }
+              - { text: "Right. Until germ theory is proven, washing your hands is just a guess." }
+              - { text: "Germs are real, but they're far too small to make anyone sick." }
           - taunt: "A hypothesis and a theory are the same thing!"
             hint: "One is a testable idea. What's the other?"
             options:
-              - { text: "A hypothesis is a testable idea. A theory is a big explanation, tested many, many times.", ok: true }
-              - { text: "Yes, they both mean 'guess'." }
-              - { text: "A theory is a hypothesis that nobody has tested." }
+              - { text: "A hypothesis is a testable idea. A theory is a well-tested explanation.", ok: true }
+              - { text: "They're the same. Scientists just say 'theory' when they want to sound clever." }
+              - { text: "A theory is a hypothesis that nobody has bothered to test yet." }
       - name: The Proof Golem
         sprite: boss-golem
         rounds:
           - taunt: "My experiment worked, so it PROVED my idea!"
             hint: "Remember the locked PROVEN slot."
             options:
-              - { text: "Evidence supports an idea. It doesn't prove it. New evidence could still change things.", ok: true }
-              - { text: "Yes. One good result proves anything." }
-              - { text: "Experiments don't tell us anything." }
+              - { text: "Evidence supports an idea. New evidence could still change it.", ok: true }
+              - { text: "Yes. One experiment that works proves an idea is true forever." }
+              - { text: "It's only proved if you got exactly the result you were hoping for." }
           - taunt: "One test is enough. Why bother repeating it?"
             hint: "Remember Co-op Mode."
             options:
-              - { text: "Results need to be repeated, by you and by other scientists, before we trust them.", ok: true }
-              - { text: "Repeating is a waste of time." }
-              - { text: "Only repeat it if you didn't get the result you wanted." }
+              - { text: "Repeats, by you and by others, show the result wasn't a fluke.", ok: true }
+              - { text: "One test is enough, as long as you write the results down neatly." }
+              - { text: "Only repeat a test if you didn't get the result you wanted." }
           - taunt: "If the results don't match my idea, the results must be wrong!"
             hint: "Remember the seedlings in the dark cupboard."
             options:
-              - { text: "Check and repeat the results. If they still don't fit, change the idea.", ok: true }
-              - { text: "Ignore any results you don't like." }
-              - { text: "Change the results so they match." }
+              - { text: "Check and repeat them. If they still don't fit, change the idea.", ok: true }
+              - { text: "Leave out any results that don't fit, so your graph looks neater." }
+              - { text: "Change the results a little so they match the idea better." }
     win: "LEVEL CLEAR! All three myths are busted."
