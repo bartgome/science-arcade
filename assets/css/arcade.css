@@ -134,7 +134,7 @@ kbd {
 .num { font-family: var(--font-display); font-weight: 400; font-size: 1.1em; }
 
 /* ---------- Pixel borders (notched corners) ---------- */
-.panel, .btn, .world-card, .year-card, .vocab-card, .dlg, .topic-banner, .sci-card, .bee-rank, .bee-timer, .enter-world {
+.panel, .btn, .world-card, .year-card, .vocab-card, .dlg, .topic-banner, .sci-card, .bee-rank, .bee-timer, .enter-world, .level-up-badge {
   --b: var(--line);
   border: 0;
   box-shadow:
@@ -352,6 +352,24 @@ main {
 .level-word { color: var(--ink); text-shadow: 4px 4px 0 var(--shadow); }
 .level-num { color: var(--yellow); text-shadow: 5px 5px 0 var(--pink), 10px 10px 0 var(--shadow); }
 .tagline { color: var(--muted); font-size: 1.5rem; margin: 10px 0 0; }
+/* Years 8-10: a "Level up" badge under the year (x2 for Year 9, x3 for Year 10). It floats
+   gently, its arrow nudging upward just ahead of it. Year 7 keeps the space empty, so the
+   worlds sit at the same height on every year page. */
+.level-up { margin: 16px 0 0; min-height: 46px; }
+.level-up-badge {
+  --b: var(--green);
+  display: inline-flex; align-items: center; gap: 8px;
+  margin: 4px;
+  padding: 5px 14px 4px;
+  font-family: var(--font-display); font-size: 1.5rem; letter-spacing: .08em; line-height: 1.2; text-transform: uppercase;
+  color: var(--green);
+  background: color-mix(in srgb, var(--green) 8%, transparent);
+  animation: level-float 2.6s ease-in-out infinite;
+}
+.level-up-badge img { width: 21px; height: 21px; image-rendering: pixelated; animation: level-arrow 2.6s ease-in-out infinite; }
+.level-up-x { color: var(--yellow); }
+@keyframes level-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes level-arrow { 0%, 100% { transform: translateY(1px); } 30% { transform: translateY(-3px); } 60% { transform: translateY(0); } }
 
 .world-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
 .world-select { margin-bottom: 36px; }

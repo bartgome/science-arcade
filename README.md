@@ -35,6 +35,8 @@ Every topic page is a simple text file written in Markdown:
 | Year 9 Earth & Space | `year9/earth-and-space.md` |
 | …and so on | `yearN/topic.md` |
 
+On the year hubs (`yearN/index.md`), the `levelup:` line at the top sets the green badge under the big year number: `1` shows LEVEL UP!, `2` shows LEVEL UP ×2 and `3` shows LEVEL UP ×3. Leave the line out for no badge (as in Year 7).
+
 To edit one:
 
 1. Click the file on GitHub, then click the **pencil icon** (Edit).

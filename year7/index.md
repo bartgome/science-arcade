@@ -2,7 +2,7 @@
 layout: year
 title: Year 7
 year: 7
-tagline: "Welcome to secondary science! Start with your training level, then pick a world."
+description: "Welcome to secondary science! Start with your training level, then pick a world."  # for search results and link previews (not shown on the page)
 ---
 ## Year 7 news
 

@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if page.url == '/' or page.url == '/index.html' %}{{ site.title }}: {{ site.tagline }}{% else %}{% if page.year and page.layout == 'topic' %}Year {{ page.year }} {% endif %}{{ page.title }} | {{ site.title }}{% endif %}</title>
-  <meta name="description" content="{{ page.tagline | default: site.description | escape }}">
+  <meta name="description" content="{{ page.description | default: page.tagline | default: site.description | escape }}">
   <meta name="theme-color" content="#0d0b26">
   <link rel="icon" href="{{ root }}assets/img/icons/arcade.svg" type="image/svg+xml">
   <link rel="preload" href="{{ root }}assets/fonts/jersey-10-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>

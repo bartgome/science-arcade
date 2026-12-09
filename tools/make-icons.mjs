@@ -250,6 +250,15 @@ kydk..
 kdk...
 kk....
 k.....`,
+  // Up arrow in the "Level up" badge under the year on the Year 8-10 pages (7x7)
+  'level-up': `
+...k...
+..kwk..
+.kwgGk.
+kwggGGk
+.kggGk.
+.kggGk.
+..kkk..`,
   // Marks a science word in the found-words list (9x9)
   sparkle: `
 ....g....
