@@ -5,6 +5,12 @@ year: 7
 subject: intro
 order: 1
 tagline: "Lab safety, equipment and thinking like a scientist"
+# This page is built from sections of mini games (see _includes/stages.html). The words for
+# section 1 are in _data/year7/nature_of_science.yml. The vocab list below is kept for later:
+# to show its cards again, add {% include vocab.html %} on its own line under the section.
+sections: true
+scripts:
+  - assets/js/stages.js
 vocab:
   - term: hypothesis
     def: "A testable prediction about what will happen in an experiment, often written as an 'If... then...' statement."
@@ -37,52 +43,6 @@ vocab:
   - term: conclusion
     def: "A statement that answers the aim using evidence from your results."
 ---
-## Mission briefing
-
-Welcome to secondary science! Before you run experiments, you need to know how to work safely in the lab, use scientific equipment and plan a fair test. This is your training level. Once you've mastered it, every other world is unlocked.
-
-## Big ideas
-
-- Science is a way of asking questions about the world and answering them with **evidence**.
-- Labs have hazards. Following safety rules keeps everyone safe.
-- Scientists use special equipment and standard units (metres, grams, litres, degrees Celsius) so measurements can be compared.
-- A **fair test** changes only one variable at a time.
-- Scientists record observations, look for patterns, draw conclusions and share results so others can check them.
-
-## Level goals
-
-By the end of this level you can:
-
-- follow lab safety rules and recognise hazard symbols
-- name, draw and use common lab equipment
-- light and use a Bunsen burner safely
-- measure length, mass, volume and temperature using the correct units
-- identify independent, dependent and controlled variables
-- write an aim, hypothesis, method, results and conclusion
-- show data in tables and graphs
-
-{% include vocab.html %}
-
-## Did you know?
-
-The Bunsen burner is named after German chemist Robert Bunsen, who helped design it in the 1850s. Its blue heating flame can reach well over 1000 °C!
-
-## Lessons
-
-<!-- TEACHER: replace each "coming soon" line with a link, for example:
-- [Lesson 1: Lab safety](https://your-link-here) -->
-- Lesson 1: *coming soon*
-- Lesson 2: *coming soon*
-- Lesson 3: *coming soon*
-
-## Worksheets & resources
-
-- *Coming soon*
-
-## Useful links
-
-- *Coming soon*
-
-## Assessment
-
-- *Details coming soon*
+{::nomarkdown}
+{% include stages.html data=site.data.year7.nature_of_science section=1 key="y7-nature-of-science" %}
+{:/}

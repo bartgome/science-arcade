@@ -1,0 +1,1094 @@
+/* ============================================================
+   Science Arcade: stages (mini games) in a section of a world's page.
+   Markup: _includes/stages.html. Words: a file in _data, such as
+   _data/year7/nature_of_science.yml. Each stage's "game" picks its
+   builder in GAMES below; the sorting game, multiple choice and
+   "tick every one" pieces are shared, so new sections can reuse them.
+
+   Stars: every stage starts on 3 stars and its mistakes bring that
+   down (none: 3, one or two: 2, more: 1). The best result for each
+   stage is saved on this device only (localStorage), with the
+   student's patch note. Nothing is sent anywhere.
+
+   It all plays with "reduce motion" on too: the section is
+   .motion-ok, like the site's other arcade touches.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode: no saving */ } }
+  };
+
+  // ---------- sound: 8-bit beeps, off by default; one switch shared with the Science Bee ----------
+  var soundOn = store.get('sb-sound', false), ac = null;
+  function beep(seq) {
+    if (!soundOn) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      var t = ac.currentTime;
+      seq.forEach(function (s) {
+        var o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'square';
+        o.frequency.value = s[0];
+        g.gain.setValueAtTime(0.05, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + s[1]);
+        o.connect(g); g.connect(ac.destination);
+        o.start(t); o.stop(t + s[1]);
+        t += s[1] * 0.9;
+      });
+    } catch (e) { /* no audio */ }
+  }
+  var SFX = {
+    tap: [[660, 0.035]],
+    ok: [[523, 0.07], [659, 0.07], [784, 0.1]],
+    err: [[220, 0.12], [165, 0.18]],
+    reveal: [[392, 0.06], [523, 0.06], [659, 0.08]],
+    hit: [[200, 0.05], [130, 0.12]],
+    ko: [[784, 0.08], [523, 0.08], [392, 0.08], [262, 0.28]],
+    clear: [[523, 0.08], [659, 0.08], [784, 0.08], [1047, 0.24]]
+  };
+
+  // ---------- little helpers ----------
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = smart(text);
+    return n;
+  }
+  // Curly quotes and apostrophes, to match the text Jekyll prints.
+  function smart(s) {
+    return String(s)
+      .replace(/(^|[\s(\[—–-])'/g, '$1‘').replace(/'/g, '’')
+      .replace(/(^|[\s(\[—–-])"/g, '$1“').replace(/"/g, '”');
+  }
+  // Text with **bold** in it, added safely (no HTML from the data file is run).
+  function rich(node, s) {
+    smart(s).split('**').forEach(function (part, i) {
+      if (part) node.appendChild(i % 2 ? el('strong', null, part) : document.createTextNode(part));
+    });
+    return node;
+  }
+  function para(cls, s) { return rich(el('p', cls), s); }
+  function button(label, cls) {
+    var b = el('button', 'btn ' + (cls || ''), label);
+    b.type = 'button';
+    return b;
+  }
+  function actions(box) { return box.appendChild(el('div', 'step-actions')); }
+  // If the control you just used went away (or was switched off), put keyboard focus here.
+  function rescue(node) {
+    setTimeout(function () {
+      var f = document.activeElement;
+      if (!f || f === document.body || f.disabled || !document.contains(f)) node.focus({ preventScroll: true });
+    }, 0);
+  }
+  // The big yellow "go on" button at the end of a step.
+  function cta(box, label, fn) {
+    var a = actions(box), b = a.appendChild(button(label, 'btn-yellow'));
+    b.addEventListener('click', function () { b.disabled = true; fn(a); });
+    rescue(b);
+    return b;
+  }
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function say(node, text, kind) {
+    node.className = 'say' + (kind ? ' is-' + kind : '');
+    node.textContent = '';
+    rich(node, text);
+  }
+  function sayBox(box) {
+    var p = box.appendChild(el('p', 'say'));
+    p.setAttribute('aria-live', 'polite');
+    return p;
+  }
+  // Restart a one-off CSS animation (shake, hit) on an element.
+  function replay(node, cls) {
+    node.classList.remove(cls);
+    void node.offsetWidth;
+    node.classList.add(cls);
+  }
+  function icon(base, name, cls) {
+    var im = el('img', cls || 'px-icon');
+    im.src = base + name + '.svg';
+    im.alt = '';
+    return im;
+  }
+
+  var lastConfetti = 0;
+  function confetti() {
+    if (Date.now() - lastConfetti < 3000) return;
+    lastConfetti = Date.now();
+    var colours = ['#ffd23f', '#ff5fa8', '#3de8ff', '#5cff7a', '#b28cff', '#ff9a3c'];
+    var box = el('div', 'confetti motion-ok');
+    for (var i = 0; i < 70; i++) {
+      var c = document.createElement('i');
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = colours[i % colours.length];
+      c.style.animationDuration = (1.4 + Math.random() * 1.8) + 's';
+      c.style.animationDelay = (Math.random() * 0.4) + 's';
+      c.style.width = c.style.height = (Math.random() < 0.5 ? 8 : 12) + 'px';
+      box.appendChild(c);
+    }
+    document.body.appendChild(box);
+    setTimeout(function () { box.remove(); }, 4000);
+  }
+
+  // ============================================================
+  //  Shared pieces
+  // ============================================================
+
+  // Sorting game: one card at a time, and a button for each bin. A right answer drops the
+  // card in that bin's pile; a wrong one shakes the card and costs a mistake (try again).
+  //   o.bins   [{ id, label, sub, icon, world }]   o.cards [{ text, bin, fb, tag }]
+  //   o.miss() o.done()   optional: o.belt, o.log(card, bin) -> <li>, o.pile(card) -> text,
+  //   o.render(node, card), o.right(card, bin) -> message, o.noun ('Card'), o.keep (no shuffle)
+  function sorter(box, o, base) {
+    var cards = o.keep ? o.cards.slice() : shuffle(o.cards);
+    var wrap = box.appendChild(el('div', 'sorter' + (o.belt ? ' is-belt' : '') + (o.cls ? ' ' + o.cls : '')));
+    var top = wrap.appendChild(el('div', 'sort-top'));
+    var count = top.appendChild(el('p', 'sort-count'));
+    var slot = top.appendChild(el('div', 'sort-slot'));
+    var bins = wrap.appendChild(el('div', 'sort-bins'));
+    bins.style.setProperty('--n', o.bins.length);
+    var said = sayBox(wrap);
+    var log = o.log ? wrap.appendChild(el('ol', 'sort-log')) : null;
+    var byId = {};
+    o.bins.forEach(function (b) {
+      var col = bins.appendChild(el('div', 'bin' + (b.world ? ' world-' + b.world : '')));
+      var bt = col.appendChild(el('button', 'bin-btn'));
+      bt.type = 'button';
+      if (b.icon) bt.appendChild(icon(base, b.icon, 'bin-icon'));
+      if (b.world) bt.appendChild(el('span', 'world-icon icon-' + b.world));
+      bt.appendChild(el('span', 'bin-label', b.label));
+      if (b.sub) bt.appendChild(el('span', 'bin-sub', b.sub));
+      var pile = o.log ? null : col.appendChild(el('ul', 'bin-pile'));
+      if (pile) pile.setAttribute('aria-label', b.label);
+      byId[b.id] = { b: b, btn: bt, pile: pile };
+      bt.addEventListener('click', function () { choose(b.id); });
+    });
+    var i = 0, card = null, busy = false;
+    function show() {
+      count.textContent = (o.noun || 'Card') + ' ' + (i + 1) + ' of ' + cards.length;
+      card = el('div', 'sort-card card-in');
+      if (o.render) o.render(card, cards[i]);
+      else {
+        if (cards[i].tag) card.appendChild(el('span', 'card-tag', cards[i].tag));
+        card.appendChild(el('span', 'card-text', cards[i].text));
+      }
+      slot.textContent = '';
+      slot.appendChild(card);
+    }
+    function choose(id) {
+      if (busy || i >= cards.length) return;
+      var c = cards[i], bin = byId[id].b;
+      if (id === c.bin) {
+        busy = true;
+        beep(SFX.ok);
+        say(said, o.right ? o.right(c, bin) : '✓ ' + bin.label + '.' + (c.fb ? ' ' + c.fb : ''), 'good');
+        if (log) log.appendChild(o.log(c, bin, o.bins.indexOf(bin)));
+        else {
+          var li = byId[id].pile.appendChild(el('li', 'chip chip-in', o.pile ? o.pile(c) : c.text));
+          if (c.tag && !o.pile) li.insertBefore(el('b', null, c.tag + ': '), li.firstChild);
+          replay(byId[id].btn, 'bin-gulp');
+        }
+        card.classList.add('card-out');
+        i++;
+        setTimeout(function () { busy = false; if (i < cards.length) show(); else end(); }, 280);
+      } else {
+        o.miss();
+        beep(SFX.err);
+        replay(card, 'shake');
+        say(said, '✗ Not ' + bin.label + '. ' + (c.fb || 'Look again, then try another bin.'), 'bad');
+      }
+    }
+    function end() {
+      slot.textContent = '';
+      count.textContent = 'All sorted!';
+      wrap.classList.add('is-done');
+      Object.keys(byId).forEach(function (k) { byId[k].btn.disabled = true; });
+      o.done();
+    }
+    show();
+  }
+
+  // Multiple choice. A wrong answer greys out (and costs a mistake); the right one ends it.
+  //   o.q, o.options [{ text, ok, fb }], o.miss(), o.done(option)
+  //   o.open: any answer is fine (a prediction), and o.reply is shown after it. o.keep: no shuffle.
+  function choice(box, o) {
+    var wrap = box.appendChild(el('div', 'choice'));
+    if (o.q) wrap.appendChild(para('choice-q', o.q));
+    var opts = wrap.appendChild(el('div', 'choice-opts'));
+    var said = sayBox(wrap);
+    var all = [];
+    (o.keep || o.open ? o.options.slice() : shuffle(o.options)).forEach(function (op) {
+      var b = opts.appendChild(el('button', 'opt'));
+      rich(b.appendChild(el('span', 'opt-text')), op.text);
+      b.type = 'button';
+      all.push(b);
+      b.addEventListener('click', function () {
+        if (o.open) {
+          all.forEach(function (x) { x.disabled = true; });
+          b.classList.add('is-picked');
+          beep(SFX.tap);
+          say(said, o.reply || 'Locked in!', 'good');
+          o.done(op);
+        } else if (op.ok) {
+          all.forEach(function (x) { x.disabled = true; });
+          b.classList.add('is-right');
+          beep(SFX.ok);
+          say(said, '✓ ' + (op.fb || 'Correct!'), 'good');
+          o.done(op);
+        } else {
+          b.classList.add('is-wrong');
+          b.disabled = true;
+          o.miss();
+          beep(SFX.err);
+          replay(b, 'shake');
+          say(said, '✗ ' + (op.fb || 'Not quite. Try again.'), 'bad');
+        }
+      });
+    });
+    if (o.rescue) rescue(all[0]);
+  }
+
+  // "Tick every one": toggle any number of options, then check them all at once.
+  // Each missed right answer and each wrong tick is a mistake.
+  function ticks(box, o) {
+    var wrap = box.appendChild(el('div', 'choice ticks'));
+    if (o.q) wrap.appendChild(para('choice-q', o.q));
+    var opts = wrap.appendChild(el('div', 'choice-opts'));
+    var items = shuffle(o.options).map(function (op) {
+      var b = opts.appendChild(el('button', 'opt opt-tick'));
+      b.type = 'button';
+      b.setAttribute('aria-pressed', 'false');
+      b.appendChild(el('span', 'tick-box'));
+      rich(b.appendChild(el('span', 'opt-text')), op.text);
+      b.addEventListener('click', function () {
+        b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+        beep(SFX.tap);
+        send.disabled = !opts.querySelector('[aria-pressed="true"]');
+      });
+      return { op: op, b: b };
+    });
+    var send = actions(wrap).appendChild(button(o.send || 'Check', 'btn-yellow'));
+    send.disabled = true;
+    var said = sayBox(wrap);
+    send.addEventListener('click', function () {
+      var found = 0, need = 0, wrong = 0;
+      items.forEach(function (it) {
+        var on = it.b.getAttribute('aria-pressed') === 'true';
+        it.b.disabled = true;
+        if (it.op.ok) need++;
+        if (on && it.op.ok) { found++; it.b.classList.add('is-right'); }
+        else if (!on && it.op.ok) { o.miss(); it.b.classList.add('is-missed'); }
+        else if (on) { wrong++; o.miss(); it.b.classList.add('is-wrong'); }
+        else it.b.classList.add('is-fine');
+        if (it.op.fb && (on || it.op.ok)) rich(it.b.appendChild(el('span', 'opt-fb')), (it.op.ok ? (on ? 'Spotted! ' : 'Missed: ') : 'Not a problem: ') + it.op.fb);
+      });
+      send.disabled = true;
+      beep(found === need && !wrong ? SFX.ok : SFX.err);
+      say(said, 'You spotted ' + found + ' of ' + need + ' problems' + (wrong ? ', and ticked ' + wrong + ' that ' + (wrong === 1 ? "wasn't one." : "weren't problems.") : '.'), found === need && !wrong ? 'good' : 'bad');
+      o.done();
+    });
+  }
+
+  // ============================================================
+  //  The games (one per stage)
+  // ============================================================
+  var GAMES = {
+
+    // ---- 1. Mystery Tracks: a beach uncovered in three parts ----
+    tracks: function (c) {
+      var s = c.s, scene = beach(), part = 0;
+      function run() {
+        var r = s.reveals[part], st = c.step(r.title);
+        st.appendChild(scene.node);
+        scene.show(part);
+        sorter(st, { bins: s.bins, cards: r.cards, miss: c.miss, noun: 'Statement', done: function () {
+          if (r.predict) {
+            var sp = c.step();
+            choice(sp, { q: r.predict.q, options: r.predict.options, open: true, reply: r.predict.reply, done: function (op) {
+              c.prediction = op.text;
+              more(sp);
+            } });
+          } else if (r.final) {
+            var sf = c.step();
+            choice(sf, { q: r.final.q, options: r.final.options, miss: c.miss, done: function () {
+              if (c.prediction) sf.appendChild(para('say-note', 'You predicted: “' + c.prediction + '” Did the new evidence support your prediction, or change your mind?'));
+              c.finish();
+            } });
+          } else more(st);
+        } }, c.icons);
+      }
+      function more(st) {
+        if (part >= s.reveals.length - 1) { c.finish(); return; }
+        cta(st, 'Uncover part ' + (part + 2) + ' ▶', function () { beep(SFX.reveal); part++; run(); });
+      }
+      run();
+    },
+
+    // ---- 2. Data Sorter: a conveyor belt, then the instrument bonus ----
+    data: function (c) {
+      var s = c.s, u = s.upgrade;
+      sorter(c.step(), { bins: s.bins, cards: s.cards, belt: true, miss: c.miss, noun: 'Observation', done: function () {
+        var st = c.step(u.title);
+        st.appendChild(para(null, u.intro));
+        sorter(st, {
+          bins: u.tools.map(function (t) { return { id: t.id, label: t.label, icon: t.id }; }),
+          cards: u.items.map(function (it) { return { text: it.text, bin: it.tool, result: it.result }; }),
+          cls: 'is-tools', noun: 'Observation', miss: c.miss, done: c.finish,
+          pile: function (card) { return card.result; },
+          right: function (card, bin) { return '✓ ' + bin.label + ' ▶ “' + card.result + '”'; }
+        }, c.icons);
+      } }, c.icons);
+    },
+
+    // ---- 3. Evidence Meter: test a hypothesis; PROVEN stays locked ----
+    meter: function (c) {
+      var s = c.s, level = 0, t = 0, hyp, m, log;
+      choice(c.step(), { q: s.pick.q, options: s.pick.options, miss: c.miss, done: function (op) {
+        var st = c.step('Testing the hypothesis');
+        hyp = st.appendChild(el('div', 'hyp'));
+        setHyp('Hypothesis', op.text);
+        m = meter(st, s.levels, c.icons);
+        log = st.appendChild(el('ol', 'test-log'));
+        next(st);
+      } });
+      function setHyp(label, text) {
+        hyp.textContent = '';
+        hyp.appendChild(el('span', 'hyp-label', label));
+        hyp.appendChild(el('span', 'hyp-text', text));
+        replay(hyp, 'pop-in');
+      }
+      function test(tst) {
+        var li = log.appendChild(el('li', 'test chip-in ' + (tst.change < 0 ? 'is-bad' : 'is-good'), tst.text));
+        li.insertBefore(el('b', 'test-mark', tst.change < 0 ? '▼' : '▲'), li.firstChild);
+        level = Math.max(0, Math.min(s.levels.length - 1, level + tst.change));
+        m.set(level);
+        beep(tst.change < 0 ? SFX.err : SFX.ok);
+      }
+      function next(st) {
+        var a = actions(st);
+        if (t < s.tests.length) {
+          a.remove();
+          cta(st, 'Run test ' + (t + 1) + ' ▶', function (row) { row.remove(); test(s.tests[t]); t++; next(st); });
+        } else {
+          a.appendChild(para('say', 'The meter is high. Can you push it all the way to **PROVEN**?'));
+          m.arm(function () {
+            a.textContent = '';
+            a.appendChild(para('say is-bad', s.locked));
+            cta(a, 'Run test ' + (t + 1) + ' ▶', function () { test(s.twist); twist(); });
+          });
+        }
+      }
+      function twist() {
+        var st = c.step();
+        choice(st, { q: s.twist.q, options: s.twist.options, miss: c.miss, done: function () {
+          var st2 = c.step('Improve the idea, then test again');
+          st2.appendChild(hyp);
+          setHyp('Improved hypothesis', s.improved);
+          st2.appendChild(m.node);
+          st2.appendChild(log);
+          cta(st2, 'Run test ' + (s.tests.length + 2) + ' ▶', function (row) {
+            row.remove();
+            test(s.retest);
+            st2.appendChild(para('say', 'Strong support again, and **PROVEN** is still locked. It always will be.'));
+            theory();
+          });
+        } });
+      }
+      function theory() {
+        var th = s.theory, st = c.step('Hypothesis or theory?');
+        st.appendChild(para(null, th.intro));
+        sorter(st, { bins: th.bins, cards: th.cards, miss: c.miss, done: c.finish }, c.icons);
+      }
+    },
+
+    // ---- 4. Science Patch Notes: Pluto's updates, then write your own ----
+    patch: function (c) {
+      var s = c.s, st = c.step();
+      sorter(st, {
+        bins: s.bins, cards: s.notes, keep: true, noun: 'Update', miss: c.miss, cls: 'is-patch',
+        render: function (card, n) {
+          card.classList.add('patch-card');
+          card.appendChild(el('span', 'patch-v', 'v' + n.v));
+          card.appendChild(el('span', 'patch-title', n.title));
+          card.appendChild(el('span', 'card-text', n.text));
+        },
+        log: function (n, bin, k) {
+          var li = el('li', 'patch-row chip-in');
+          li.appendChild(el('span', 'patch-v', 'v' + n.v));
+          li.appendChild(el('span', 'patch-title', n.title));
+          li.appendChild(el('span', 'patch-tag tag-' + k, bin.label));
+          return li;
+        },
+        done: function () {
+          choice(c.step(), { q: s.check.q, options: s.check.options, miss: c.miss, done: write });
+        }
+      }, c.icons);
+      function write() {
+        var w = s.write, sw = c.step(w.title), prev = c.saved.text[s.id] || [];
+        sw.appendChild(para(null, w.intro));
+        var form = sw.appendChild(el('div', 'write'));
+        var boxes = w.fields.map(function (f, k) {
+          var id = c.uid + '-w' + k;
+          var lab = form.appendChild(el('label', 'field-label', f.label));
+          lab.htmlFor = id;
+          var ta = form.appendChild(el('textarea', 'field'));
+          ta.id = id; ta.rows = 2; ta.placeholder = smart(f.hint || ''); ta.value = prev[k] || '';
+          ta.addEventListener('input', check);
+          return ta;
+        });
+        var list = form.appendChild(el('ul', 'self-check'));
+        list.setAttribute('aria-label', 'Check your patch note');
+        var tickBoxes = w.checks.map(function (txt, k) {
+          var li = list.appendChild(el('li'));
+          var lab = li.appendChild(el('label'));
+          var cb = lab.appendChild(el('input'));
+          cb.type = 'checkbox';
+          cb.addEventListener('change', check);
+          lab.appendChild(el('span', null, txt));
+          return cb;
+        });
+        var a = actions(sw), go = a.appendChild(button('Publish patch note ▶', 'btn-yellow'));
+        var said = sayBox(sw);
+        function filled() { return boxes.every(function (b) { return b.value.trim().length > 2; }); }
+        function check() {
+          go.disabled = !(filled() && tickBoxes.every(function (cb) { return cb.checked; }));
+          c.saved.text[s.id] = boxes.map(function (b) { return b.value; });
+          c.save();
+        }
+        check();
+        say(said, 'Fill in all three parts and tick the checklist to publish.');
+        go.addEventListener('click', function () {
+          var text = w.fields.map(function (f, k) {
+            var v = boxes[k].value.trim();
+            return f.label.replace(/[….]+$/, '') + ' ' + v + (/[.!?]$/.test(v) ? '' : '.');
+          }).join(' ');
+          boxes.concat(tickBoxes).forEach(function (b) { b.disabled = true; });
+          go.disabled = true;
+          var out = el('div', 'patch-out pop-in');
+          out.appendChild(el('p', 'patch-out-head', w.head || 'Patch note'));
+          out.appendChild(el('p', 'patch-out-text', text));
+          sw.insertBefore(out, a);
+          var copy = a.appendChild(button('Copy', 'btn-small'));
+          var edit = a.appendChild(button('Edit', 'btn-small btn-ghost'));
+          go.remove();
+          rescue(copy);
+          copy.addEventListener('click', function () {
+            var done = function () { say(said, '✓ Copied. Paste it into your book or document.', 'good'); };
+            if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { selectText(out); });
+            else selectText(out);
+          });
+          edit.addEventListener('click', function () {
+            boxes.concat(tickBoxes).forEach(function (b) { b.disabled = false; });
+            tickBoxes.forEach(function (cb) { cb.checked = false; });
+            out.remove(); copy.remove(); edit.remove();
+            a.appendChild(go);
+            check();
+            boxes[0].focus();
+          });
+          say(said, '✓ Published!', 'good');
+          if (!c.done) c.finish();
+        });
+        function selectText(node) {
+          var r = document.createRange(); r.selectNodeContents(node.querySelector('.patch-out-text'));
+          var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+          say(said, 'Selected. Press Ctrl+C (or Cmd+C) to copy it.', 'good');
+        }
+      }
+    },
+
+    // ---- 5. Model Lab: why we need models, then strengths and limitations ----
+    models: function (c) {
+      var s = c.s;
+      sorter(c.step(), { bins: s.bins, cards: s.cards, miss: c.miss, cls: 'is-four', done: function () {
+        var st = c.step('Strengths and limitations');
+        st.appendChild(para(null, s.judge.intro));
+        sorter(st, { bins: s.judge.bins, cards: s.judge.cards, miss: c.miss, noun: 'Statement', done: c.finish }, c.icons);
+      } }, c.icons);
+    },
+
+    // ---- 6. Co-op Mode: review a claim, other labs repeat it, decide ----
+    coop: function (c) {
+      var s = c.s, k = 0;
+      function claim() {
+        var cl = s.claims[k], st = c.step('Incoming result ' + (k + 1) + ' of ' + s.claims.length);
+        var post = st.appendChild(el('div', 'post pop-in'));
+        var who = post.appendChild(el('p', 'post-who'));
+        who.appendChild(el('span', 'post-badge', cl.who.replace(/^Dr\s*/, '').charAt(0)));
+        who.appendChild(el('span', null, cl.who));
+        post.appendChild(el('p', 'post-text', cl.post));
+        if (cl.review) ticks(st, { q: cl.review.q, options: cl.review.options, send: 'Send review', miss: c.miss, done: function () { repeat(cl, c.step()); } });
+        else repeat(cl, st);
+      }
+      function repeat(cl, st) {
+        cta(st, 'Send to other labs ▶', function (a) {
+          a.remove();
+          beep(SFX.reveal);
+          st.appendChild(para(null, cl.repeat));
+          var labs = st.appendChild(el('ol', 'labs'));
+          cl.labs.forEach(function (r, j) {
+            setTimeout(function () {
+              var li = labs.appendChild(el('li', 'lab chip-in'));
+              li.appendChild(el('span', 'lab-p', 'P' + (j + 2) + ' joined'));
+              li.appendChild(el('span', 'lab-r', r));
+              beep(SFX.tap);
+              if (j === cl.labs.length - 1) setTimeout(function () { decide(cl); }, 500);
+            }, 650 * (j + 1));
+          });
+        });
+      }
+      function decide(cl) {
+        choice(c.step(), { q: cl.decide.q, options: cl.decide.options, keep: true, miss: c.miss, done: function () {
+          k++;
+          if (k < s.claims.length) {
+            cta(c.play.lastChild, 'Next result ▶', claim);
+          } else loop();
+        } });
+      }
+      function loop() {
+        var st = c.step('How a result earns trust');
+        var ol = st.appendChild(el('ol', 'trust-loop'));
+        s.loop.forEach(function (w, j) {
+          var li = ol.appendChild(el('li', 'chip-in', w));
+          li.style.animationDelay = (j * 0.15) + 's';
+        });
+        c.finish();
+      }
+      claim();
+    },
+
+    // ---- 7. 65,000+ Years of Science: seasons wheel, then knowledge cards ----
+    country: function (c) {
+      var s = c.s, cal = s.calendar, st = c.step(cal.name + ': ' + cal.country);
+      st.appendChild(para(null, cal.intro));
+      var asked = false;
+      wheel(st, cal, function () {
+        if (asked) return;
+        asked = true;
+        quiz(0, c.step(cal.quiz.q));
+      });
+      function quiz(q, box) {
+        var it = cal.quiz.items[q];
+        choice(box, {
+          q: it.text, keep: true, miss: c.miss, rescue: q > 0,
+          options: cal.seasons.map(function (se) {
+            return { text: se.name, ok: se.name === it.season, fb: se.name === it.season ? se.name + ' (' + se.months + '). You read the signs like a scientist.' : 'Not ' + se.name + '. Check its signs on the wheel.' };
+          }),
+          done: function () {
+            if (q + 1 < cal.quiz.items.length) quiz(q + 1, box);
+            else {
+              box.appendChild(para('source', cal.source));
+              card(0);
+            }
+          }
+        });
+      }
+      function card(n) {
+        var kc = s.cards[n], st2 = c.step(kc.title), k = 0;
+        var box = st2.appendChild(el('div', 'know'));
+        box.appendChild(kc.icon === 'sky' ? emuSky() : icon(c.icons, kc.icon, 'know-icon'));
+        var steps = box.appendChild(el('ol', 'know-steps'));
+        var a = actions(st2), b = a.appendChild(button('Next ▶', 'btn-yellow'));
+        function reveal() {
+          var stp = kc.steps[k], li = steps.appendChild(el('li', 'chip-in'));
+          li.appendChild(el('b', 'know-label', stp.label));
+          li.appendChild(el('span', null, stp.text));
+          k++;
+          if (k === kc.steps.length) {
+            a.remove();
+            if (kc.source) st2.appendChild(para('source', kc.source));
+            choice(st2, { q: kc.q, options: kc.options, miss: c.miss, rescue: true, done: function () {
+              if (n + 1 < s.cards.length) cta(st2, 'Next card ▶', function () { card(n + 1); });
+              else c.finish();
+            } });
+          }
+        }
+        b.addEventListener('click', function () { beep(SFX.tap); reveal(); });
+        reveal();
+      }
+    },
+
+    // ---- 8. Branch Portals: questions into the four branches, then the worlds open ----
+    branches: function (c) {
+      var s = c.s;
+      sorter(c.step(), {
+        bins: s.bins.map(function (b) { return { id: b.id, label: b.label, sub: b.sub, world: b.id }; }),
+        cards: s.cards, miss: c.miss, noun: 'Question', cls: 'is-four is-portals',
+        done: function () {
+          var st = c.step('Portals open!'), grid = st.appendChild(el('div', 'portals'));
+          // in world order (World 2, 3, ...), whatever order the bins are in
+          s.bins.filter(function (b) { return c.worlds[b.id]; }).sort(function (x, y) { return c.worlds[x.id].n - c.worlds[y.id].n; }).forEach(function (b, j) {
+            var wd = c.worlds[b.id];
+            var p = grid.appendChild(el('a', 'portal world-' + b.id + ' pop-in'));
+            p.href = wd.url;
+            p.style.animationDelay = (j * 0.12) + 's';
+            p.appendChild(el('span', 'world-icon icon-' + b.id));
+            p.appendChild(el('span', 'portal-n', 'World ' + wd.n));
+            p.appendChild(el('span', 'portal-name', wd.title));
+          });
+          c.finish();
+        }
+      }, c.icons);
+    },
+
+    // ---- 9. Myth Boss Rush: three bosses, three hits each ----
+    bosses: function (c) {
+      var s = c.s, b = 0;
+      function fight() {
+        var boss = s.bosses[b], st = c.step('Boss ' + (b + 1) + ' of ' + s.bosses.length + ': ' + boss.name);
+        var arena = st.appendChild(el('div', 'arena'));
+        var bodyBox = arena.appendChild(el('div', 'boss'));
+        var sprite = bodyBox.appendChild(icon(c.icons, boss.sprite, 'boss-sprite'));
+        sprite.alt = boss.name;
+        // A hit or a laugh plays once, then the boss goes back to bobbing.
+        sprite.addEventListener('animationend', function () { sprite.classList.remove('is-hit', 'is-laugh'); });
+        var fx = bodyBox.appendChild(el('span', 'boss-fx'));
+        fx.setAttribute('aria-hidden', 'true');
+        var side = arena.appendChild(el('div', 'boss-side'));
+        var hp = side.appendChild(el('p', 'boss-hp'));
+        hp.appendChild(el('span', 'hp-label', 'HP'));
+        var pips = boss.rounds.map(function () { return hp.appendChild(el('i', 'on')); });
+        var bubble = side.appendChild(el('p', 'bubble'));
+        bubble.setAttribute('aria-live', 'polite');
+        var opts = st.appendChild(el('div', 'choice-opts boss-opts'));
+        var said = sayBox(st);
+        var r = 0;
+        function round() {
+          var rd = boss.rounds[r];
+          bubble.textContent = smart('"' + rd.taunt + '"');
+          replay(bubble, 'pop-in');
+          opts.textContent = '';
+          shuffle(rd.options).forEach(function (op) {
+            var o = opts.appendChild(el('button', 'opt'));
+            rich(o.appendChild(el('span', 'opt-text')), op.text);
+            o.type = 'button';
+            o.addEventListener('click', function () {
+              if (op.ok) {
+                Array.prototype.forEach.call(opts.children, function (x) { x.disabled = true; });
+                o.classList.add('is-right');
+                pips[r].className = 'off';
+                r++;
+                fx.textContent = r < boss.rounds.length ? 'POW!' : 'K.O.!';
+                replay(fx, 'fx-pop');
+                replay(sprite, 'is-hit');
+                beep(r < boss.rounds.length ? SFX.hit : SFX.ko);
+                say(said, '✓ Direct hit!' + (r < boss.rounds.length ? ' ' + (boss.rounds.length - r) + ' to go.' : ''), 'good');
+                setTimeout(r < boss.rounds.length ? round : ko, 900);
+              } else {
+                o.classList.add('is-wrong');
+                o.disabled = true;
+                c.miss();
+                beep(SFX.err);
+                replay(sprite, 'is-laugh');
+                bubble.textContent = 'HA HA HA! Is that all you’ve got?';
+                say(said, '✗ The boss shrugs it off. Hint: ' + rd.hint, 'bad');
+              }
+            });
+          });
+          if (r > 0) rescue(opts.firstChild);
+        }
+        function ko() {
+          sprite.classList.remove('is-hit');
+          sprite.classList.add('is-ko');
+          bubble.textContent = 'Nooo! Myth busted!';
+          opts.remove();
+          b++;
+          if (b < s.bosses.length) {
+            cta(st, 'Next boss ▶', fight);
+          } else {
+            var sw = c.step();
+            sw.appendChild(el('p', 'win-title', s.win));
+            confetti();
+            c.finish();
+          }
+        }
+        round();
+      }
+      fight();
+    }
+  };
+
+  // ---------- the beach for Mystery Tracks (an SVG drawn one "pixel" at a time) ----------
+  // 160 x 56 pixels in three parts: x 0-55, 56-107 and 108-159. The later parts start covered.
+  function beach() {
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 160 56');
+    svg.setAttribute('class', 'beach');
+    svg.setAttribute('shape-rendering', 'crispEdges');
+    svg.setAttribute('role', 'img');
+    function g(parent, cls) { var n = document.createElementNS(NS, 'g'); if (cls) n.setAttribute('class', cls); parent.appendChild(n); return n; }
+    function px(parent, x, y, w, h, fill) {
+      var r = document.createElementNS(NS, 'rect');
+      r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', w); r.setAttribute('height', h); r.setAttribute('fill', fill);
+      parent.appendChild(r);
+    }
+    function stamp(parent, x, y, rows, fill) {
+      rows.forEach(function (row, dy) { for (var dx = 0; dx < row.length; dx++) if (row[dx] === 'x') px(parent, x - 2 + dx, y - 2 + dy, 1, 1, fill); });
+    }
+    var BIRD = ['....x', '...x.', 'xxxxx', '...x.', '....x'];
+    var PAW = ['.x.x.', 'x...x', '..x..', '.xxx.', '.xxx.'];
+    var land = g(svg);
+    px(land, 0, 0, 160, 56, '#e8c48a');
+    var seed = 7;
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    for (var i = 0; i < 140; i++) px(land, Math.floor(rnd() * 160), 8 + Math.floor(rnd() * 38), 1, 1, i % 3 ? '#d9b475' : '#f3d9a6');
+    for (var x = 0; x < 160; x++) {
+      var dh = 6 + Math.round(2 * Math.sin(x / 9) + Math.sin(x / 4));
+      px(land, x, 0, 1, dh, '#d4a35c');
+      var wy = 48 + Math.round(Math.sin(x / 6) * 1.2);
+      px(land, x, wy, 1, 56 - wy, '#3d9be8');
+      px(land, x, wy, 1, 1, '#ffffff');
+      if (x % 7 === 3) px(land, x, wy + 3, 2, 1, '#7cc4ff');
+    }
+    [5, 23, 41, 66, 88, 117, 139, 151].forEach(function (gx, k) {
+      px(land, gx, 1, 1, 4, '#22b04a'); px(land, gx + 2, 0, 1, 5, '#5cff7a'); px(land, gx + 4, 2, 1, 3, '#22b04a');
+      if (k % 2) px(land, gx + 1, 3, 1, 2, '#5cff7a');
+    });
+    var BIRDC = '#8a5a26', PAWC = '#6b4220', WING = '#a8773c';
+    var parts = [g(svg, 'part'), g(svg, 'part'), g(svg, 'part')];
+    // Part 1: walking, then the steps start to stretch
+    [[4, 31], [11, 27], [18, 31], [25, 27], [33, 31], [42, 27], [52, 31]].forEach(function (p) { stamp(parts[0], p[0], p[1], BIRD, BIRDC); });
+    // Part 2: longer and longer strides; paw prints come down from the dunes towards them
+    [[63, 27], [75, 31], [88, 27], [102, 31]].forEach(function (p) { stamp(parts[1], p[0], p[1], BIRD, BIRDC); });
+    [[61, 10], [67, 14], [73, 13], [79, 17], [85, 16], [91, 20], [97, 19], [103, 23]].forEach(function (p) { stamp(parts[1], p[0], p[1], PAW, PAWC); });
+    // Part 3: two last bird prints, wing brush marks either side, and the paws circle and leave
+    [[118, 27], [134, 31]].forEach(function (p) { stamp(parts[2], p[0], p[1], BIRD, BIRDC); });
+    for (var k = 0; k < 6; k++) {
+      for (var j = 0; j < 5; j++) {
+        px(parts[2], 124 + k * 3 + j, 25 - j - (k % 2), 1, 1, WING);
+        px(parts[2], 124 + k * 3 + j, 37 + j + (k % 2), 1, 1, WING);
+      }
+    }
+    [[110, 22], [116, 20], [122, 21], [128, 43], [136, 46], [144, 44], [150, 38], [154, 30], [153, 21], [151, 13], [155, 7]].forEach(function (p) { stamp(parts[2], p[0], p[1], PAW, PAWC); });
+    // Covers over the parts not uncovered yet
+    var covers = [null, [56, 52], [108, 52]].map(function (cv) {
+      if (!cv) return null;
+      var c = g(svg, 'cover');
+      px(c, cv[0], 0, cv[1], 56, '#262066');
+      for (var y = 2; y < 56; y += 6) for (var x2 = cv[0] + ((y / 6) % 2 ? 4 : 1); x2 < cv[0] + cv[1]; x2 += 7) px(c, x2, y, 2, 1, '#3a3290');
+      var q = document.createElementNS(NS, 'text');
+      q.setAttribute('x', cv[0] + cv[1] / 2); q.setAttribute('y', 36); q.setAttribute('text-anchor', 'middle');
+      q.setAttribute('class', 'cover-q');
+      q.textContent = '?';
+      c.appendChild(q);
+      return c;
+    });
+    var desc = [
+      'A sandy beach between grassy dunes and the sea. A trail of small three-toed prints crosses the sand from the left. The prints get further apart near the end.',
+      'The three-toed prints keep going with longer gaps. Paw prints with four toes and a pad come down from the dunes and head toward them.',
+      'The three-toed prints stop, with long brush marks in the sand on both sides of the last prints. The paw prints circle the spot, then head back up to the dunes.'
+    ];
+    return {
+      node: svg,
+      show: function (n) {
+        covers.forEach(function (cv, i) { if (cv && i <= n) cv.classList.add('is-off'); });
+        svg.setAttribute('aria-label', 'The beach so far. ' + desc.slice(0, n + 1).join(' '));
+      }
+    };
+  }
+
+  // ---------- the Emu in the Sky: the dark emu in the Milky Way, beside the Southern Cross ----------
+  function emuSky() {
+    var rows = [
+      'BBBBBBBBBBBBBBBBBBBBBBBB',
+      'BBwBBBBBBBBBBBBBVVVlVVBB',
+      'BBBBBBBBBBBBBBVVVkkVVVBB',
+      'BBBBBBwBBBBBBVVVkkkVVBwB',
+      'BwBBBBBBBBBBVVlVkkVVVBBB',
+      'BBBBBBBBBBBVVVVVkVVVBBBB',
+      'BBBwBBBBBBVVVVVkkVVBBBBB',
+      'BBBBBBBBBVVlVVkkVVVBBwBB',
+      'BBBBBBBBVVVVkkkVVVBBBBBB',
+      'BBBBBBBVVVkkkkkkVBBBBBBB',
+      'BBBBBBVVkkkkkkkVVBBBBBBB',
+      'BBBBBVVkkkkkkkVVlBBBBwBB',
+      'BBBBVVlVkkVkkVVVBBBBBBBB',
+      'BBBVVVVVkVVVkVVBBBBBBBBB',
+      'BBVVVVVVkVVVVkVBBBwBBBBB',
+      'BBVlVVVVVVVVVVBBBBBBBBBB'
+    ];
+    var col = { B: '#15123a', V: '#4a3c9e', l: '#d9d4ff', w: '#ffffff', k: '#05040f' };
+    var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 16');
+    svg.setAttribute('class', 'know-icon is-sky');
+    svg.setAttribute('shape-rendering', 'crispEdges');
+    svg.setAttribute('aria-hidden', 'true');
+    rows.forEach(function (row, y) {
+      for (var x = 0; x < row.length; x++) {
+        var r = document.createElementNS(NS, 'rect');
+        r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', 1); r.setAttribute('height', 1); r.setAttribute('fill', col[row[x]]);
+        svg.appendChild(r);
+      }
+    });
+    // The Southern Cross, just beside the Emu's head
+    [[22, 0], [20, 3], [23, 4], [21, 6]].forEach(function (p) {
+      var r = document.createElementNS(NS, 'rect');
+      r.setAttribute('x', p[0]); r.setAttribute('y', p[1]); r.setAttribute('width', 1); r.setAttribute('height', 1); r.setAttribute('fill', '#ffd23f');
+      svg.appendChild(r);
+    });
+    return svg;
+  }
+
+  // ---------- the evidence meter: support levels, and PROVEN locked at the top ----------
+  function meter(box, levels, base) {
+    var node = box.appendChild(el('div', 'meter'));
+    var bar = node.appendChild(el('div', 'meter-bar'));
+    bar.setAttribute('role', 'meter');
+    bar.setAttribute('aria-label', 'Support for the hypothesis');
+    bar.setAttribute('aria-valuemin', 0);
+    bar.setAttribute('aria-valuemax', levels.length - 1);
+    var segs = levels.slice(1).map(function (lv, i) { var sg = bar.appendChild(el('span', 'seg')); sg.style.setProperty('--i', i); return sg; });
+    var lock = bar.appendChild(el('button', 'seg-lock'));
+    lock.type = 'button';
+    lock.disabled = true;
+    lock.appendChild(icon(base, 'lock', 'lock-icon'));
+    lock.appendChild(el('span', null, 'Proven'));
+    var label = node.appendChild(el('p', 'meter-label'));
+    var onArm = null;
+    lock.addEventListener('click', function () {
+      if (!onArm) return;
+      lock.classList.remove('is-armed');
+      lock.disabled = true;
+      replay(lock, 'shake');
+      beep(SFX.err);
+      var f = onArm; onArm = null; f();
+    });
+    function set(n) {
+      segs.forEach(function (sg, i) { sg.classList.toggle('on', i < n); });
+      bar.setAttribute('aria-valuenow', n);
+      bar.setAttribute('aria-valuetext', levels[n]);
+      label.textContent = '';
+      label.appendChild(document.createTextNode('Support: '));
+      label.appendChild(el('b', null, levels[n]));
+      replay(label, 'pop-in');
+    }
+    set(0);
+    return {
+      node: node, set: set,
+      arm: function (f) { onArm = f; lock.disabled = false; lock.classList.add('is-armed'); lock.focus({ preventScroll: true }); }
+    };
+  }
+
+  // ---------- the seasons wheel ----------
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function wheel(box, cal, onAllSeen) {
+    var n = cal.seasons.length, seen = {}, seenCount = 0, cur = -1, deg = 0;
+    var wrap = box.appendChild(el('div', 'wheel-wrap'));
+    var w = wrap.appendChild(el('div', 'wheel'));
+    w.setAttribute('role', 'group');
+    w.setAttribute('aria-label', cal.name + ': choose a season');
+    var dial = w.appendChild(el('div', 'wheel-dial'));
+    var needle = dial.appendChild(el('span', 'wheel-needle'));
+    var now = MONTHS[new Date().getMonth()];
+    var tiles = cal.seasons.map(function (se, i) {
+      var b = w.appendChild(el('button', 'wheel-tile'));
+      b.type = 'button';
+      b.style.setProperty('--a', (i * 360 / n) + 'deg');
+      b.style.setProperty('--h', i);
+      b.setAttribute('aria-pressed', 'false');
+      b.appendChild(el('span', 'tile-name', se.name));
+      b.appendChild(el('span', 'tile-months', se.months.replace(/(\w{3})\w*/g, '$1')));
+      if (se.months.indexOf(now) > -1) { b.classList.add('is-now'); b.appendChild(el('span', 'tile-now', 'Now')); }
+      b.addEventListener('click', function () { pick(i); });
+      b.addEventListener('keydown', function (e) {
+        var d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (!d) return;
+        e.preventDefault();
+        pick((i + d + n) % n);
+        tiles[cur].focus();
+      });
+      return b;
+    });
+    var side = wrap.appendChild(el('div', 'wheel-side'));
+    var info = side.appendChild(el('div', 'wheel-info'));
+    info.setAttribute('aria-live', 'polite');
+    var turn = side.appendChild(el('p', 'wheel-turn'));
+    var back = turn.appendChild(button('◀', 'btn-small'));
+    back.setAttribute('aria-label', 'Previous season');
+    var fwd = turn.appendChild(button('▶', 'btn-small'));
+    fwd.setAttribute('aria-label', 'Next season');
+    var count = turn.appendChild(el('span', 'wheel-count'));
+    back.addEventListener('click', function () { pick((cur - 1 + n) % n); });
+    fwd.addEventListener('click', function () { pick((cur + 1) % n); });
+    function pick(i) {
+      if (cur > -1) tiles[cur].setAttribute('aria-pressed', 'false');
+      cur = i;
+      tiles[i].setAttribute('aria-pressed', 'true');
+      var target = i * 360 / n, diff = ((target - deg) % 360 + 540) % 360 - 180;
+      deg += diff;
+      needle.style.transform = 'rotate(' + deg + 'deg)';
+      var se = cal.seasons[i];
+      info.textContent = '';
+      info.appendChild(el('p', 'season-name', se.name));
+      info.appendChild(el('p', 'season-months', se.months));
+      info.appendChild(para('season-signs', se.signs));
+      replay(info, 'pop-in');
+      if (!seen[i]) { seen[i] = 1; seenCount++; tiles[i].classList.add('is-seen'); }
+      count.textContent = 'Explored ' + seenCount + ' of ' + n;
+      beep(SFX.tap);
+      if (seenCount === n) { count.textContent = 'All ' + n + ' explored!'; onAllSeen(); }
+    }
+    var start = 0;
+    tiles.forEach(function (t, i) { if (t.classList.contains('is-now')) start = i; });
+    var quiet = soundOn; soundOn = false; pick(start); soundOn = quiet;
+  }
+
+  // ============================================================
+  //  Sections: stage map, stars and saving
+  // ============================================================
+  Array.prototype.forEach.call(document.querySelectorAll('.stages'), function (root) {
+    var DATA = JSON.parse(root.querySelector('[data-stages]').textContent);
+    var WORLDS = JSON.parse(root.querySelector('[data-worlds]').textContent);
+    var ICONS = root.getAttribute('data-icons');
+    var KEY = 'sa-stages-' + root.getAttribute('data-key');
+    var saved = store.get(KEY, null) || {};
+    saved.stars = saved.stars || {};
+    saved.text = saved.text || {};
+    function save() { store.set(KEY, saved); }
+    var stages = DATA.stages, secs = {}, nodes = {};
+    Array.prototype.forEach.call(root.querySelectorAll('.stage'), function (s) { secs[s.getAttribute('data-stage')] = s; });
+    Array.prototype.forEach.call(root.querySelectorAll('.map-node'), function (a) { nodes[a.getAttribute('data-stage')] = a; });
+
+    function starRow(n, cls) {
+      var row = el('span', cls || 'star-row');
+      for (var i = 0; i < 3; i++) row.appendChild(icon(ICONS, i < n ? 'star' : 'star-off', 'star-icon'));
+      return row;
+    }
+    function cleared() { return stages.filter(function (s) { return saved.stars[s.id]; }).length; }
+    function paintMap() {
+      var total = 0;
+      stages.forEach(function (s) {
+        var n = saved.stars[s.id] || 0, node = nodes[s.id], best = secs[s.id] && secs[s.id].querySelector('[data-best]');
+        total += n;
+        if (node) {
+          node.classList.toggle('is-cleared', n > 0);
+          Array.prototype.forEach.call(node.querySelectorAll('.map-stars i'), function (st, j) { st.classList.toggle('on', j < n); });
+          node.querySelector('[data-sr]').textContent = s.name + ': ' + (n ? n + ' of 3 stars' : 'not cleared yet');
+        }
+        if (best) {
+          best.hidden = !n;
+          best.textContent = '';
+          if (n) { best.appendChild(document.createTextNode('Best: ')); best.appendChild(starRow(n)); best.setAttribute('aria-label', 'Best: ' + n + ' of 3 stars'); }
+        }
+      });
+      root.querySelector('[data-total]').textContent = total;
+      root.querySelector('[data-clear]').hidden = cleared() < stages.length;
+    }
+
+    // Sound switch (shared with the Science Bee)
+    var snd = root.querySelector('[data-sound]');
+    function paintSound() { snd.setAttribute('aria-pressed', soundOn ? 'true' : 'false'); snd.querySelector('span').textContent = soundOn ? 'on' : 'off'; }
+    snd.addEventListener('click', function () { soundOn = !soundOn; store.set('sb-sound', soundOn); paintSound(); beep(SFX.ok); });
+    paintSound();
+
+    root.querySelector('[data-reset]').addEventListener('click', function () {
+      if (!window.confirm('Reset all your stars for this section? (Your patch note stays.)')) return;
+      saved.stars = {};
+      save();
+      paintMap();
+    });
+
+    // Map links glide to their stage and move keyboard focus there.
+    Array.prototype.forEach.call(root.querySelectorAll('.map-node, .stage-top a'), function (a) {
+      a.addEventListener('click', function (e) {
+        var target = document.getElementById(a.getAttribute('href').slice(1));
+        if (!target) return;
+        e.preventDefault();
+        go(target);
+      });
+    });
+    function go(target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      var h = target.querySelector('h2, h3');
+      if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+      if (history.replaceState) history.replaceState(null, '', '#' + target.id);
+    }
+
+    // The map lights up the stage you're looking at.
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          var node = nodes[en.target.getAttribute('data-stage')];
+          if (node) node.classList.toggle('is-here', en.isIntersecting);
+        });
+      }, { rootMargin: '-45% 0px -45% 0px' });
+      Object.keys(secs).forEach(function (k) { io.observe(secs[k]); });
+    }
+
+    function start(s, idx) {
+      var sec = secs[s.id], play = sec.querySelector('[data-play]');
+      play.textContent = '';
+      var c = {
+        s: s, sec: sec, play: play, mistakes: 0, done: false, live: false,
+        icons: ICONS, worlds: WORLDS, saved: saved, save: save, uid: root.id + '-' + s.id
+      };
+      c.miss = function () { c.mistakes++; };
+      // A new step (a box in the stage). Steps after the first come into view, with focus
+      // on their first control, so the game reads top to bottom with a keyboard too.
+      c.step = function (title, cls) {
+        var st = play.appendChild(el('div', 'step' + (cls ? ' ' + cls : '')));
+        if (title) st.appendChild(el('h4', 'step-title', title));
+        if (c.live) {
+          st.classList.add('step-in');
+          setTimeout(function () {
+            var f = st.querySelector('button:not([disabled]), textarea, input, a[href]');
+            if (f && st.contains(f)) f.focus({ preventScroll: true });
+            st.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }, 40);
+        }
+        c.live = true;
+        return st;
+      };
+      c.finish = function () { finish(c, idx); };
+      GAMES[s.game](c);
+    }
+
+    function finish(c, idx) {
+      if (c.done) return;
+      c.done = true;
+      var s = c.s, n = c.mistakes === 0 ? 3 : c.mistakes <= 2 ? 2 : 1;
+      var before = cleared(), prev = saved.stars[s.id] || 0;
+      var st = c.step(null, 'step-end');
+      if (s.note) st.appendChild(para('stage-note', s.note));
+      if (s.myth) {
+        var m = st.appendChild(el('div', 'myth pop-in'));
+        m.appendChild(el('p', 'myth-head', 'Myth alert!'));
+        m.appendChild(el('p', 'myth-says', s.myth));
+        m.appendChild(para('myth-bust', s.bust));
+        m.appendChild(el('p', 'myth-foot', 'Myth spotted. You’ll battle it in the Boss Rush.'));
+      }
+      var box = st.appendChild(el('div', 'clear'));
+      box.appendChild(el('p', 'clear-title', 'Stage clear!'));
+      var stars = box.appendChild(starRow(n, 'star-row clear-stars'));
+      stars.setAttribute('role', 'img');
+      stars.setAttribute('aria-label', n + ' of 3 stars');
+      box.appendChild(el('p', 'clear-sub', c.mistakes ? c.mistakes + (c.mistakes === 1 ? ' mistake' : ' mistakes') + '. Play again with fewer for more stars.' : 'No mistakes. Perfect!'));
+      if (n > prev) { saved.stars[s.id] = n; save(); }
+      if (prev && n > prev) box.appendChild(el('p', 'clear-best', 'New best!'));
+      var a = actions(box);
+      var again = a.appendChild(button('Play again', 'btn-small'));
+      again.addEventListener('click', function () { start(s, idx); go(c.sec); });
+      var nxt = stages[idx + 1];
+      var link = a.appendChild(el('a', 'btn btn-small btn-yellow', nxt ? 'Next: ' + nxt.name + ' ▼' : 'Stage map ▲'));
+      link.href = '#' + (nxt ? root.id + '-' + nxt.id : root.id);
+      link.addEventListener('click', function (e) { e.preventDefault(); go(nxt ? secs[nxt.id] : root); });
+      paintMap();
+      beep(SFX.clear);
+      if (before < stages.length && cleared() === stages.length) {
+        box.appendChild(el('p', 'clear-all', 'SECTION CLEAR! All ' + stages.length + ' stages done.'));
+        confetti();
+      } else if (n === 3) confetti();
+    }
+
+    stages.forEach(function (s, i) { if (secs[s.id] && GAMES[s.game]) start(s, i); });
+    paintMap();
+  });
+})();

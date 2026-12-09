@@ -80,6 +80,16 @@ vocab:
 
 Keep the same indenting (spaces, not tabs) and keep the quote marks around the definition.
 
+### Edit a section of games (Year 7 · World 1: "The nature of science")
+
+Year 7's first world is built from **sections of mini games** (stages) instead of plain Markdown. Section 1, *The nature of science*, has nine stages, from Mystery Tracks to the Myth Boss Rush. Every word students read in it is in one file: `_data/year7/nature_of_science.yml`.
+
+- Edit any text between the quote marks there, the same way as above. The notes at the top of that file explain the rest, such as adding a card or a quiz option.
+- Students' stars, and the patch note they write, are saved only in their own browser (on that device). Nothing is sent anywhere, and there's nothing to set up.
+- **Please check stage 7 (65,000+ Years of Science).** It uses the Noongar six seasons of south-west Western Australia, as shared publicly by Noongar people and organisations (including on the Bureau of Meteorology's Indigenous Weather Knowledge pages), plus Kamilaroi and Euahlayi knowledge of the Emu in the Sky. If your school is on a different Country, you can swap in that Country's seasonal calendar, from a source shared with its knowledge holders' permission, under `calendar:` in the same file.
+- The page's old text (mission briefing, vocab and so on) was replaced by the section. The `vocab:` list is still at the top of `year7/intro-to-science.md`, so its words stay in the Science Bee. To show the vocab cards again, add `{% include vocab.html %}` on its own line at the end of that file.
+- How it works: the page includes `_includes/stages.html` with that data file, and `assets/js/stages.js` plays the games. A later section can reuse the same games with a new data file.
+
 ### Other handy Markdown
 
 - `**bold**`, `*italics*`

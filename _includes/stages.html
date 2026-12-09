@@ -1,0 +1,69 @@
+{%- comment -%}
+  A section of stages (mini games) on a world's page, played by assets/js/stages.js.
+  Use it in a world's page like this, with the text in a file in _data:
+
+    {::nomarkdown}
+    {% include stages.html data=site.data.year7.nature_of_science section=1 key="y7-nature-of-science" %}
+    {:/}
+
+  data     the section's text (see _data/year7/nature_of_science.yml)
+  section  the section's number on the page
+  key      a name for saving stars on the student's device; give each section its own
+  The page also needs assets/js/stages.js in its "scripts" list.
+{%- endcomment -%}
+{%- include root.html -%}
+{%- assign d = include.data -%}
+{%- assign key = include.key -%}
+{%- assign topics = site.pages | where: "layout", "topic" | where: "year", page.year | sort: "order" -%}
+<section class="stages motion-ok" id="{{ key }}" aria-labelledby="{{ key }}-title"
+  data-key="{{ key }}" data-icons="{{ root }}assets/img/icons/">
+  <header class="stages-head panel">
+    <p class="eyebrow">Section {{ include.section }}</p>
+    <h2 id="{{ key }}-title">{{ d.title }}</h2>
+    <div class="stages-intro">{{ d.intro | markdownify }}</div>
+    <nav class="stage-map" aria-label="{{ d.title }}: stages">
+      <ol>
+        {%- for s in d.stages %}
+        <li><a class="map-node" href="#{{ key }}-{{ s.id }}" data-stage="{{ s.id }}">
+          <span class="map-num">{{ forloop.index }}</span>
+          <span class="map-name">{{ s.short | default: s.name }}</span>
+          <span class="map-stars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="sr-only" data-sr>{{ s.name }}: not cleared yet</span>
+        </a></li>
+        {%- endfor %}
+      </ol>
+    </nav>
+    <div class="map-foot">
+      <p class="map-total"><img src="{{ root }}assets/img/icons/star.svg" alt="" width="18" height="18"> <span data-total>0</span> of {{ d.stages.size | times: 3 }} stars</p>
+      <p class="map-clear" data-clear hidden>Section clear!</p>
+      <span class="map-tools">
+        <button type="button" class="btn btn-small" data-sound aria-pressed="false">Sound: <span>off</span></button>
+        <button type="button" class="btn btn-small btn-ghost" data-reset>Reset stars</button>
+      </span>
+    </div>
+  </header>
+
+  {%- for s in d.stages %}
+  <section class="stage panel" id="{{ key }}-{{ s.id }}" data-stage="{{ s.id }}" aria-labelledby="{{ key }}-{{ s.id }}-title">
+    <header class="stage-head">
+      <p class="stage-num">Stage {{ forloop.index }} of {{ d.stages.size }}</p>
+      <h3 id="{{ key }}-{{ s.id }}-title">{{ s.name }}</h3>
+      <p class="stage-teaches">{{ s.teaches }}</p>
+      <p class="stage-best" data-best hidden></p>
+    </header>
+    <div class="stage-intro">{{ s.intro | markdownify }}</div>
+    <div class="stage-play" data-play>
+      <noscript><p class="say">These games need JavaScript. Turn it on to play.</p></noscript>
+    </div>
+    <p class="stage-top"><a href="#{{ key }}">▲ Stage map</a></p>
+  </section>
+  {%- endfor %}
+
+  <script type="application/json" data-stages>{{ d | jsonify }}</script>
+  <script type="application/json" data-worlds>{
+    {%- for t in topics -%}
+    {%- capture u -%}{{ root }}{{ t.url | remove_first: '/' }}{%- endcapture -%}
+    "{{ t.subject }}": { "n": {{ forloop.index }}, "title": {{ t.title | jsonify }}, "url": {{ u | jsonify }}, "here": {% if t.url == page.url %}true{% else %}false{% endif %} }{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  }</script>
+</section>
