@@ -19,11 +19,11 @@ scripts:
     <h2 id="bee-title"><img src="{{ root }}assets/img/icons/bee.svg" alt="" width="32" height="32"> Daily Science Bee</h2>
     <p class="bee-timer" role="timer"><span class="bee-timer-label">Resets in</span> <span class="bee-timer-time" id="bee-countdown">--:--:--</span></p>
     <p class="bee-meta"><span id="bee-date">Loading…</span><span id="bee-streak"></span></p>
-    <div class="bee-tools">
-      <button type="button" class="btn btn-small" data-open="dlg-help">How to play</button>
-      <button type="button" class="btn btn-small" data-open="dlg-hints">Hints</button>
-      <button type="button" class="btn btn-small" data-open="dlg-yesterday">Yesterday</button>
-      <button type="button" class="btn btn-small" id="bee-sound" aria-pressed="false" title="Sound effects">Sound: <span>OFF</span></button>
+    <div class="bee-tools motion-ok">
+      <button type="button" class="tool-btn" data-open="dlg-help">{% include glyph.html name="help" %}How to play</button>
+      <button type="button" class="tool-btn" data-open="dlg-hints">{% include glyph.html name="hint" %}Hints</button>
+      <button type="button" class="tool-btn" data-open="dlg-yesterday">{% include glyph.html name="calendar" %}Yesterday</button>
+      <button type="button" class="tool-btn tool-switch" id="bee-sound" aria-pressed="false" title="Sound effects">{% include glyph.html name="sound-off" class="glyph-off" %}{% include glyph.html name="sound-on" class="glyph-on" %}Sound<span class="tool-sw" aria-hidden="true"></span></button>
     </div>
   </div>
 

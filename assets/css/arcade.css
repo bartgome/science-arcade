@@ -211,6 +211,60 @@ kbd {
 .btn-round { padding: 10px 14px; }
 .btn[aria-pressed="true"] { --btn-bg: var(--green); --btn-ink: #1a1033; }
 
+/* ---------- Tool buttons (the Science Bee toolbar, and under each stage map) ----------
+   Chunky arcade keys, coloured by job: cyan keys open things, green slide switches turn a setting
+   on or off, and red resets. With a mouse, hovering lifts the key and fills it with colour; pressing
+   slams it flat and flashes it white. A short click plays when Sound is on (bee.js, stages.js).
+   Icons come from _data/glyphs.yml. The toolbars are .motion-ok, so this plays with reduce motion on. */
+.tool-btn {
+  --c: var(--cyan); --edge: #1c7f92; --top: var(--panel-2); --rim: var(--c); --d: 6px; --lift: 0px;
+  display: inline-flex; align-items: center; gap: 8px;
+  margin: 4px 5px 14px; /* the bottom margin makes room for the key's depth */
+  padding: 8px 14px 7px;
+  font: 1.1rem/1.1 var(--font-display); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap;
+  color: var(--ink); background: var(--top); border: 0; border-radius: 0;
+  transform: translateY(calc(var(--lift) * -1));
+  box-shadow: 0 -4px 0 0 var(--rim), -4px 0 0 0 var(--rim), 4px 0 0 0 var(--rim), 0 4px 0 0 var(--rim),
+    0 calc(4px + var(--d) + var(--lift)) 0 0 var(--edge), 0 calc(8px + var(--d) + var(--lift)) 0 0 var(--shadow);
+  transition: transform 80ms steps(2), box-shadow 80ms steps(2);
+  user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.tool-btn[hidden] { display: none; }
+.tool-btn .glyph { width: 18px; height: 18px; flex: none; fill: currentColor; color: var(--c); shape-rendering: crispEdges; }
+@media (hover: hover) {
+  .tool-btn:hover { --top: var(--c); --lift: 3px; color: #1a1033; }
+  .tool-btn:hover .glyph { color: #1a1033; }
+}
+.tool-btn:focus-visible { --top: var(--c); --lift: 3px; color: #1a1033; }
+.tool-btn:focus-visible .glyph { color: #1a1033; }
+.tool-btn:active { --d: 0px; --lift: -6px; --top: var(--ink); --rim: var(--ink); color: #1a1033; }
+.tool-btn:active .glyph { color: #1a1033; }
+/* Red: Reset */
+.tool-danger { --c: var(--red); --edge: #8a1f2b; --top: transparent; color: var(--red); }
+.tool-danger:active { --rim: var(--red); color: var(--red); }
+.tool-danger:active .glyph { color: var(--red); }
+/* Green slide switches: Sound, Read aloud */
+.tool-switch { --c: var(--green); --edge: #1d7a3a; --top: #15123a; padding-right: 10px; }
+@media (hover: hover) {
+  .tool-switch:hover { --top: #2c2577; color: var(--green); }
+  .tool-switch:hover .tool-sw { box-shadow: 0 0 0 2px var(--green); }
+}
+.tool-switch:focus-visible { --top: #2c2577; color: var(--green); }
+.tool-switch:active { --top: #0b0922; --rim: var(--green); color: var(--green); }
+.tool-switch:is(:hover, :focus-visible, :active) .glyph { color: var(--green); }
+.tool-sw { --sw: 40px; position: relative; flex: none; width: var(--sw); height: 20px; margin-left: 2px; background: #0b0922; box-shadow: 0 0 0 2px #4a3f9e; }
+.tool-sw::before {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px;
+  background: var(--muted); box-shadow: inset -2px -2px 0 rgba(0,0,0,.35);
+  transition: left 90ms steps(3), width 60ms steps(2);
+}
+.tool-switch[aria-pressed="true"] .tool-sw { background: var(--green); box-shadow: 0 0 0 2px #1d7a3a; }
+.tool-switch[aria-pressed="true"] .tool-sw::before { left: calc(var(--sw) - 17px); background: #fff; }
+.tool-switch:active .tool-sw::before { width: 18px; }
+.tool-switch[aria-pressed="true"]:active .tool-sw::before { left: calc(var(--sw) - 21px); }
+.tool-switch .glyph-on, .tool-switch[aria-pressed="true"] .glyph-off { display: none; }
+.tool-switch[aria-pressed="true"] .glyph-on { display: block; }
+
 /* ---------- Header ---------- */
 .site-header {
   display: flex;
@@ -895,7 +949,7 @@ main {
 .bee-top h2 { grid-area: title; }
 .bee-timer { grid-area: timer; justify-self: end; }
 .bee-meta { grid-area: meta; }
-.bee-tools { grid-area: tools; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+.bee-tools { grid-area: tools; display: flex; flex-wrap: wrap; gap: 0 4px; margin-top: 10px; }
 .bee-top h2 {
   display: flex; align-items: center; gap: 12px;
   margin: 0;
@@ -926,17 +980,12 @@ main {
 .bee-timer-time i { display: inline-block; width: .52em; text-align: center; font-style: normal; }
 .bee-timer-time i.sep { width: .32em; }
 
-/* Wide screens: title, countdown and buttons share one line.
+/* Wide screens: title and countdown on the first line, the date and the buttons on the second.
    (em breakpoints so this still fits if someone has a bigger default text size) */
 @media (min-width: 67em) {
-  .bee-top { grid-template-columns: auto 1fr auto; grid-template-areas: "title timer tools" "meta meta meta"; }
-  .bee-timer { justify-self: center; }
-  .bee-tools { margin-top: 0; gap: 0; }
-  .bee-top h2, .bee-tools .btn-small { white-space: nowrap; }
-}
-/* Small laptops (e.g. 1366 screens at 125% zoom): slimmer buttons so the row still fits */
-@media (min-width: 67em) and (max-width: 69.99em) {
-  .bee-tools .btn-small { padding-left: 9px; padding-right: 9px; }
+  .bee-top { grid-template-areas: "title timer" "meta tools"; }
+  .bee-tools { justify-self: end; justify-content: flex-end; margin-top: 4px; gap: 0; }
+  .bee-top h2 { white-space: nowrap; }
 }
 
 .bee-rank {
@@ -1219,8 +1268,10 @@ main {
   .hero { padding: 8px 4px 0; }
   .bee { margin-top: 12px; }
   .bee-meta { font-size: 1.15rem; }
-  .bee-tools { display: grid; grid-template-columns: repeat(4, auto); gap: 0; }
-  .bee-tools .btn-small { font-size: 1rem; padding: 7px 6px 6px; white-space: nowrap; }
+  .bee-tools { gap: 0; }
+  .bee-tools .tool-btn { font-size: 1rem; gap: 6px; padding: 7px 8px 6px; }
+  .bee-tools .tool-switch { padding-right: 7px; }
+
   .site-header { padding: 8px 10px; gap: 2px 12px; }
   .site-nav a { padding: 2px 9px 1px; }
   .hero-title { font-size: clamp(2.8rem, 12.5vw, 3.6rem); }
@@ -1239,6 +1290,12 @@ main {
   .bee-tools { width: 100%; justify-content: center; }
   .bee-top { justify-content: center; text-align: center; }
   .bee-top h2 { justify-content: center; }
+}
+/* The narrowest phones: still two buttons to a row */
+@media (max-width: 360px) {
+  .bee-tools .tool-btn { gap: 5px; margin-left: 3px; margin-right: 3px; padding-left: 6px; padding-right: 6px; }
+  .bee-tools .tool-btn .glyph { width: 14px; height: 14px; }
+  .bee-tools .tool-sw { --sw: 32px; }
 }
 
 @media print {
@@ -1460,6 +1517,12 @@ html.coin-skip main, html.coin-skip .site-header { animation: none; }
 .map-total img { width: 20px; height: 20px; }
 .map-clear { color: var(--green); animation: blink 1.2s steps(1) infinite; }
 .map-tools { display: flex; flex-wrap: wrap; }
+/* Phones: slimmer, so Sound and Read aloud share a row */
+@media (max-width: 560px) {
+  .map-tools .tool-btn { font-size: 1rem; gap: 6px; margin-left: 4px; margin-right: 4px; padding: 7px 8px 6px; }
+  .map-tools .tool-switch { padding-right: 7px; }
+  .map-tools .tool-sw { --sw: 32px; }
+}
 .map-tools [hidden] { display: none; }
 
 /* A stage */

@@ -1,5 +1,8 @@
 /* Site-wide helpers: moving heading icons, and the coin intro on the home page. */
 
+/* iPhones and iPads only show a button's pressed look (:active) on a page that listens for touches. */
+document.addEventListener('touchstart', function () {}, { passive: true });
+
 /* Headings with moving icons beside them (the coins by "Select your level") rest while they're
    off screen. (The planets on the year pages are handled by worlds.js.) */
 (function () {

@@ -1,0 +1,6 @@
+{%- comment -%}
+  A small one-colour pixel icon from _data/glyphs.yml, drawn in the text colour.
+  Use: {% include glyph.html name="help" %}  (add class="..." for extra classes)
+{%- endcomment -%}
+{%- assign g = site.data.glyphs[include.name] -%}
+<svg class="glyph{% if include.class %} {{ include.class }}{% endif %}" viewBox="0 0 {{ g[0].size }} {{ g.size }}" width="18" height="18" aria-hidden="true" focusable="false"><path d="{%- for row in g -%}{%- assign y = forloop.index0 -%}{%- assign cells = row | split: '' -%}{%- for c in cells -%}{%- if c == 'X' -%}M{{ forloop.index0 }} {{ y }}h1v1h-1z{%- endif -%}{%- endfor -%}{%- endfor -%}"/></svg>

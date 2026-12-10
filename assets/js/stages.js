@@ -55,7 +55,8 @@
     hit: [[200, 0.05], [130, 0.12]],
     ko: [[784, 0.08], [523, 0.08], [392, 0.08], [262, 0.28]],
     clear: [[523, 0.08], [659, 0.08], [784, 0.08], [1047, 0.24]],
-    alarm: [[880, 0.11], [660, 0.11], [880, 0.11], [660, 0.16]]
+    alarm: [[880, 0.11], [660, 0.11], [880, 0.11], [660, 0.16]],
+    click: [[784, 0.03], [1175, 0.05]] // the buttons under the stage map
   };
 
   // ---------- read aloud: the browser's own voice (nothing is sent anywhere); off by default ----------
@@ -63,6 +64,10 @@
   // as it appears. Remembered on this device, like Sound.
   var canSpeak = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
   var reading = canSpeak && store.get('sa-read', false) === true;
+  // A page can have several areas, each with its own Sound and Read aloud switches: flipping one
+  // repaints them all, since the settings are shared.
+  var repaints = [];
+  function repaintAll() { repaints.forEach(function (fn) { fn(); }); }
   var voice = null, talker = null;
   var firstRoot = document.querySelector('.stages[data-icons]');
   var ICON_BASE = firstRoot ? firstRoot.getAttribute('data-icons') : '';
@@ -2043,32 +2048,33 @@
 
     // Sound switch (shared with the Science Bee)
     var snd = root.querySelector('[data-sound]');
-    function paintSound() { snd.setAttribute('aria-pressed', soundOn ? 'true' : 'false'); snd.querySelector('span').textContent = soundOn ? 'on' : 'off'; }
-    snd.addEventListener('click', function () { soundOn = !soundOn; store.set('sb-sound', soundOn); paintSound(); beep(SFX.ok); });
-    paintSound();
+    function paintSound() { snd.setAttribute('aria-pressed', soundOn ? 'true' : 'false'); }
+    snd.addEventListener('click', function () { soundOn = !soundOn; store.set('sb-sound', soundOn); repaintAll(); beep(SFX.ok); });
 
     // Read aloud switch (only where the browser has a voice)
     var rd = root.querySelector('[data-read]');
     function paintRead() {
       root.classList.toggle('is-reading', reading);
-      if (!rd) return;
-      rd.setAttribute('aria-pressed', reading ? 'true' : 'false');
-      rd.querySelector('span').textContent = reading ? 'on' : 'off';
+      if (rd) rd.setAttribute('aria-pressed', reading ? 'true' : 'false');
     }
     if (rd && canSpeak) {
       rd.hidden = false;
       rd.addEventListener('click', function () {
+        beep(SFX.click);
         reading = !reading;
         store.set('sa-read', reading);
-        paintRead();
+        repaintAll();
         if (reading) speak('Read aloud is on. Press a speaker button to hear the words.');
         else hush();
       });
     }
+    repaints.push(function () { paintSound(); paintRead(); });
+    paintSound();
     paintRead();
 
     // Reset: stars, patch note, name and card, for this area on this device
     root.querySelector('[data-reset]').addEventListener('click', function () {
+      beep(SFX.click);
       if (!window.confirm('Reset this area? This clears its stars, anything you wrote or ticked, and the name saved on this device.')) return;
       hush();
       saved = { stars: {}, text: {} };

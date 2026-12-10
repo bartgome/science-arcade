@@ -100,7 +100,8 @@
     sci: [[523, 0.06], [784, 0.06], [1047, 0.14]],
     pangram: [[523, 0.08], [659, 0.08], [784, 0.08], [1047, 0.08], [1319, 0.25]],
     err: [[160, 0.16]],
-    shuffle: [[440, 0.03], [554, 0.03], [659, 0.03]]
+    shuffle: [[440, 0.03], [554, 0.03], [659, 0.03]],
+    click: [[784, 0.03], [1175, 0.05]] // the toolbar buttons
   };
 
   // ---------- hive drawing ----------
@@ -563,12 +564,15 @@
     blurAfter($('btn-enter'), submit);
 
     var snd = $('bee-sound');
-    var paintSound = function () { snd.setAttribute('aria-pressed', soundOn ? 'true' : 'false'); snd.querySelector('span').textContent = soundOn ? 'ON' : 'OFF'; };
+    var paintSound = function () { snd.setAttribute('aria-pressed', soundOn ? 'true' : 'false'); };
     paintSound();
     snd.addEventListener('click', function () { soundOn = !soundOn; store.set('sb-sound', soundOn); paintSound(); beep(SFX.ok); });
 
     document.querySelectorAll('[data-open]').forEach(function (b) {
-      b.addEventListener('click', function () { openDialog(b.getAttribute('data-open')); });
+      b.addEventListener('click', function () {
+        if (b.classList.contains('tool-btn')) beep(SFX.click);
+        openDialog(b.getAttribute('data-open'));
+      });
     });
 
     document.addEventListener('keydown', function (e) {

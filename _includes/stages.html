@@ -39,9 +39,9 @@
       <p class="map-clear" data-clear hidden>Area clear!</p>
       <a class="btn btn-yellow map-go" href="#{{ key }}-{{ d.stages.first.id }}" data-continue>▶ Start: Stage 1 · {{ d.stages.first.short | default: d.stages.first.name }}</a>
       <span class="map-tools">
-        <button type="button" class="btn btn-small" data-sound aria-pressed="false">Sound: <span>off</span></button>
-        <button type="button" class="btn btn-small" data-read aria-pressed="false" hidden>Read aloud: <span>off</span></button>
-        <button type="button" class="btn btn-small btn-ghost" data-reset>Reset area</button>
+        <button type="button" class="tool-btn tool-switch" data-sound aria-pressed="false" title="Sound effects">{% include glyph.html name="sound-off" class="glyph-off" %}{% include glyph.html name="sound-on" class="glyph-on" %}Sound<span class="tool-sw" aria-hidden="true"></span></button>
+        <button type="button" class="tool-btn tool-switch" data-read aria-pressed="false" hidden>{% include glyph.html name="read" %}Read aloud<span class="tool-sw" aria-hidden="true"></span></button>
+        <button type="button" class="tool-btn tool-danger" data-reset>{% include glyph.html name="reset" %}Reset area</button>
       </span>
     </div>
   </header>
