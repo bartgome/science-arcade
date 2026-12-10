@@ -80,21 +80,28 @@ vocab:
 
 Keep the same indenting (spaces, not tabs) and keep the quote marks around the definition.
 
-### Edit an area of games (Year 7 · World 1: "The nature of science")
+### Edit an area of games (Year 7 · World 1: "Introduction to Science")
 
-Year 7's first world is built from **areas of mini games** (stages) instead of plain Markdown. Area 1, *The nature of science*, has nine stages, from Mystery Tracks to the Myth Boss Rush. Every word students read in it is in one file: `_data/year7/nature_of_science.yml`.
+Year 7's first world is built from **areas of mini games** (stages) instead of plain Markdown. Each area has nine stages, and every word students read in it is in one file:
 
-- Edit any text between the quote marks there, the same way as above. The notes at the top of that file explain the rest, such as adding a card or a quiz option.
-- Students' stars, the patch note they write and the name on their clear card are saved only in their own browser (on that device). Nothing is sent anywhere, and there's nothing to set up. Progress doesn't follow them to another device or browser, and private windows forget it. On a shared computer, **Reset area** (under the stage map) clears all of it for the next student.
+| Area | Stages | Text file |
+| --- | --- | --- |
+| 1. The nature of science | Mystery Tracks … Myth Boss Rush | `_data/year7/nature_of_science.yml` |
+| 2. Lab safety and risk | Danger Decoder, Label Scanner, Safety Gear Locker, Emergency!, Spot the Hazard, Hot or Not?, Method Inspector, Risk Assessment Builder, Myth Boss Rush | `_data/year7/lab_safety.yml` |
+
+- **Area tabs** at the top of the games switch between areas, so only one area is on screen at a time. Each tab shows that area's stars. The page remembers the last area opened on that device, and a link to a stage (such as `#y7-lab-safety-spot`) opens the right area.
+- Edit any text between the quote marks in those files, the same way as above. The notes at the top of each file explain the rest, such as adding a card or a quiz option.
+- Students' stars, what they write (the patch note in Area 1, their own row of the risk table in Area 2), the gear they've ticked off in Area 2's "Find it in your lab" checklist and the name on their clear card are saved only in their own browser (on that device). Nothing is sent anywhere, and there's nothing to set up. Progress doesn't follow them to another device or browser, and private windows forget it. On a shared computer, **Reset area** (under each stage map) clears that area for the next student.
 - Help built into every stage:
   - **Continue** under the stage map jumps to the first stage without stars.
   - **Read aloud** (next to Sound, off at first) adds speaker buttons by intros, questions and cards, and reads out right/wrong feedback. It uses the browser's own voice, so it works offline. The button only appears in browsers that have a voice.
   - **Number keys**: on computers, options and bins show keycaps, and 1–9 answer the question on screen. Phones and tablets don't show them.
-- **The clear card** sits after the last stage. It's locked until every stage has stars. Then students type their first name and can **Save picture** (a PNG to upload to Classroom or Teams) or **Print** just the card. It works on trust: a student could fake it with browser tricks.
-- The Year 7 page shows World 1's stars on its card. That comes from the `areas:` list at the top of `year7/intro-to-science.md`. Its `key` must match the `key` in the page's include line.
+- **The clear card** sits after the last stage of each area. It's locked until every stage has stars. Then students type their first name and can **Save picture** (a PNG to upload to Classroom or Teams) or **Print** just the card. It works on trust: a student could fake it with browser tricks. Area 1's card also links on to Area 2.
+- **Area 2 extras:** students can copy or print their finished risk assessment table (stage 8), and the Safety Gear Locker (stage 3) ends with a "Find it in your lab" checklist so they can look for each piece of gear in your room. Once they have stars there, the checklist comes first when they come back.
+- The Year 7 page shows World 1's stars on its card, with one row of pips for each area. That comes from the `areas:` list at the top of `year7/intro-to-science.md`, in the same order as the areas on the page. Each `key` must match the `key` in that area's include line.
 - **Please check stage 7 (65,000+ Years of Science).** It uses the Noongar six seasons of south-west Western Australia, as shared publicly by Noongar people and organisations (including on the Bureau of Meteorology's Indigenous Weather Knowledge pages), plus Kamilaroi and Euahlayi knowledge of the Emu in the Sky. If your school is on a different Country, you can swap in that Country's seasonal calendar, from a source shared with its knowledge holders' permission, under `calendar:` in the same file.
 - The page's old text (mission briefing, vocab and so on) was replaced by the area. The `vocab:` list is still at the top of `year7/intro-to-science.md`, so its words stay in the Science Bee. To show the vocab cards again, add `{% include vocab.html %}` on its own line at the end of that file.
-- How it works: the page includes `_includes/stages.html` with that data file, and `assets/js/stages.js` plays the games. A later area can reuse the same games with a new data file.
+- How it works: the page includes `_includes/stages.html` once for each area (with its data file, `area=` number and `key`), and `assets/js/stages.js` plays the games. A later area can reuse any of the games with a new data file: add it to the `areas:` list and add another include line, and a new tab appears.
 
 ### Other handy Markdown
 

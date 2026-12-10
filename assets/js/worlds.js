@@ -17,14 +17,16 @@
     var sets, stars = 0, cleared = 0, count = 0, bar = box.querySelector('.ws-bar');
     try { sets = JSON.parse(box.getAttribute('data-world-stars')); } catch (e) { return; }
     sets.forEach(function (set) {
-      var got = {};
+      var got = {}, row = document.createElement('span');
+      row.className = 'ws-row';   // one row of pips for each area
+      bar.appendChild(row);
       try { got = (JSON.parse(localStorage.getItem('sa-stages-' + set.key)) || {}).stars || {}; } catch (e) { /* no saving here */ }
       (set.ids || []).forEach(function (id) {
         var n = +got[id] || 0, pip = document.createElement('i');
         stars += n;
         if (n) { cleared++; pip.className = 'on'; }
         count++;
-        bar.appendChild(pip);
+        row.appendChild(pip);
       });
     });
     if (!count) return;

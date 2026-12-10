@@ -1,0 +1,441 @@
+# ------------------------------------------------------------------
+#  Year 7 · World 1 · Area 2: Lab safety and risk
+#  Every word students read in this area's nine stages lives here.
+#  Shown by _includes/stages.html and played by
+#  assets/js/stages.js.
+#
+#  Editing tips
+#  - Change any text between the quotes. Keep the quotes, and if the
+#    text itself needs a double quote, use a single one (') instead.
+#  - "intro" and "note" text can use **bold**.
+#  - In a sorting game, each card's "bin" must match one of that
+#    game's bin ids. A multiple-choice option with ok: true is right.
+#    Keep the right answer from being the longest, so length can't
+#    give it away (the game mixes up the order).
+#  - Add or remove cards, options and stages as you like. A stage's
+#    "game" (which game it plays) must stay as it is, and so must the
+#    ids of the hazard symbols, the safety gear and the lab spots: the
+#    game draws a picture for each one.
+# ------------------------------------------------------------------
+
+title: Lab safety and risk
+intro: >-
+  Labs have flames, acids and glass, and scientists work with them safely every day.
+  In this area you'll decode hazards, scan chemical labels, handle emergencies, hunt for
+  hazards in a lab and build a real risk assessment. Then battle three safety myths.
+  Clear all nine stages to finish the area. Your stars are saved on this device.
+
+stages:
+
+  # 1 -----------------------------------------------------------------
+  - id: decoder
+    game: decoder
+    name: Danger Decoder
+    short: Decoder
+    teaches: Hazard vs risk vs control
+    intro: >-
+      A **hazard** is something that could cause harm. **Risk** is how likely the harm is,
+      and how bad it would be. A **control** is what you do to reduce the risk. Each card is
+      about one thing in the lab. Is it the hazard, the risk or the control?
+    bins:
+      - { id: hazard, label: Hazard, sub: "could cause harm" }
+      - { id: risk, label: Risk, sub: "how likely, how bad" }
+      - { id: control, label: Control, sub: "reduces the risk" }
+    cards:
+      - { tag: "Hot tripod", text: "A tripod that's just been heated by a Bunsen burner.", bin: hazard }
+      - { tag: "Hot tripod", text: "Very likely to burn anyone who grabs it, and the burn could blister.", bin: risk }
+      - { tag: "Hot tripod", text: "Leave it to cool, and move it with tongs.", bin: control }
+      - { tag: "Acid", text: "An acid that can damage skin and eyes.", bin: hazard }
+      - { tag: "Acid", text: "A splash in the eye isn't likely, but it would be serious.", bin: risk, fb: "It says how likely (not very) and how bad (serious). That's risk." }
+      - { tag: "Acid", text: "Wear safety glasses, and pour it slowly.", bin: control }
+      - { tag: "School bag", text: "A school bag left in the walkway.", bin: hazard }
+      - { tag: "School bag", text: "Someone is quite likely to trip on it, maybe while carrying something hot.", bin: risk }
+      - { tag: "School bag", text: "Put bags under the bench or at the back of the room.", bin: control }
+    twists:
+      - hazard: "A beaker of hot water"
+        a: "In the middle of the bench, with nobody near it."
+        b: "On the edge of the bench, next to someone's elbow."
+        q: "Same hazard, two situations. Which has the bigger risk?"
+        options:
+          - { text: "Situation A", fb: "In the middle of the bench, nobody is likely to knock it. Look at where B is." }
+          - { text: "Situation B", ok: true, fb: "B is far more likely to get knocked over onto someone. Same hazard, bigger risk." }
+          - { text: "Neither: it's the same hazard, so it's the same risk.", fb: "Same hazard, but not the same risk. Risk depends on how likely the harm is, and how bad it would be." }
+      - hazard: "An acid"
+        a: "A few drops of weak acid, used by students wearing safety glasses."
+        b: "A full bottle of strong acid, carried across a busy room with no lid."
+        q: "Same hazard, two situations. Which has the bigger risk?"
+        options:
+          - { text: "Situation A", fb: "A few drops, safety glasses on: that's a small risk. Look at B." }
+          - { text: "Situation B", ok: true, fb: "B is more likely to spill (busy room, no lid), and the harm would be worse (lots of strong acid). Bigger risk." }
+          - { text: "Neither: it's the same hazard, so it's the same risk.", fb: "Same hazard, but not the same risk. Risk depends on how likely the harm is, and how bad it would be." }
+    note: >-
+      You can't always get rid of a hazard, but **controls** can make the risk small. That's
+      how a lab full of flames and acids stays safe.
+    myth: "Hazard and risk mean the same thing."
+    bust: "A hazard is the thing that could cause harm. Risk is how likely the harm is, and how bad it would be. The same hazard can be high risk or low risk."
+
+  # 2 -----------------------------------------------------------------
+  - id: labels
+    game: labels
+    name: Label Scanner
+    short: Labels
+    teaches: The nine hazard pictograms
+    intro: >-
+      Chemical bottles carry **hazard pictograms**: a red diamond with a black symbol. There
+      are nine, and each one warns about a different kind of harm. Scan each bottle as it
+      rolls in. What does its symbol warn about?
+    # The nine symbols. Keep each id: the game draws the symbol for it.
+    # "looks" describes the picture (read aloud); "means" shows once it's sorted.
+    symbols:
+      - { id: flammable, label: Flammable, looks: "a flame", means: "It catches fire easily. Keep it away from flames and sparks." }
+      - { id: corrosive, label: Corrosive, looks: "liquid dripping onto a hand and a metal bar", means: "It can burn skin, damage eyes and eat into metal." }
+      - { id: toxic, label: Toxic, looks: "a skull and crossbones", means: "Even a small amount can poison you: swallowed, breathed in or on your skin." }
+      - { id: explosive, label: Explosive, looks: "a bomb bursting apart", means: "It can explode if it's heated, knocked or sparked." }
+      - { id: oxidising, label: Oxidising, looks: "a flame on top of a circle", means: "It gives off oxygen, which makes fires burn hotter and faster." }
+      - { id: gas, label: Gas under pressure, looks: "a gas cylinder", means: "Gas squashed into a cylinder. It can burst if it's heated." }
+      - { id: health, label: Health hazard, looks: "a person with a star burst on their chest", means: "It can cause serious harm over time, like damage to your lungs or other organs." }
+      - { id: irritant, label: "Harmful / irritant", looks: "an exclamation mark", means: "It can irritate your skin, eyes or throat, or harm you in larger amounts." }
+      - { id: environment, label: Environmental hazard, looks: "a dead tree and a dead fish", means: "It harms fish, plants and waterways. Never pour it down the sink." }
+    real:
+      title: "Bonus: read real labels"
+      intro: "Real products often carry more than one symbol. Read what each product is, then tick every symbol you'd expect on its label."
+      items:
+        - name: "Camping gas canister"
+          text: "Butane gas, squashed into a small metal can. It's the fuel a camping stove burns."
+          ok: [ flammable, gas ]
+          fb:
+            flammable: "Butane burns: that's its whole job in a camping stove."
+            gas: "The butane is squashed into the can under pressure."
+        - name: "Drain cleaner crystals"
+          text: "Sodium hydroxide, strong enough to eat through the gunk in a blocked drain, and your skin."
+          ok: [ corrosive ]
+          fb:
+            corrosive: "It eats through gunk, and it would burn skin and eyes too."
+    note: >-
+      Read the label **before** you use any chemical. Its pictograms tell you what kind of harm
+      it could do, so you know which controls to use.
+
+  # 3 -----------------------------------------------------------------
+  - id: gear
+    game: gear
+    name: Safety Gear Locker
+    short: Gear
+    teaches: Safety equipment, where it is and what it's for
+    intro: >-
+      Every lab has safety gear, and you need to know what each one is for **before** you
+      need it. Open the locker: match each situation to the gear you'd use.
+    # The seven pieces of gear. Keep each id: the game draws the picture for it.
+    gear:
+      - { id: glasses, label: Safety glasses, for: "Protect your eyes from splashes, flying bits and hot liquid." }
+      - { id: eyewash, label: Eye wash, for: "Flushes chemicals out of your eyes." }
+      - { id: blanket, label: Fire blanket, for: "Smothers a small fire, or clothes that catch fire." }
+      - { id: extinguisher, label: Extinguisher, for: "Puts out a bigger fire. Your teacher uses it." }
+      - { id: gasoff, label: Gas shut-off, for: "Turns off the gas to the whole lab at once." }
+      - { id: spillkit, label: Spill kit, for: "Soaks up chemical spills so they can be cleaned up safely." }
+      - { id: firstaid, label: First aid kit, for: "Dressings for cuts and other small injuries." }
+    cards:
+      - { text: "You're about to heat some water in a beaker.", bin: glasses, fb: "Hot water can spit and glass can crack. Safety glasses aren't only for chemicals." }
+      - { text: "A drop of solution splashes into someone's eye.", bin: eyewash }
+      - { text: "A student's sleeve catches fire from a Bunsen burner.", bin: blanket, fb: "Wrap the fire blanket around them to smother the flames." }
+      - { text: "A fire on the bench is too big to smother. Your teacher grabs the…", bin: extinguisher }
+      - { text: "There's a strong smell of gas, and nobody can tell which tap is on.", bin: gasoff, fb: "The gas shut-off turns off the gas to every tap in the room at once." }
+      - { text: "A bottle of acid tips over and spreads across the floor.", bin: spillkit, fb: "Your teacher uses the spill kit to soak it up safely." }
+      - { text: "Someone gets a small cut on their finger.", bin: firstaid }
+      - { text: "You're grinding crystals with a mortar and pestle.", bin: glasses, fb: "Bits can fly up into your eyes. Glasses protect you from more than chemicals." }
+    find:
+      title: "Find it in your lab"
+      intro: >-
+        Next time you're in your science lab, find each one and tick it off. Your ticks stay on
+        this device. They don't change your stars.
+      done: "You've found all seven. You know where everything is!"
+    note: >-
+      Know where the safety gear is **before** you need it. In an emergency, there's no time
+      to go looking.
+    myth: "Safety glasses are only for chemicals."
+    bust: "Hot water spits, glass breaks and bits fly. Glasses protect your eyes from all of it, so wear them for the whole prac."
+
+  # 4 -----------------------------------------------------------------
+  - id: emergency
+    game: emergency
+    name: Emergency!
+    short: Emergency
+    teaches: What to do in an emergency
+    intro: >-
+      Accidents are rare, but you need to know what to do the moment one happens. A siren
+      flashes up for each emergency. Choose the right first move.
+    calls:
+      - alarm: "Burn!"
+        text: "Your friend grabs a tripod that's just been heated, and burns their fingers."
+        q: "What's the first thing to do?"
+        options:
+          - { text: "Cool running water, for 20 minutes.", ok: true, fb: "Yes! Cool running water takes the heat out of the burn." }
+          - { text: "Hold an ice cube on it until it stops hurting.", fb: "Ice can damage the skin even more. Use cool running water." }
+          - { text: "Rub some butter on it to soothe the burn.", fb: "Butter holds the heat in. Cool running water takes it out." }
+        timer:
+          title: "The 20-minute timer"
+          intro: "Twenty minutes feels like forever, but it's how long a burn needs. Let's fast-forward it."
+          start: "Turn on the tap ▶"
+          marks:
+            - { at: 0, text: "Water on. Tell your teacher straight away." }
+            - { at: 3, text: "It might feel better already. Keep going." }
+            - { at: 10, text: "Halfway. The water is still cooling the skin underneath." }
+            - { at: 20, text: "20 minutes! Now your teacher checks the burn and decides what happens next." }
+      - alarm: "Splash!"
+        text: "A drop of solution splashes into your eye."
+        q: "What do you do?"
+        options:
+          - { text: "Get to the eye wash and keep flushing.", ok: true, fb: "Yes! Flush it with the eye wash, and keep going until your teacher says you can stop." }
+          - { text: "Rub your eye hard to get the drop back out.", fb: "Rubbing pushes the chemical in and can scratch your eye. Flush it with the eye wash." }
+          - { text: "Blink a few times, then carry on with the prac.", fb: "Some chemicals keep damaging your eye after the sting stops. Get to the eye wash and flush it." }
+      - alarm: "Spill!"
+        text: "A beaker of acid tips over and spreads across the bench."
+        q: "What's your first move?"
+        options:
+          - { text: "Step back and tell the teacher.", ok: true, fb: "Yes! Keep clear and tell the teacher. They'll clean it up with the spill kit." }
+          - { text: "Mop it up fast with some paper towel.", fb: "You could get acid on your hands. Step back and tell the teacher." }
+          - { text: "Pour lots of water on it to wash it away.", fb: "That could spread it further. Step back and tell the teacher." }
+      - alarm: "Crash!"
+        text: "A test tube slips out of someone's hand and smashes on the floor."
+        q: "What do you do?"
+        options:
+          - { text: "Don't touch it. Tell the teacher.", ok: true, fb: "Yes! Your teacher will sweep it up and put it in the broken glass bin." }
+          - { text: "Pick up the big pieces with your fingers.", fb: "Even big pieces have sharp edges. Don't touch it: tell the teacher." }
+          - { text: "Kick the pieces under the bench, out of the way.", fb: "Someone could still step on them, or find them later. Don't touch it: tell the teacher." }
+      - alarm: "Fire!"
+        text: "A piece of paper on the bench catches fire from a Bunsen burner."
+        q: "What do you do?"
+        options:
+          - { text: "Alert the teacher, and turn the gas off.", ok: true, fb: "Yes! Alert the teacher, and turn off the gas so the fire can't get more fuel." }
+          - { text: "Blow on it as hard as you can to put it out.", fb: "Blowing gives a fire more air. Alert the teacher and turn the gas off." }
+          - { text: "Grab the fire extinguisher and spray it yourself.", fb: "Your teacher decides how to put out a fire. Your job: alert them, and turn the gas off." }
+    note: >-
+      In any emergency: stay calm, keep yourself safe, and **tell the teacher**.
+
+  # 5 -----------------------------------------------------------------
+  - id: spot
+    game: spot
+    name: Spot the Hazard
+    short: Spot it
+    teaches: Spot the hazards in a lab
+    intro: >-
+      This lab has **8 hazards** hiding in it. Tap each one you spot. Careful: tapping something
+      that's safe counts as a mistake.
+    # Every spot in the picture. Keep each id: the game draws it. hazard: true is one to find.
+    spots:
+      - { id: hair, hazard: true, name: "The student with long hair, at the Bunsen burner", fb: "Long loose hair can catch fire in a flash. Tie it back." }
+      - { id: forehead, hazard: true, name: "The student with glasses on their forehead", fb: "Glasses only protect your eyes when they're over your eyes." }
+      - { id: lunch, hazard: true, name: "The lunchbox on the bench", fb: "No food or drink in the lab. It could pick up chemicals." }
+      - { id: tube, hazard: true, name: "The test tube being heated", fb: "It's pointing at a friend. Point a heated test tube away from people: it can spit hot liquid." }
+      - { id: sniff, hazard: true, name: "The student leaning over a beaker", fb: "Never sniff straight from a beaker. Waft the fumes towards you with your hand." }
+      - { id: bag, hazard: true, name: "The school bag on the floor", fb: "It's in the walkway. Someone could trip, maybe carrying something hot." }
+      - { id: spill, hazard: true, name: "The puddle on the floor", fb: "A spill nobody has reported. Someone could slip, or step in a chemical. Tell the teacher." }
+      - { id: glass, hazard: true, name: "The pieces on the floor by the bench", fb: "Broken glass. Don't touch it: tell the teacher." }
+      - { id: shelf, name: "The bottles on the shelf", fb: "Chemicals stored on a shelf with their lids on." }
+      - { id: blanket, name: "The red pouch on the wall", fb: "That's the fire blanket, right where it should be." }
+      - { id: eyewash, name: "The green sign above the sink", fb: "That's the eye wash, ready if anyone gets a splash." }
+      - { id: sink, name: "The sink and its tap", fb: "Handy for cooling a burn under running water." }
+      - { id: bin, name: "The yellow bin by the wall", fb: "That's the broken glass bin. Broken glass never goes in the normal bin." }
+    note: >-
+      Most accidents start with a small hazard nobody noticed. Spot them early and fix them,
+      and most accidents never happen.
+
+  # 6 -----------------------------------------------------------------
+  - id: hot
+    game: hot
+    name: Hot or Not?
+    short: Hot or not
+    teaches: Safe habits · Hot glass looks like cold glass
+    intro: >-
+      Good habits keep you safe without you even thinking about it. Sort each habit: safe or
+      unsafe?
+    bins:
+      - { id: safe, label: Safe habit, sub: "keeps you safe" }
+      - { id: unsafe, label: Unsafe, sub: "could hurt someone" }
+    cards:
+      - { text: "Wearing safety glasses for the whole prac.", bin: safe }
+      - { text: "Tying long hair back before lighting a Bunsen burner.", bin: safe }
+      - { text: "Eating a snack at your bench while the experiment runs.", bin: unsafe }
+      - { text: "Tasting a crystal to check whether it's salt.", bin: unsafe, fb: "Never taste anything in the lab, even if you think you know what it is." }
+      - { text: "Wafting the fumes towards your nose with your hand.", bin: safe }
+      - { text: "Sniffing straight from the top of a test tube.", bin: unsafe }
+      - { text: "Pointing a heated test tube away from everyone.", bin: safe }
+      - { text: "Picking up a tripod because it doesn't look hot.", bin: unsafe, fb: "Hot metal and glass often look exactly like cold. Treat it as hot." }
+      - { text: "Sipping from your water bottle at the bench.", bin: unsafe }
+      - { text: "Leaving hot glass to cool before you touch it.", bin: safe }
+    beakers:
+      title: "Hot or not?"
+      intro: "One of these beakers was heated a minute ago. The other hasn't been near a flame."
+      q: "Which beaker is hot?"
+      options:
+        - { text: "Beaker A: it's next to the Bunsen burner.", fb: "Being next to a burner doesn't make it hot. Both beakers look the same. Can you really tell?" }
+        - { text: "Beaker B: its glass looks a bit darker.", fb: "Look again: both beakers look exactly the same. Can you really tell?" }
+        - { text: "You can't tell just by looking.", ok: true, fb: "Right! Hot glass looks exactly like cold glass. Let's check with a thermal camera." }
+      camera: "Switch on the thermal camera ▶"
+      reveal: "Beaker B is still about 80 °C. It came off the tripod a minute ago. Beaker A is at room temperature, even though it's next to the burner (which is off)."
+    note: >-
+      Hot glass, hot tripods and hot gauze mats all look like cold ones. Treat anything that's
+      been heated as **hot** until it's had time to cool.
+    myth: "You can tell hot glass just by looking."
+    bust: "Hot glass looks exactly like cold glass. Treat it as hot, and give it time to cool."
+
+  # 7 -----------------------------------------------------------------
+  - id: method
+    game: method
+    name: Method Inspector
+    short: Method
+    teaches: Spot the hazards in a method
+    intro: >-
+      Before a prac, scientists read the method and look for hazards. Here's the method for
+      heating copper sulfate solution. Inspect it: tick every step that has a hazard in it.
+    method:
+      title: "Heating copper sulfate solution"
+      q: "Tick every step with a hazard, then check."
+      steps:
+        - { text: "Put on your safety glasses.", fb: "This step is a control: it reduces risk." }
+        - { text: "Collect a test tube, a test tube holder and a rack.", fb: "Collecting clean, unbroken equipment doesn't harm anyone." }
+        - { text: "Pour 3 mL of copper sulfate solution into the test tube.", ok: true, fb: "Copper sulfate is harmful if swallowed, and irritates skin and eyes." }
+        - { text: "Light the Bunsen burner and turn it to a blue flame.", ok: true, fb: "An open flame and a gas supply: hair, sleeves or paper could catch fire." }
+        - { text: "Hold the tube in the holder, pointing away from people, and heat it gently.", ok: true, fb: "Hot liquid can spit out of the tube, and the glass gets hot." }
+        - { text: "Write down what you see.", fb: "Writing down your observations doesn't cause harm." }
+        - { text: "Turn off the gas.", fb: "Turning the gas off makes things safer." }
+        - { text: "When it's cool, pour the solution into the waste beaker, not the sink.", ok: true, fb: "Copper sulfate is still a hazard when it's cool. It harms waterways, so it goes in the waste beaker." }
+    missing:
+      q: "One control is missing from this method. Which one?"
+      options:
+        - { text: "Tie long hair back.", ok: true, fb: "Yes! Loose hair near a Bunsen flame can catch fire. Add it to step 1." }
+        - { text: "Use a much bigger test tube.", fb: "Not needed: a normal test tube is fine for 3 mL." }
+        - { text: "Heat it as fast as possible.", fb: "That would make it more likely to spit. Gentle heating is safer." }
+    note: >-
+      Reading the method for hazards **before** you start is the first step of a risk
+      assessment. Next, you'll build one.
+
+  # 8 -----------------------------------------------------------------
+  - id: risk
+    game: risk
+    name: Risk Assessment Builder
+    short: Risk table
+    teaches: "Hazard → risk → control tables"
+    intro: >-
+      A **risk assessment** is a table: each hazard, its risk, and the control that reduces the
+      risk. Build one for the method you just inspected. Choose what goes in each empty cell.
+    table:
+      title: "Risk assessment: heating copper sulfate solution"
+      rows:
+        - hazard: "Copper sulfate solution"
+          risk:
+            - { text: "A splash could irritate your skin or eyes.", ok: true, fb: "Yes: what could happen, and how bad it would be." }
+            - { text: "It could explode if someone shakes the bottle.", fb: "Copper sulfate solution doesn't explode. What could a splash do?" }
+            - { text: "None, because it's only a weak, pale blue solution.", fb: "Weak doesn't mean harmless. It irritates skin and eyes." }
+          control:
+            - { text: "Wear safety glasses, and wash off any splashes.", ok: true, fb: "Yes: that makes harm from a splash less likely and less bad." }
+            - { text: "Hold your breath while you pour it.", fb: "Copper sulfate solution doesn't give off fumes. Think about splashes." }
+            - { text: "Pour it quickly, so there's less time for it to spill.", fb: "Pouring fast makes a splash MORE likely. Think about protecting your eyes." }
+        - hazard: "Bunsen burner flame"
+          risk:
+            - { text: "Loose hair or paper could catch fire.", ok: true, fb: "Yes: fire could spread to hair, sleeves or paper, and burn someone." }
+            - { text: "Looking at the blue flame could damage your eyes.", fb: "Looking at a Bunsen flame won't hurt your eyes. What could catch fire?" }
+            - { text: "Nothing: a Bunsen flame is only dangerous when it's yellow.", fb: "The blue flame is the hotter one! It's harder to see, so it's easy to forget it's there." }
+          control:
+            - { text: "Tie hair back, and keep paper away from it.", ok: true, fb: "Yes: nothing that can burn gets near the flame." }
+            - { text: "Turn the gas up high so the flame is easier to see.", fb: "A bigger flame is a bigger risk. Keep hair and paper away instead." }
+            - { text: "Light it with your face close, to check it's lit.", fb: "Keep your face back from a Bunsen burner when you light it." }
+        - hazard: "Heating the solution in a test tube"
+          risk:
+            - { text: "Hot liquid could spit out and burn someone.", ok: true, fb: "Yes: a burn, to you or someone nearby." }
+            - { text: "The glass could melt and drip onto the bench.", fb: "Test tubes don't melt in a Bunsen flame. What could the hot liquid do?" }
+            - { text: "The copper sulfate could turn into poison gas.", fb: "Heating it gently doesn't make a poison gas. What could the hot liquid do?" }
+          control:
+            - { text: "Point it away from people, and heat it gently.", ok: true, fb: "Yes: if it does spit, it won't hit anyone." }
+            - { text: "Hold the test tube in your hand to feel the heat.", fb: "Use a test tube holder. Hot glass burns." }
+            - { text: "Heat it as fast as you can, so it's over quickly.", fb: "Fast heating makes spitting more likely. Heat it gently." }
+    write:
+      title: "Add your own row"
+      intro: "Pick another hazard from this prac (or from Spot the Hazard), and write its row yourself."
+      fields:
+        - { label: "Hazard", hint: "e.g. the hot test tube" }
+        - { label: "Risk", hint: "what could happen, and how bad?" }
+        - { label: "Control", hint: "what you'll do to reduce the risk" }
+      checks:
+        - "My hazard is something that could cause harm."
+        - "My risk says what could happen, and how bad it would be."
+        - "My control makes the harm less likely, or less bad."
+    note: >-
+      Copy your table into your book, or print it. Your row is saved on this device, so it'll
+      still be here next time.
+
+  # 9 -----------------------------------------------------------------
+  - id: bosses
+    game: bosses
+    name: Myth Boss Rush
+    short: Boss rush
+    teaches: "Watch for: hazard = risk · glasses only for chemicals · hot glass looks hot"
+    intro: >-
+      Three safety myths have invaded the lab! Knock out each boss by choosing the best
+      comeback. A wrong answer gives the boss a laugh, so think it through.
+    # Every answer is about the same length, and the right one is never the longest,
+    # so length can't give it away. The game also mixes up their order each time.
+    bosses:
+      - name: The Mix-Up
+        sprite: boss-mixup
+        rounds:
+          - taunt: "Hazard, risk: same thing! They're two words for danger!"
+            hint: "One is the thing. The other is how likely and how bad."
+            options:
+              - { text: "A hazard could cause harm. Risk is how likely and how bad.", ok: true }
+              - { text: "Right. Scientists use both words so their reports sound longer." }
+              - { text: "A risk is a small hazard, and a hazard is a really big risk." }
+          - taunt: "A Bunsen flame is ALWAYS high risk, wherever it is!"
+            hint: "Remember the same hazard in two situations."
+            options:
+              - { text: "Same hazard, but controls can make its risk low.", ok: true }
+              - { text: "True. That's why Bunsen burners are banned in school labs." }
+              - { text: "Only the yellow flame is a risk. The blue one is totally safe." }
+          - taunt: "If there's a hazard, you can't do the prac. End of story!"
+            hint: "What does a control do?"
+            options:
+              - { text: "Controls reduce the risk, so the prac can go ahead.", ok: true }
+              - { text: "Right. Science is only safe when there are no hazards at all." }
+              - { text: "You can do it, as long as you finish it really quickly." }
+      - name: The Goggle Dodger
+        sprite: boss-dodger
+        rounds:
+          - taunt: "Safety glasses are only for chemicals. I'm just heating water!"
+            hint: "What could hot water and glass do?"
+            options:
+              - { text: "Hot water can spit, and glass can crack. Glasses on!", ok: true }
+              - { text: "True. Water is harmless, so glasses would just fog up." }
+              - { text: "You'd only need them if the water had food colouring in it." }
+          - taunt: "I'll push my glasses up on my forehead. Close enough!"
+            hint: "Remember Spot the Hazard."
+            options:
+              - { text: "Glasses only protect your eyes when they're over them.", ok: true }
+              - { text: "Fine. Your forehead is where most of the splashes land anyway." }
+              - { text: "Close enough, as long as you squint when you're heating." }
+          - taunt: "Nothing's bubbling yet, so I'll put my glasses on later!"
+            hint: "Does an accident warn you before it happens?"
+            options:
+              - { text: "Accidents don't warn you. Wear them the whole prac.", ok: true }
+              - { text: "Fine. Put them on the moment something starts to bubble." }
+              - { text: "Later is fine, as long as you're standing back from the bench." }
+      - name: The Glass Ghost
+        sprite: boss-ghost
+        rounds:
+          - taunt: "That beaker looks cool. Go on, pick it up!"
+            hint: "Remember the two beakers in Hot or Not?"
+            options:
+              - { text: "Hot glass looks the same as cold. I'll give it time.", ok: true }
+              - { text: "Hot glass always glows red, so this one must be cool." }
+              - { text: "It's fine if you pick it up fast and put it down quickly." }
+          - taunt: "No steam, no bubbles, so it can't be hot!"
+            hint: "What did the thermal camera show?"
+            options:
+              - { text: "Glass stays hot long after the bubbles stop.", ok: true }
+              - { text: "True. Steam is the only sign that glass is still hot." }
+              - { text: "It can't be hot unless the Bunsen is still underneath it." }
+          - taunt: "If you burn yourself, just put some ice on it!"
+            hint: "Remember the Emergency! timer."
+            options:
+              - { text: "Cool running water, for 20 minutes.", ok: true }
+              - { text: "Ice is best: the colder it is, the faster it heals." }
+              - { text: "Rub butter on it, so the burn doesn't dry out." }
+    win: "LAB CLEAR! All three myths are busted."

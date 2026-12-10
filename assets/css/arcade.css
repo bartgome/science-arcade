@@ -59,7 +59,7 @@ html {
   cursor: -webkit-image-set(url(../img/cursor/arrow.png) 1x, url(../img/cursor/arrow@2x.png) 2x) 2 2, auto;
   cursor: image-set(url(../img/cursor/arrow.png) 1x, url(../img/cursor/arrow@2x.png) 2x) 2 2, auto;
 }
-a[href], button, [role="button"], summary, label[for], select, .hex,
+a[href], button, [role="button"], summary, label[for], select, .hex, .find-item, .lab-scene,
 input[type="button"], input[type="submit"], input[type="reset"], input[type="checkbox"], input[type="radio"] {
   cursor: url(../img/cursor/hand.png) 8 2, pointer;
   cursor: -webkit-image-set(url(../img/cursor/hand.png) 1x, url(../img/cursor/hand@2x.png) 2x) 8 2, pointer;
@@ -153,7 +153,8 @@ kbd {
 
 /* ---------- Pixel borders (notched corners) ---------- */
 .panel, .btn, .world-card, .year-card, .vocab-card, .dlg, .topic-banner, .sci-card, .bee-rank, .bee-timer, .enter-world, .level-up-badge,
-.map-num, .sort-card, .bin-btn, .opt, .hyp, .meter-bar, .post, .patch-out, .myth, .clear, .wheel-tile, .wheel-info, .know, .portal, .arena, .beach, .spk {
+.map-num, .sort-card, .bin-btn, .opt, .hyp, .meter-bar, .post, .patch-out, .myth, .clear, .wheel-tile, .wheel-info, .know, .portal, .arena, .beach, .spk,
+.area-tab, .vs, .vs-card, .product, .siren, .cool, .lab-scene, .beakers, .method-doc, .risk-sheet {
   --b: var(--line);
   border: 0;
   box-shadow:
@@ -1795,7 +1796,8 @@ html.coin-skip main, html.coin-skip .site-header { animation: none; }
 .card-locked p { margin: 8px auto 0; }
 .card-locked-title { font-family: var(--font-display); font-size: 1.6rem; letter-spacing: .06em; text-transform: uppercase; }
 .card-locked-sub { font-size: 1.2rem; color: var(--muted); }
-.card-pips, .ws-bar { display: flex; justify-content: center; gap: 4px; }
+.card-pips, .ws-row { display: flex; justify-content: center; gap: 4px; }
+.ws-bar { display: grid; justify-items: center; gap: 5px; }
 .card-pips { margin-top: 14px; }
 .card-pips i, .ws-bar i { width: 16px; height: 12px; box-shadow: inset 0 0 0 2px var(--muted); }
 .card-pips i.on, .ws-bar i.on { background: var(--c); box-shadow: none; }
@@ -1836,9 +1838,190 @@ html.coin-skip main, html.coin-skip .site-header { animation: none; }
 .ws-top b { font-weight: 400; }
 .ws-sub { color: var(--muted); font-size: 1.1rem; }
 
-/* Print: just the clear card (stages.js adds .print-card while printing it) */
+/* Print: just the clear card or a risk assessment (stages.js adds .print-card to the page, and
+   .print-me to the thing to print, while printing it) */
 @media print {
-  html.print-card body *:not(.print-path):not(.clear-card):not(.clear-card *) { display: none !important; }
+  html.print-card body *:not(.print-path):not(.print-me):not(.print-me *) { display: none !important; }
   html.print-card .print-path { margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; background: none !important; max-width: none !important; }
-  html.print-card .clear-card { margin: 16mm auto; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html.print-card .print-me { margin: 16mm auto; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ============================================================
+   Area tabs, and the games in Area 2: Lab safety and risk
+   ============================================================ */
+.stages[hidden] { display: none; }
+
+/* Area tabs: a world's page with more than one area shows one at a time */
+.area-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 8px 16px; margin: 12px 8px 4px; }
+.area-tab {
+  --b: var(--muted);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px;
+  margin: var(--px); padding: 10px 16px; color: var(--ink); text-decoration: none; background: var(--panel);
+}
+.area-tab:hover { color: var(--ink); background: var(--panel-2); }
+.area-tab[aria-current="true"] { --b: var(--yellow); background: var(--panel-2); }
+.at-num { font-family: var(--font-display); font-size: 1.05rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.area-tab[aria-current="true"] .at-num { color: var(--yellow); }
+.area-tab[aria-current="true"] .at-num::after { content: " \25BC"; }
+.at-name { grid-column: 1; font-family: var(--font-display); font-size: clamp(1.4rem, 4vw, 1.75rem); line-height: 1.05; color: var(--c); }
+.at-stars { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: 6px; font-family: var(--font-display); font-size: 1.4rem; letter-spacing: .03em; }
+.at-stars img { width: 20px; height: 20px; }
+.area-tab.is-clear .at-stars { color: var(--green); }
+
+/* Danger Decoder: the same hazard in two situations */
+.vs { --b: var(--red); position: relative; margin: 4px 4px 16px; padding: 14px; background: var(--bg-2); }
+.vs-hazard { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 12px; font-family: var(--font-display); font-size: 1.55rem; line-height: 1.1; }
+.vs-tag { padding: 0 8px; font-size: 1.1rem; letter-spacing: .06em; text-transform: uppercase; color: var(--bg); background: var(--red); }
+.vs-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 10px; }
+.vs-card { --b: var(--cyan); display: flex; flex-direction: column; gap: 4px; margin: var(--px); padding: 10px 14px; background: var(--panel-2); }
+.vs-label { font-family: var(--font-display); font-size: 1.15rem; letter-spacing: .06em; text-transform: uppercase; color: var(--cyan); }
+.vs-text { font-size: 1.35rem; line-height: 1.3; }
+.vs-vs { align-self: center; font-family: var(--font-display); font-size: 2rem; color: var(--yellow); text-shadow: 3px 3px 0 var(--pink); }
+.vs > .spk, .product > .spk, .siren > .spk { position: absolute; top: 10px; right: 10px; margin: 0; }
+.is-reading .vs-hazard, .is-reading .product-name { padding-right: 52px; }
+
+/* Label Scanner: bottles on the belt, nine bins, and real labels to tick */
+.bottle-card { width: auto; max-width: none; padding: 10px 28px 6px; }
+.bottle { position: relative; display: block; width: 100px; height: 120px; }
+.bottle-glass { display: block; width: 100%; height: 100%; }
+.bottle-ghs { position: absolute; left: 55%; top: 60.5%; width: 58%; height: auto; transform: translate(-50%, -50%); }
+.is-nine .sort-bins { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 10px; }
+.is-nine .bin-btn { min-height: 60px; padding: 8px 6px; }
+.is-nine .bin-label { font-size: 1.25rem; overflow-wrap: anywhere; }
+.bin-ghs { width: 32px; height: 32px; }
+.product { --b: var(--orange); position: relative; margin: 4px 4px 14px; padding: 12px 16px; background: var(--bg-2); }
+.product-name { margin: 0; font-family: var(--font-display); font-size: 1.65rem; line-height: 1.1; color: var(--orange); }
+.product-text { margin: 4px 0 0; font-size: 1.35rem; }
+.is-symbols .choice-opts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 4px; }
+.is-symbols .opt { position: relative; flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 4px; padding: 12px 6px 8px; text-align: center; font-size: 1.15rem; line-height: 1.15; }
+.is-symbols .tick-box { position: absolute; top: 8px; right: 8px; margin: 0; }
+.is-symbols .opt::before { position: absolute; top: 6px; left: 8px; }
+.is-symbols .opt-text { flex: none; }
+.is-symbols .opt-fb { flex-basis: auto; padding-left: 0; font-size: 1.05rem; }
+.opt-icon { flex: none; width: 52px; height: 52px; }
+
+/* Safety Gear Locker, and the checklist for your own lab */
+.is-gear .sort-bins { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.is-gear .bin-label { font-size: 1.25rem; }
+.find-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 8px 12px; margin: 10px 0 0; padding: 0; list-style: none; }
+.find-item { display: flex; align-items: center; gap: 10px; height: 100%; padding: 8px 10px; background: var(--bg-2); border-left: 4px solid var(--muted); }
+.find-item:has(input:checked) { border-color: var(--green); background: color-mix(in srgb, var(--green) 14%, var(--bg-2)); }
+.find-item input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--green); }
+.find-icon { flex: none; width: 40px; height: 40px; }
+.find-words { display: grid; line-height: 1.2; }
+.find-words b { font-family: var(--font-display); font-weight: 400; font-size: 1.35rem; color: var(--ink); }
+.find-words span { font-size: 1.1rem; color: var(--muted); }
+.find-count { margin: 10px 0 0; font-family: var(--font-display); font-size: 1.35rem; letter-spacing: .03em; color: var(--muted); }
+.find-count.is-all { color: var(--green); }
+
+/* Emergency!: siren cards, and the 20-minute timer */
+.siren { --b: var(--red); position: relative; margin: 4px 4px 14px; padding: 0 0 14px; background: color-mix(in srgb, var(--red) 16%, var(--panel)); animation: siren .5s steps(1) 6; }
+@keyframes siren { 50% { --b: var(--yellow); } }
+.siren-top { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 12px; padding: 8px; max-width: none !important; background: repeating-linear-gradient(-45deg, var(--yellow) 0 12px, var(--shadow) 12px 24px); }
+.siren-word { padding: 2px 14px; font-family: var(--font-display); font-size: clamp(2rem, 7vw, 2.6rem); line-height: 1; letter-spacing: .06em; text-transform: uppercase; color: var(--red); background: var(--shadow); }
+.siren-icon { width: 40px; height: 40px; animation: blink .4s steps(1) 8; }
+.siren-text { margin: 0 16px; font-size: 1.45rem; }
+.siren > .spk { top: auto; bottom: 10px; }
+.is-reading .siren-text { padding-right: 52px; }
+.cool { --b: var(--cyan); display: grid; grid-template-columns: minmax(0, 170px) minmax(0, 1fr); gap: 18px; align-items: start; margin: 4px; padding: 14px; background: var(--bg-2); }
+.tap-art { display: block; width: 100%; height: auto; }
+.tap-water { opacity: 0; }
+.cool.is-on .tap-water { opacity: 1; }
+.cool.is-on .drip { animation: drip .3s steps(3) infinite; }
+@keyframes drip { to { transform: translateY(3px); } }
+.cool.is-on .splash { animation: blink .3s steps(1) infinite; }
+.cool.is-done .burn { fill: #f8b3c9; }
+.cool-clock { margin: 0; font-family: var(--font-display); font-size: clamp(3rem, 12vw, 4.2rem); line-height: 1; letter-spacing: .06em; color: var(--cyan); text-shadow: 3px 3px 0 var(--shadow); }
+.cool.is-done .cool-clock { color: var(--green); }
+.cool-bar { display: block; height: 14px; margin: 10px 0 12px; background: var(--panel-2); box-shadow: inset 0 0 0 2px var(--muted); }
+.cool-bar i { display: block; width: 0; height: 100%; background: var(--cyan); }
+.cool.is-done .cool-bar i { background: var(--green); }
+.cool-log { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.cool-log li { display: flex; gap: 10px; align-items: baseline; padding: 6px 10px; font-size: 1.2rem; line-height: 1.25; background: var(--panel-2); border-left: 4px solid var(--cyan); }
+.cool-log b { flex: none; font-family: var(--font-display); font-weight: 400; color: var(--cyan); }
+
+/* Spot the Hazard: the lab picture */
+.spot-count { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.45rem; letter-spacing: .04em; color: var(--yellow); }
+.lab-scene { display: block; width: calc(100% - 8px); height: auto; margin: 4px; background: #b9bde6; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.spot-ring { fill: none; stroke-width: 1; pointer-events: none; transform-box: fill-box; transform-origin: center; }
+.spot-ring.is-found { stroke: var(--yellow); }
+.spot-ring.is-safe { stroke: var(--red); stroke-dasharray: 2 1; opacity: .75; }
+.spot-badge, .spot-num { pointer-events: none; }
+.spot-num { font-family: var(--font-display); font-size: 6.5px; fill: #1a1033; }
+.spot-log { display: grid; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.spot-alt { margin-top: 14px; }
+.spot-alt summary { font-family: var(--font-display); font-size: 1.25rem; letter-spacing: .03em; color: var(--muted); }
+.spot-opts { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 10px; }
+.spot-btn.is-found { --b: var(--yellow); }
+.spot-btn.is-safe { --b: var(--red); color: var(--muted); text-decoration: line-through; }
+
+/* Hot or Not?: two beakers, and a thermal camera */
+.beakers { --b: var(--line); width: min(100% - 8px, 560px); margin: 4px auto 16px; background: #cfd3f0; }
+.beakers.is-thermal { --b: var(--orange); background: #120a4a; }
+.beakers svg { display: block; width: 100%; height: auto; }
+.beaker-label { font-family: var(--font-display); font-size: 6px; fill: #1a1033; }
+.is-thermal .beaker-label { fill: #ffffff; }
+.cam { display: none; }
+.is-thermal .cam { display: inline; }
+.cam-text { font-family: var(--font-display); font-size: 3.6px; letter-spacing: .3px; fill: #ffffff; }
+.cam-rec { animation: blink 1s steps(1) infinite; }
+.cam-temp { font-family: var(--font-display); font-size: 4px; fill: #9fb0ff; }
+.cam-temp.is-hot { fill: #ffd23f; }
+.cam-key { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 6px; font-family: var(--font-display); font-size: 1.1rem; letter-spacing: .05em; text-transform: uppercase; color: var(--ink); max-width: none !important; }
+.cam-key i { width: 140px; height: 10px; background: linear-gradient(90deg, #2c3fd1, #6f4bd1, #ff4d5e, #ff7a1a, #ffd23f, #fff3a0); }
+.thermal-say { color: var(--orange); }
+
+/* Method Inspector */
+.method-doc { --b: var(--line); margin: 4px; padding: 14px 16px; background: var(--bg-2); }
+.method-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 12px; padding-bottom: 10px; border-bottom: 4px dashed rgba(245, 242, 255, .18); max-width: none !important; }
+.method-kicker { padding: 0 8px; font-family: var(--font-display); font-size: 1.1rem; letter-spacing: .08em; text-transform: uppercase; color: var(--bg); background: var(--cyan); }
+.method-title { font-family: var(--font-display); font-size: 1.7rem; line-height: 1.1; color: var(--cyan); }
+.is-method .choice-opts { counter-reset: step; }
+.is-method .opt { counter-increment: step; }
+.is-method .opt-text::before { content: counter(step) ". "; font-family: var(--font-display); color: var(--c); }
+
+/* Risk Assessment Builder */
+.risk-sheet { --b: var(--line); margin: 4px 4px 14px; padding: 14px; background: var(--bg-2); }
+.risk-title { margin: 0 0 10px; font-family: var(--font-display); font-size: 1.5rem; line-height: 1.1; color: var(--cyan); max-width: none !important; }
+.risk-table { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+.risk-table th, .risk-table td { padding: 8px 10px; text-align: left; vertical-align: top; font-size: 1.25rem; line-height: 1.25; background: var(--panel-2); }
+.risk-table thead th { font-family: var(--font-display); font-weight: 400; font-size: 1.3rem; letter-spacing: .06em; text-transform: uppercase; color: var(--yellow); background: var(--panel); }
+.risk-table tbody th { font-weight: 400; color: var(--cyan); }
+.risk-table td.is-empty { text-align: center; vertical-align: middle; background: transparent; outline: 3px dashed rgba(245, 242, 255, .25); outline-offset: -3px; }
+.risk-table td.is-now { outline-color: var(--yellow); animation: cell-now .8s steps(2) infinite; }
+@keyframes cell-now { 50% { outline-color: var(--pink); } }
+.cell-q { font-family: var(--font-display); font-size: 1.6rem; color: var(--muted); }
+.risk-table td.is-now .cell-q { color: var(--yellow); }
+.risk-table tr.is-mine > * { background: color-mix(in srgb, var(--pink) 22%, var(--panel-2)); }
+.risk-ask { margin-top: 6px; }
+
+@media (max-width: 640px) {
+  .vs-pair { grid-template-columns: minmax(0, 1fr); }
+  .vs-vs { text-align: center; }
+  .is-nine .bin-btn { padding: 8px 3px; }
+  .is-nine .bin-label { font-size: 1.05rem; letter-spacing: 0; -webkit-hyphens: auto; hyphens: auto; }
+  .is-gear .sort-bins { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .opt-icon { width: 42px; height: 42px; }
+  .is-symbols .opt { font-size: 1.05rem; }
+  .cool { grid-template-columns: 110px minmax(0, 1fr); gap: 12px; }
+  .risk-table, .risk-table tbody, .risk-table tr, .risk-table th, .risk-table td { display: block; width: auto; }
+  .risk-table thead { display: none; }
+  .risk-table tr { margin-bottom: 10px; }
+  .risk-table tbody > tr > *::before { content: attr(data-label); display: block; font-family: var(--font-display); font-size: 1rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .risk-table td.is-empty { text-align: left; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .is-symbols .key { position: absolute; top: 8px; left: 8px; }
+  /* Narrow window with a mouse: bins are too small for a corner keycap, so it sits above the name. */
+  @media (max-width: 640px) { .bin-btn .key { position: static; } }
+  /* the method's step numbers are its keycaps, so they stay after checking */
+  .is-method .opt-text::before { content: none; }
+  .is-method .opt:disabled .key { visibility: visible; }
+  .is-method .opt.is-right .key, .is-method .opt.is-wrong .key { display: inline-grid; }
+}
+@media print {
+  .area-tabs { display: none !important; }
+  .risk-sheet { background: #fff !important; box-shadow: none !important; border: 2px solid #000; }
+  .risk-sheet, .risk-sheet * { color: #000 !important; }
+  .risk-table th, .risk-table td { background: #fff !important; outline: 0 !important; border: 1px solid #000; }
 }

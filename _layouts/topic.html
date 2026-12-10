@@ -29,6 +29,7 @@ layout: default
 {%- if page.areas %}
 {%- comment -%} A page made of areas of stages brings its own panels (_includes/stages.html). {%- endcomment %}
 <div class="topic-sections">
+  {%- if page.areas.size > 1 %}{% include area-tabs.html %}{% endif %}
   {{ content }}
 </div>
 {%- else %}

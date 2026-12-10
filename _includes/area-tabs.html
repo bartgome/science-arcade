@@ -1,0 +1,18 @@
+{%- comment -%}
+  Tabs for a world's page with more than one area of stages: one area shows at a time.
+  _layouts/topic.html adds them when the page's "areas" list has two or more. Each tab
+  shows its area's stars, filled in by assets/js/stages.js. Without JavaScript the tabs
+  are plain links, and every area shows.
+{%- endcomment -%}
+{%- include root.html -%}
+{%- capture yfolder %}year{{ page.year }}{% endcapture -%}
+<nav class="area-tabs" aria-label="Areas in this world" data-area-tabs>
+  {%- for a in page.areas %}
+  {%- assign ad = site.data[yfolder][a.data] %}
+  <a class="area-tab" href="#{{ a.key }}" data-area-tab="{{ a.key }}">
+    <span class="at-num">Area {{ forloop.index }}</span>
+    <span class="at-name">{{ ad.title }}</span>
+    <span class="at-stars"><img src="{{ root }}assets/img/icons/star.svg" alt="" width="18" height="18"> <span><span data-at-stars>0</span>/{{ ad.stages.size | times: 3 }}<span class="sr-only"> stars</span></span></span>
+  </a>
+  {%- endfor %}
+</nav>
