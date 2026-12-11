@@ -355,7 +355,7 @@ main {
 @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
 
 /* "Reduce motion" turned on (often the default on school laptops): animation is off, except in
-   parts marked .motion-ok, which keep theirs: the joystick, the coin intro, the world cards and
+   parts marked .motion-ok, which keep theirs: the joystick, the world cards and
    year cards (with the world icons' loops), the icon on a world's page, the Science Bee (shake,
    pops, confetti), the planets by "Choose your world", the coins by "Select your level", the
    blinking "Level select", the floating level-up badge and the games in a world's sections of stages. The world carousel keeps a gentler
@@ -421,8 +421,8 @@ main {
   86%  { transform: translateY(0) scale(.96, 1.04); animation-timing-function: ease-out; }
   100% { transform: translateY(0) scale(1.12, .88); }
 }
-/* "Select your level" (home): two coins, like the one you insert to start, bouncing like the planets
-   while they spin with the intro coin's four steps. The spin uses the scale property so that it can
+/* "Select your level" (home): two pixel coins, bouncing like the planets while they spin in
+   four steps. The spin uses the scale property so that it can
    run alongside the bounce's transform. site.js pauses them while the heading is off screen. */
 .section-title.coins::before, .section-title.coins::after {
   content: ""; display: inline-block; width: 48px; height: 48px; margin: 0 14px; vertical-align: calc(.28em - 29px);
@@ -1305,185 +1305,6 @@ main {
   .content h2 { color: #000; background: #eee; }
 }
 .dlg h3:focus { outline: none; }
-
-/* ===== Coin intro (home page, every visit) =====
-   The arcade machine pops up and the mouse pointer becomes a coin (.coin-token, steered by
-   assets/js/site.js). Dropping it in the slot (.is-paid) flashes the screen, shows CREDIT 01 and
-   PLAYER 1, then zooms into the screen and the site powers on. The page can't scroll meanwhile. */
-html.coin-lock { overflow: hidden; }
-.coin-intro { display: none; }
-html.coin-lock .coin-intro {
-  --cab-h: min(60vh, 470px);
-  --coin: calc(var(--cab-h) * .13);
-  position: fixed;
-  inset: 0;
-  z-index: 995; /* under the scanlines, over everything else */
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2.4vh;
-  background: radial-gradient(ellipse at 50% 45%, #22195a 0%, var(--bg) 62%);
-  touch-action: none;
-  overflow: hidden;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.coin-intro.is-paid { animation: intro-out .45s ease-in 1.5s forwards; }
-.coin-intro.is-skip { animation: intro-out .22s ease-in forwards !important; }
-.coin-intro.is-skip .cab { animation: cab-zoom .22s ease-in forwards !important; }
-@keyframes intro-out { to { opacity: 0; visibility: hidden; } }
-
-.cab {
-  position: relative;
-  height: var(--cab-h);
-  aspect-ratio: 64 / 104;
-  transform-origin: 50% 34%;
-  animation: cab-in .5s steps(6) both;
-  filter: drop-shadow(0 0 calc(var(--cab-h) * .06) rgba(178, 140, 255, .35));
-}
-.coin-intro.is-paid .cab { animation: cab-zoom .5s cubic-bezier(.6, 0, 1, 1) 1.45s forwards; }
-@keyframes cab-in {
-  0%   { transform: translateY(14%) scale(.55); opacity: 0; }
-  60%  { transform: translateY(-2%) scale(1.06); opacity: 1; }
-  100% { transform: none; }
-}
-@keyframes cab-zoom { to { transform: scale(7); } }
-.cab-art { display: block; width: 100%; height: 100%; }
-
-.cab-marquee {
-  position: absolute;
-  left: 9.4%; width: 81.2%; top: 2.9%; height: 9.6%;
-  margin: 0;
-  display: flex; align-items: center; justify-content: center;
-  font-family: var(--font-display);
-  font-size: calc(var(--cab-h) * .062);
-  line-height: 1;
-  letter-spacing: .05em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: #1a1033;
-  text-shadow: 2px 2px 0 #ff9a3c;
-}
-
-.cab-screen {
-  position: absolute;
-  left: 17.2%; width: 65.6%; top: 19.2%; height: 29.8%;
-  overflow: hidden;
-  background:
-    repeating-linear-gradient(to bottom, rgba(255,255,255,.06) 0 2px, transparent 2px 4px),
-    radial-gradient(ellipse at 50% 50%, rgba(61,232,255,.18), transparent 70%);
-}
-.cab-screen::after { /* white flash when the coin lands */
-  content: "";
-  position: absolute; inset: 0;
-  background: #fff;
-  opacity: 0;
-}
-.coin-intro.is-paid .cab-screen::after { animation: screen-flash .14s steps(2) .02s; }
-@keyframes screen-flash { from, to { opacity: .85; } }
-
-.cs {
-  position: absolute; inset: 0;
-  margin: 0;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  font-family: var(--font-display);
-  font-size: calc(var(--cab-h) * .068);
-  line-height: 1.05;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  text-align: center;
-  opacity: 0;
-}
-.cs-1 { color: var(--yellow); text-shadow: 0 0 8px rgba(255,210,63,.7); opacity: 1; }
-.cs-1 span { animation: blink .8s steps(1) infinite; }
-.cs-2 { color: var(--green); text-shadow: 0 0 8px rgba(92,255,122,.7); }
-.cs-3 { color: var(--cyan); text-shadow: 0 0 8px rgba(61,232,255,.7); }
-.cs-3 .cs-start { color: var(--ink); animation: blink .22s steps(1) infinite; }
-.coin-intro.is-paid .cs-1 { opacity: 0; }
-.coin-intro.is-paid .cs-2 { animation: cs-on .6s .12s; }
-.coin-intro.is-paid .cs-3 { animation: cs-on 2s .72s forwards; }
-@keyframes cs-on { from, to { opacity: 1; } }
-
-/* The slot blinks for attention, and a pixel arrow beside the coin door points at it. */
-.cab-slot { animation: slot-idle 1s steps(1) infinite; }
-@keyframes slot-idle { 50% { fill: #ffd23f; } }
-.coin-intro.is-paid .cab-slot { animation: slot-glow .7s steps(1); }
-@keyframes slot-glow { 0% { fill: #ffffff; } 20% { fill: #ffd23f; } 40% { fill: #ffffff; } 60% { fill: #ffd23f; } 80% { fill: #ff9a3c; } }
-.coin-intro.is-paid .cab-marquee-bg { animation: marquee-glow .3s steps(1) .05s 3; }
-@keyframes marquee-glow { 50% { fill: #fff3b0; } }
-.cab-pointer {
-  position: absolute;
-  left: 71%; top: 77.6%; width: 9.4%; height: 10.6%;
-  image-rendering: pixelated;
-  transform: scaleX(-1);
-  animation: point-at .7s steps(2) infinite;
-}
-@keyframes point-at { 50% { transform: scaleX(-1) translateX(-35%); } }
-.coin-intro.is-nudge .cab-pointer { animation: point-at .16s steps(2) 4; filter: brightness(1.6); }
-.coin-intro.is-paid .cab-pointer { visibility: hidden; }
-
-/* The coin. It rests below the machine, spinning, until the mouse picks it up (it then follows
-   the pointer, which is hidden) or a finger drags it. site.js moves it with transform. */
-.coin-spot { width: var(--coin); height: var(--coin); flex: none; }
-.coin-token {
-  position: fixed;
-  left: 0; top: 0;
-  z-index: 2;
-  width: var(--coin); height: var(--coin);
-  margin: 0; padding: 0; border: 0;
-  background: none;
-  cursor: grab;
-  touch-action: none;
-  visibility: hidden;
-  filter: drop-shadow(0 0 calc(var(--coin) * .12) rgba(255, 210, 63, .55));
-  -webkit-tap-highlight-color: transparent;
-}
-.coin-intro.is-ready .coin-token { visibility: visible; }
-.coin-token:focus { outline: none; }
-.coin-token:focus-visible { outline: 3px dashed var(--yellow); outline-offset: 6px; border-radius: 50%; }
-.coin-intro.is-carrying .coin-token:focus-visible { outline: none; }
-.coin-bob { display: block; width: 100%; height: 100%; animation: bob 1s steps(2) infinite; }
-.coin-token img { display: block; width: 100%; height: 100%; image-rendering: pixelated; animation: coin-spin .9s steps(1) infinite; }
-.coin-intro.is-carrying .coin-bob { animation: none; }
-.coin-intro.is-carrying .coin-token img { animation: coin-flip 1.4s steps(1) infinite; } /* mostly face-on while it's the pointer */
-.coin-intro.is-carrying.is-mouse, .coin-intro.is-carrying.is-mouse * { cursor: none; }
-.coin-intro.is-carrying.is-mouse .coin-token { pointer-events: none; }
-.coin-intro.is-carrying.is-touch .coin-token { cursor: grabbing; }
-.coin-intro.is-inserting .coin-bob, .coin-intro.is-inserting .coin-token img { animation: none; }
-.coin-intro.is-paid .coin-token { visibility: hidden; }
-@keyframes coin-spin {
-  0%  { transform: scaleX(1); }
-  25% { transform: scaleX(.6); }
-  50% { transform: scaleX(.22); }
-  75% { transform: scaleX(.6); }
-}
-@keyframes coin-flip {
-  0%, 72% { transform: scaleX(1); }
-  79% { transform: scaleX(.6); }
-  86% { transform: scaleX(.22); }
-  93% { transform: scaleX(.6); }
-}
-
-.coin-intro-hint {
-  margin: 0;
-  padding: 0 16px;
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  text-align: center;
-  color: var(--muted);
-}
-.coin-intro-hint kbd { font-size: 1rem; padding: 0 5px; }
-.coin-intro.is-paid .coin-intro-hint { visibility: hidden; }
-
-/* The site "powers on" as the intro zooms away. */
-html.coin-paid main, html.coin-paid .site-header { animation: power-on .4s steps(4) 1.55s both; }
-html.coin-skip main, html.coin-skip .site-header { animation: none; }
-@keyframes power-on { from { opacity: 0; transform: scale(.97); } }
-
-@media print { .coin-intro { display: none !important; } }
 
 /* ============================================================
    Stages: a section of mini games on a world's page
