@@ -24,7 +24,7 @@
     <nav class="site-nav" aria-label="Levels">
       <a href="{{ root }}index.html"{% if page.url == '/' or page.url == '/index.html' %} aria-current="page"{% endif %}>Home</a>
       {%- for y in site.years %}
-      <a href="{{ root }}year{{ y }}/index.html"{% if page.year == y %} aria-current="page"{% endif %}>L{{ y }}</a>
+      <a href="{{ root }}year{{ y }}/index.html" aria-label="Level {{ y }}" title="Level {{ y }}"{% if page.year == y %} aria-current="page"{% endif %}>{{ y }}</a>
       {%- endfor %}
     </nav>
   </header>

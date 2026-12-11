@@ -1222,15 +1222,15 @@ for (const [name, planet] of Object.entries(SPIN)) {
 // still, so it matches the plain icon. Each loop is drawn here from the icon above:
 //   intro      light comes in from the top right, a glint passes through the lens on the same
 //              line, and the light comes out focused to a twinkling point
-//   chemistry  the green chemical boils: bubbles start as tiny dots at the bottom and grow as
-//              they rise, bulge through the surface and pop; the vapour climbs the neck and
-//              puffs out of the top. Nothing is ever drawn on or outside the glass except that
-//              puff above the mouth.
+//   chemistry  the green chemical boils up: a few calm bubbles, then faster and faster until the
+//              flask shakes and hops, foam climbs the neck and a cloud of smoke bursts out of the
+//              top and rolls away over its shoulders; then it settles back to calm. Bubbles and
+//              foam stay inside the glass, and the smoke is only drawn on empty pixels.
 //   biology    the double helix turns (redrawn from the curve each frame), with small sparkles
 //   physics    the pendulum swings, fastest through the middle, with a streak behind it there
 //   earth      the ringed planet turns (a pale storm crosses its band); its very slight bob is CSS
 // If you change the number of frames, change --frames for that icon in arcade.css too.
-const LOOP_PALETTE = { ...PALETTE, x: '#ffe9a8', h: '#b8ffc6', i: PALETTE.C, L: PALETTE.l, K: PALETTE.c };
+const LOOP_PALETTE = { ...PALETTE, x: '#ffe9a8', h: '#b8ffc6', m: '#6b678f', i: PALETTE.C, L: PALETTE.l, K: PALETTE.c };
 const grid16 = (name) => ICONS[name].trim().split('\n').map((r) => r.trim().padEnd(16, '.').split(''));
 const blank16 = () => Array.from({ length: 16 }, () => Array(16).fill('.'));
 const copy = (g) => g.map((r) => r.slice());
@@ -1290,43 +1290,74 @@ const LOOPS = {
 
   chemistry() {
     const base = grid16('chemistry');
-    const N = 24, frames = [];
+    const N = 40, frames = [];
     // Inside the glass: the air above the liquid ('l') and the liquid itself ('g', 'G').
     const inGlass = (x, y) => 'lgG'.includes(pick(base, x, y));
     const SURFACE = 8; // top row of liquid
-    // Bubbles grow as they rise: a tiny dot, a bright dot, a 2x2 blob, then 3x3 and 4x4 rings.
-    const SIZE = [['h'], ['w'], ['wh', 'hh'], ['.w.', 'wgh', '.h.'], ['.wh.', 'wggh', 'hggh', '.hh.']];
-    // Each bubble's life, frame by frame: [size, left, top] or a word for what happens instead.
-    const BIG = [ // up the middle, under the neck, then its vapour escapes out of the top
-      [0, 7, 14], [0, 7, 14], [0, 7, 13], [1, 7, 13], [1, 7, 12], [1, 7, 12], [2, 7, 11], [2, 7, 11],
-      [2, 7, 10], [3, 6, 9], [3, 6, 9], [3, 6, 8], [4, 6, 8], [4, 6, 7], 'pop', 'drip',
-      ['v', 7, 6], ['v', 8, 5], ['v', 7, 4], ['v', 8, 3], 'puff', 'fade'];
-    const LEFT = [[0, 4, 14], [0, 4, 13], [1, 4, 13], [1, 4, 12], [2, 4, 11], [2, 4, 10], [2, 5, 9], [2, 5, 8], 'pop', 'drip'];
-    const RIGHT = [[0, 11, 14], [0, 11, 13], [1, 11, 12], [1, 10, 11], [1, 10, 10], [2, 9, 9], [2, 9, 8], 'pop', 'drip'];
-    const lives = [[BIG, 0, 7.5], [LEFT, 12, 5.5], [RIGHT, 3, 9.5]]; // [life, first frame, column it pops at]
+    // How hard it boils, frame by frame: calm (0), building up, flat out (1), settling, calm again.
+    const heat = (f) => (f < 8 ? 0 : f < 18 ? (f - 8) / 10 : f < 28 ? 1 : f < 36 ? 1 - (f - 28) / 8 : 0);
+    // Bubbles: when calm, a new one every 8 frames; then every other frame; then every frame.
+    const COLS = [7, 4, 9, 6, 10, 5, 8, 3, 9, 6, 11, 4, 7, 10, 5, 8];
+    const spawns = [];
+    for (let s = 0; s < N; s++) {
+      const h = heat(s), every = h > 0.7 ? 1 : h > 0.35 ? 2 : 8;
+      if (s % every === 0) spawns.push([COLS[spawns.length % COLS.length], s]);
+    }
+    // A bubble rises a row a frame and grows (a dot, a bright dot, a 2x2 blob), pops at the
+    // surface (a dent and a drop thrown up), then the drop falls back.
+    const bubble = (g, col, age) => {
+      const dot = (x, y, ch) => { if (inGlass(x, y)) g[y][x] = ch; };
+      if (age < 6) {
+        const row = 14 - age;
+        if (age < 2) dot(col, row, 'h');
+        else if (age < 4) dot(col, row, 'w');
+        else { dot(col, row, 'w'); dot(col + 1, row, 'h'); dot(col, row + 1, 'h'); dot(col + 1, row + 1, 'h'); }
+      } else if (age === 6) { dot(col, SURFACE, 'l'); dot(col + 1, SURFACE, 'h'); dot(col, SURFACE - 1, 'w'); }
+      else if (age === 7) dot(col + 1, SURFACE - 1, 'h');
+    };
+    // Foam: the liquid froths up into the empty glass as far as row `top` (8 = no foam).
+    const foam = (g, top, f) => {
+      if (top >= SURFACE) return;
+      for (let y = top; y < SURFACE; y++) for (let x = 0; x < 16; x++) {
+        if (base[y][x] !== 'l') continue;
+        const n = (x * 7 + y * 13 + f * 5) % 6; // a froth pattern that shifts every frame
+        g[y][x] = y === top ? (n < 2 ? 'w' : 'h') : (n < 1 ? 'w' : n < 4 ? 'h' : 'g');
+      }
+      for (let x = 5; x <= 10; x++) if ((x + f) % 3 === 0) g[SURFACE][x] = 'h'; // the surface churns
+    };
+    // The shake: the whole flask moves a pixel sideways (and hops up a pixel when it's flat out).
+    const shake = (g, dx, dy) => {
+      const out = blank16();
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (g[y][x] !== '.') put(out, x + dx, y + dy, g[y][x]);
+      return out;
+    };
+    // Smoke: a puff leaves the mouth, swells and rolls out over one shoulder of the flask, turns
+    // grey and breaks up. It's drawn only on empty pixels, so it never covers the glass.
+    const puff = (g, age, dir) => {
+      const LIFE = 9;
+      if (age >= LIFE) return;
+      const t = age / (LIFE - 1);
+      const cx = 8 + dir * (0.2 + 4.6 * Math.min(1, t * 1.25)), cy = 1.1 + 1.3 * t;
+      const r = (0.8 + 1.6 * Math.sqrt(t)) * 1.15;
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        if (g[y][x] !== '.') continue;
+        const d = Math.hypot(x + 0.5 - cx, (y + 0.5 - cy) * 1.15);
+        if (d > r) continue;
+        const edge = d > r * 0.6, hash = (x * 5 + y * 3 + age * 7) % 7;
+        if (t > 0.6 && edge && hash < 3) continue; // the edge breaks up
+        if (t > 0.85 && hash < 5) continue;        // the last wisps
+        g[y][x] = t < 0.35 ? (edge ? 'l' : 'w') : t < 0.7 ? (edge ? 's' : 'l') : (edge ? 'm' : 's');
+      }
+    };
+    const PUFFS = [19, 21, 23, 25, 27, 29]; // while it's flat out, alternately to the left and right
     for (let f = 0; f < N; f++) {
-      const g = copy(base);
-      const dot = (x, y, ch) => { if (inGlass(x, y)) g[y][x] = ch; }; // never on or outside the glass
-      lives.forEach(([life, start, px]) => {
-        const step = life[(f - start + N) % N];
-        if (!step) return;
-        const cx = Math.floor(px), cx2 = Math.ceil(px);
-        if (step === 'pop') { // the bubble bursts: a dent in the surface and a spray of drops
-          dot(cx, SURFACE, 'l'); if (cx2 !== cx) dot(cx2, SURFACE, 'l');
-          [[cx - 1, SURFACE - 1, 'g'], [cx2 + 1, SURFACE - 1, 'g'], [cx, SURFACE - 2, 'w'], [cx2, SURFACE - 1, 'h']].forEach(([x, y, ch]) => dot(x, y, ch));
-        } else if (step === 'drip') { // the drops fall back
-          [[cx - 1, SURFACE - 1, 'h'], [cx2 + 1, SURFACE - 1, 'h']].forEach(([x, y, ch]) => dot(x, y, ch));
-        } else if (step === 'puff') { // the vapour leaves the mouth of the flask
-          put(g, 7, 1, 'h'); put(g, 8, 1, 'h'); put(g, 7, 0, 'w');
-        } else if (step === 'fade') {
-          put(g, 6, 0, 'l'); put(g, 9, 0, 'l');
-        } else if (step[0] === 'v') { // vapour climbing the neck
-          dot(step[1], step[2], 'g');
-        } else {
-          const [size, left, top] = step;
-          SIZE[size].forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') dot(left + i, top + j, ch); }));
-        }
-      });
+      const h = heat(f);
+      let g = copy(base);
+      foam(g, h < 0.45 ? SURFACE : SURFACE - Math.round(5 * Math.min(1, (h - 0.45) / 0.55)), f);
+      spawns.forEach(([col, s]) => bubble(g, col, (f - s + N) % N));
+      const dx = h > 0.4 ? [1, 0, -1, 0][f % 4] * (h > 0.85 || f % 8 < 4 ? 1 : 0) : 0;
+      g = shake(g, dx, h > 0.95 && f % 4 === 1 ? -1 : 0);
+      PUFFS.forEach((s, i) => puff(g, (f - s + N) % N, i % 2 ? 1 : -1));
       frames.push(g);
     }
     return frames;

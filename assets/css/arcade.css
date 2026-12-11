@@ -330,7 +330,7 @@ main {
    loop, the same way as the planets by "Choose your world" (background-position animates in every
    browser; Safari has been unreliable animating an <img>'s object-position). Frame 0 is the still
    icon. The world facing you in the carousel loops all the time; anywhere else (the other worlds,
-   the Year cards on the home page and the banner on a world's page) it loops while you hover. It
+   the Level cards on the home page and the banner on a world's page) it loops while you hover. It
    plays with reduce motion on too (.motion-ok), like the site's other arcade touches. Each icon's
    frame count (--frames and the background width) must match its strip; the planet also bobs. */
 .world-icon {
@@ -341,7 +341,7 @@ main {
   --loop-anim: icon-loop var(--loop) steps(var(--frames), jump-none) infinite, var(--bob, none) var(--loop) infinite;
 }
 .icon-intro     { background-image: url(../img/icons/intro-loop.svg);     background-size: 1400% 100%; --frames: 14; --loop: 1.35s; }
-.icon-chemistry { background-image: url(../img/icons/chemistry-loop.svg); background-size: 2400% 100%; --frames: 24; --loop: 2.4s; }
+.icon-chemistry { background-image: url(../img/icons/chemistry-loop.svg); background-size: 4000% 100%; --frames: 40; --loop: 4s; }
 .icon-biology   { background-image: url(../img/icons/biology-loop.svg);   background-size: 1600% 100%; --frames: 16; --loop: 1.4s; }
 .icon-physics   { background-image: url(../img/icons/physics-loop.svg);   background-size: 1400% 100%; --frames: 14; --loop: 1.35s; }
 .icon-earth     { background-image: url(../img/icons/earth-loop.svg);     background-size: 1600% 100%; --frames: 16; --loop: 2s; --bob: icon-bob; }
