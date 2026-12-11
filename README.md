@@ -39,7 +39,7 @@ On the level pages (`yearN/index.md`), the `levelup:` line at the top sets the g
 
 The folders and web addresses still say `year7`, `year8` and so on, so old links and students' saved stars keep working. The word "Level" on screen comes from the `title:` line in each `yearN/index.md`, the layouts in `_layouts/` (the level page heading, the breadcrumb and the "Level 7 · World 1" line on world pages), the year cards in `index.html`, the 7 to 10 menu in `_layouts/default.html` (just the numbers on screen; screen readers hear "Level 7" and so on) and the clear card in `assets/js/stages.js`.
 
-World pages use a narrower column than the home and Level pages, so each box ends about where a comfortable line of text does (around 75 characters) instead of leaving empty space on the right. To change it, edit the `.page-topic main { max-width: 800px; }` line near the top of `assets/css/arcade.css`.
+World pages use a narrower column than the home and Level pages, so each box ends about where a comfortable line of text does (around 75 characters) instead of leaving empty space on the right. To change it, edit the `.page-topic main { max-width: 800px; }` line near the top of `assets/css/arcade.css`. The games in Level 7 World 1 sit in a wider **Mini-game** panel under each stage's text (see below).
 
 To edit one:
 
@@ -93,6 +93,7 @@ Level 7's first world is built from **areas of mini games** (stages) instead of 
 | 1. The nature of science | Mystery Tracks … Myth Boss Rush | `_data/year7/nature_of_science.yml` |
 | 2. Lab safety and risk | Danger Decoder, Label Scanner, Safety Gear Locker, Emergency!, Spot the Hazard, Hot or Not?, Method Inspector, Risk Assessment Builder, Myth Boss Rush | `_data/year7/lab_safety.yml` |
 
+- **Mini-game panels:** each stage's text sits in the narrow box, and its game sits in a panel labelled MINI-GAME attached underneath, like the control deck of an arcade cabinet. On big screens the panel is up to 160px wider than the text on each side, so pictures, tables and bins get room while the reading stays narrow. On tablets and phones it's the same width as the box. (`.stage-deck` in `assets/css/arcade.css`.)
 - **Area tabs** at the top of the games switch between areas, so only one area is on screen at a time. Each tab shows that area's stars. The page remembers the last area opened on that device, and a link to a stage (such as `#y7-lab-safety-spot`) opens the right area.
 - Edit any text between the quote marks in those files, the same way as above. The notes at the top of each file explain the rest, such as adding a card or a quiz option.
 - Students' stars, what they write (the patch note in Area 1, their own row of the risk table in Area 2), the gear they've ticked off in Area 2's "Find it in your lab" checklist and the name on their clear card are saved only in their own browser (on that device). Nothing is sent anywhere, and there's nothing to set up. Progress doesn't follow them to another device or browser, and private windows forget it. On a shared computer, **Reset area** (under each stage map) clears that area for the next student.

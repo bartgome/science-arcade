@@ -55,10 +55,13 @@
       <p class="stage-best" data-best hidden></p>
     </header>
     <div class="stage-intro">{{ s.intro | markdownify }}</div>
-    <div class="stage-play" data-play>
-      <noscript><p class="say">These games need JavaScript. Turn it on to play.</p></noscript>
+    {%- comment -%} The mini-game deck: wider than the text on big screens (see .stage-deck in the CSS) {%- endcomment %}
+    <div class="stage-deck">
+      <div class="stage-play" data-play>
+        <noscript><p class="say">These games need JavaScript. Turn it on to play.</p></noscript>
+      </div>
+      <p class="stage-top"><a href="#{{ key }}">▲ Stage map</a></p>
     </div>
-    <p class="stage-top"><a href="#{{ key }}">▲ Stage map</a></p>
   </section>
   {%- endfor %}
 

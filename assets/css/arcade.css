@@ -154,7 +154,7 @@ kbd {
 /* ---------- Pixel borders (notched corners) ---------- */
 .panel, .btn, .world-card, .year-card, .vocab-card, .dlg, .topic-banner, .sci-card, .bee-rank, .bee-timer, .enter-world, .level-up-badge,
 .map-num, .sort-card, .bin-btn, .opt, .hyp, .meter-bar, .post, .patch-out, .myth, .clear, .wheel-tile, .wheel-info, .know, .portal, .arena, .beach, .spk,
-.area-tab, .vs, .vs-card, .product, .siren, .cool, .lab-wrap, .beakers, .method-doc, .risk-sheet {
+.area-tab, .vs, .vs-card, .product, .siren, .cool, .lab-wrap, .beakers, .method-doc, .risk-sheet, .stage-deck {
   --b: var(--line);
   border: 0;
   box-shadow:
@@ -1362,6 +1362,31 @@ main {
 .stage-top { margin: 18px 0 0; text-align: right; font-family: var(--font-display); font-size: 1.2rem; letter-spacing: .04em; }
 .stage-top a { color: var(--muted); }
 
+/* The mini-game deck: each stage's game sits in its own panel under the text, like the control
+   deck of an arcade cabinet. On wide screens it's wider than the text box (up to 160px each side),
+   so the games get room while the reading stays narrow. On narrow screens it's flush with the box. */
+.stage:not(.finale) { padding-bottom: 0; }
+.stage-deck {
+  --pad: clamp(16px, 3vw, 32px); /* the panel's padding */
+  --over: clamp(0px, (100vw - 860px) / 2, 160px);
+  position: relative;
+  margin: 28px calc(-1 * (var(--pad) + var(--over))) 0;
+  padding: 26px var(--pad) 18px;
+  background: var(--panel);
+}
+.stage-deck::before {
+  content: "Mini-game";
+  position: absolute; top: -14px; left: calc(var(--pad) - 4px);
+  padding: 2px 8px 0;
+  font: 1.15rem/1.3 var(--font-display); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--bg); background: var(--c, var(--yellow));
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+.stage-play > .step:first-of-type { margin-top: 0; }
+@media print {
+  .stage-deck { --over: 0px; box-shadow: none; border-top: 2px solid #000; background: #fff; }
+  .stage-deck::before { color: #000; background: #fff; border: 2px solid #000; box-shadow: none; }
+}
 .step { margin-top: 20px; }
 .step-in { animation: step-in .35s steps(4) both; }
 @keyframes step-in { from { opacity: 0; transform: translateY(14px); } }
@@ -1733,6 +1758,7 @@ main {
 @media print {
   html.print-card body *:not(.print-path):not(.print-me):not(.print-me *) { display: none !important; }
   html.print-card .print-path { margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; background: none !important; max-width: none !important; }
+  html.print-card .stage-deck::before { display: none; }
   html.print-card .print-me { margin: 16mm auto; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 

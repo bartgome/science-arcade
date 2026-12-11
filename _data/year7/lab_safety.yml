@@ -242,7 +242,7 @@ stages:
         hazard: true
         name: "The girl at the sink, pouring from a big bottle"
         fb: "She's pouring from above her head, so any splash lands in her face. Keep the bottle low and pour at the bench."
-        at: [[18, 124, 126, 248], [110, 124, 90, 64]]
+        at: [[18, 124, 126, 248], [110, 124, 90, 64], [140, 184, 36, 88]]
       - id: drink
         hazard: true
         name: "The boy in the brown jacket, with a beaker at his mouth"
