@@ -344,15 +344,16 @@ stages:
     light:
       title: "Ignition sequence"
       intro: "Put the steps for lighting a Bunsen burner in order. Pick the step that comes next."
-      # In the right order. The game mixes them up.
+      # In the right order. The game mixes them up. Each step's "act" is what the picture shows
+      # when it's picked (goggles, mat, hose, collar, match, hold, gas), so keep those as they are.
       steps:
-        - { text: "Put on safety glasses, and tie long hair back.", hint: "Safety first: before you touch anything." }
-        - { text: "Stand the burner on a heatproof mat, away from anything that can burn.", hint: "Set the burner up somewhere safe first." }
-        - { text: "Connect the gas hose to the gas tap.", hint: "The burner needs to be connected before any gas can flow." }
-        - { text: "Turn the collar to close the air hole.", hint: "Close the air hole before you light it, so you get the safety flame." }
-        - { text: "Light a match.", hint: "You need a flame ready before the gas comes on." }
-        - { text: "Hold the lit match just above the top of the barrel.", hint: "The flame needs to be waiting at the top of the barrel." }
-        - { text: "Turn on the gas tap.", hint: "Last of all: the gas reaches the flame and lights." }
+        - { act: goggles, text: "Put on safety glasses, and tie long hair back.", hint: "Safety first: before you touch anything." }
+        - { act: mat, text: "Stand the burner on a heatproof mat, away from anything that can burn.", hint: "Set the burner up somewhere safe first." }
+        - { act: hose, text: "Connect the gas hose to the gas tap.", hint: "The burner needs to be connected before any gas can flow." }
+        - { act: collar, text: "Turn the collar to close the air hole.", hint: "Close the air hole before you light it, so you get the safety flame." }
+        - { act: match, text: "Light a match.", hint: "You need a flame ready before the gas comes on." }
+        - { act: hold, text: "Hold the lit match just above the top of the barrel.", hint: "The flame needs to be waiting at the top of the barrel." }
+        - { act: gas, text: "Turn on the gas tap.", hint: "Last of all: the gas reaches the flame and lights." }
       done: "Whoomp! A yellow safety flame. The flame was ready first, so the gas lit straight away and didn't build up."
     note: >-
       Light a Bunsen with the **air hole closed**, and have the flame ready **before** you turn

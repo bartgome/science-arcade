@@ -2015,7 +2015,7 @@ main {
 
 /* Rig Builder: the diagram and your bench, side by side */
 /* the columns are as wide as the pictures' shapes, so the two are the same height */
-.rig { display: grid; grid-template-columns: minmax(0, 1.47fr) minmax(0, 1fr); gap: 12px; align-items: start; margin-bottom: 4px; }
+.rig { display: grid; grid-template-columns: minmax(0, 1.73fr) minmax(0, 1fr); gap: 12px; align-items: start; margin-bottom: 4px; }
 .rig .diagram, .rig-bench { width: auto; margin: 4px 4px 10px; }
 .rig-bench { position: relative; }
 .rig-bench .lab-art { margin: 0; width: auto; }
@@ -2043,37 +2043,56 @@ main {
 .lp-status { margin: 4px 0 0; text-align: center; font-family: var(--font-display); font-size: 1.4rem; letter-spacing: .03em; color: var(--orange); }
 .is-solved + .lp-status { color: var(--green); }
 
-/* The lab bench and Bunsen burner (pixel art) */
+/* The lab bench and Bunsen burner (pixel art). labArt() in stages.js draws it. */
 .lab-art { --b: var(--line); width: min(100% - 8px, 380px); margin: 4px auto 14px; background: #cfd3f0; }
-.lab-art.is-wide { width: min(100% - 8px, 560px); }
+.lab-art.is-parts { width: min(100% - 8px, 560px); }
+.lab-art.is-light { width: min(100% - 8px, 330px); }
 .la-drop { animation: la-drop .3s steps(3) both; }
 @keyframes la-drop { from { transform: translateY(-6px); opacity: 0; } }
-.lab-art .fl { display: none; }
-.lab-art[data-air="closed"] .fl-closed, .lab-art[data-air="half"] .fl-half, .lab-art[data-air="open"] .fl-open { display: inline; }
-.lab-art .fr2 { visibility: hidden; }
-.lab-art .fr1 { animation: fr-a .36s steps(1) infinite; }
-.lab-art .fr2 { animation: fr-b .36s steps(1) infinite; }
-.lab-art[data-air="open"] .fr1, .lab-art[data-air="open"] .fr2 { animation-duration: .16s; }
-@keyframes fr-a { 50% { visibility: hidden; } }
-@keyframes fr-b { 50% { visibility: visible; } }
+/* The air hole (the collar turned open, half open or closed), the air going in, the flame,
+   and the gas tap's lever, all from the picture's data-hole, data-air and data-gas */
+.lab-art .la-hole, .lab-art .la-air, .lab-art .fl, .lab-art .la-lever-on { display: none; }
+.lab-art[data-hole="open"] .la-hole-open, .lab-art[data-hole="half"] .la-hole-half, .lab-art[data-hole="closed"] .la-hole-closed,
+.lab-art[data-air="open"] .la-air-open, .lab-art[data-air="half"] .la-air-half,
+.lab-art[data-air="closed"] .fl-closed, .lab-art[data-air="half"] .fl-half, .lab-art[data-air="open"] .fl-open,
+.lab-art[data-gas="on"] .la-lever-on { display: inline; }
+.lab-art[data-gas="on"] .la-lever-off { display: none; }
+.la-air { animation: la-air .5s steps(2) infinite; }
+@keyframes la-air { 50% { transform: translateX(2px); } }
+/* Each flame has three frames, shown one at a time. The roaring blue one flickers faster. */
+.lab-art { --flick: .45s; }
+.lab-art[data-air="open"] { --flick: .24s; }
+.lab-art .fr { animation: la-flick var(--flick) steps(1) infinite; }
+.lab-art .fr1 { animation-delay: calc(var(--flick) / -3); }
+.lab-art .fr2 { animation-delay: calc(var(--flick) * -2 / 3); }
+@keyframes la-flick { 0%, 33.3% { visibility: visible; } 33.4%, 100% { visibility: hidden; } }
+.lab-art .la-bubbles .fr { animation: la-bubble .5s steps(1) infinite; }
+.lab-art .la-bubbles .fr1 { animation-delay: -.25s; }
+@keyframes la-bubble { 0%, 49.9% { visibility: visible; } 50%, 100% { visibility: hidden; } }
+/* Lighting it: the collar turns, then whoomp */
+.la-turn { animation: la-turn .4s steps(4); transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes la-turn { 25%, 75% { transform: scaleX(.86); } 50% { transform: scaleX(1.06); } }
+.la-whoomp { animation: la-whoomp .5s steps(5) both; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes la-whoomp { from { transform: scale(.3, .1); } 40% { transform: scale(1.25, 1.35); } }
 .la-steam { animation: steam 1s steps(2) infinite; }
 @keyframes steam { 50% { transform: translateY(-1px); } }
-.la-mark line { stroke: #1a1033; stroke-width: .5; }
-.la-tag { stroke: #1a1033; stroke-width: .5; }
-.la-letter { font-family: var(--font-display); font-size: 4.6px; fill: #1a1033; }
-.la-name { display: none; font-family: var(--font-display); font-size: 3.8px; fill: #1a1033; }
-.la-mark.is-named .la-name { display: inline; }
+/* Letters and labels on the picture */
+.la-mark line { stroke: #1a1033; stroke-width: .7; }
+.la-tag { stroke: #1a1033; stroke-width: .7; }
+.la-letter { font-family: var(--font-display); font-size: 6.5px; fill: #1a1033; }
+.la-name { display: none; font-family: var(--font-display); font-size: 6px; fill: #1a1033; }
+.la-mark.is-named .la-name, .la-name.is-on { display: inline; }
 .la-mark.is-named .la-tag { fill: #5cff7a; }
 .la-mark.is-now .la-tag { fill: #ffd23f; animation: la-now .6s steps(1) infinite; }
-.la-mark.is-now line { stroke: #e0183a; stroke-width: .8; }
+.la-mark.is-now line { stroke: #e0183a; stroke-width: 1; }
 @keyframes la-now { 50% { fill: #ff5fa8; } }
-.la-mark.is-spot line { stroke: #ff5fa8; stroke-width: .5; }
+.la-mark.is-spot line { stroke: #ff5fa8; stroke-width: .7; }
 .is-parts .sort-bins { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .is-parts .bin-label { font-size: 1.3rem; overflow-wrap: anywhere; }
 .is-parts .sort-card { width: auto; min-width: min(100%, 320px); }
 
 /* Flame Control: the burner, the collar, and the missions */
-.flame-lab { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 16px 20px; align-items: center; }
+.flame-lab { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 16px 20px; align-items: center; }
 .flame-lab .lab-art { width: auto; margin: 4px; }
 .flame-side { display: grid; gap: 10px; }
 .collar-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }

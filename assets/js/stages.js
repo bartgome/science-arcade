@@ -1508,7 +1508,7 @@
       var s = c.s, b = s.build, byId = kitMap(c), st = c.step();
       var pair = st.appendChild(el('div', 'rig'));
       pair.appendChild(diagram(b.diagram, { alt: b.alt, labels: true, tag: 'The diagram' }));
-      var bench = labArt({ build: true, alt: 'Your bench. It is empty.' });
+      var bench = labArt({ mode: 'build', alt: 'Your bench. It is empty, apart from the gas tap.' });
       var benchBox = pair.appendChild(el('figure', 'rig-bench'));
       benchBox.appendChild(el('figcaption', 'diagram-tag', 'Your bench'));
       benchBox.appendChild(bench.node);
@@ -1540,7 +1540,7 @@
     // ---- 7. Bunsen Blueprint: name the lettered parts, then put the lighting steps in order ----
     blueprint: function (c) {
       var s = c.s, st = c.step(), LET = 'ABCDEFGH';
-      var art = labArt({ parts: s.parts, alt: 'A Bunsen burner with its parts lettered: ' +
+      var art = labArt({ mode: 'parts', parts: s.parts, alt: 'A Bunsen burner with its parts lettered: ' +
         s.parts.map(function (p, i) { return LET[i] + ' is ' + p.where; }).join('; ') + '.' });
       st.appendChild(art.node);
       sorter(st, {
@@ -1556,8 +1556,18 @@
         placed: function (cd) { art.name(cd.p.id); },
         done: function () { art.point(null); light(); }
       }, c.icons);
+      // What the picture shows after each lighting step, for screen readers
+      var SEEN = {
+        goggles: 'Safety glasses are on. The bench is clear, apart from the gas tap, which is off.',
+        mat: 'A Bunsen burner stands on a heatproof mat. Its gas hose isn’t connected yet.',
+        hose: 'The gas hose runs from the burner to the gas tap. The tap is still off.',
+        collar: 'The collar is turned, so the air hole is closed.',
+        match: 'A lit match is held beside the burner.',
+        hold: 'The lit match is held just above the top of the barrel.',
+        gas: 'The gas tap is on. Whoomp! The burner is lit, with a yellow safety flame.'
+      };
       function light() {
-        var L = s.light, st2 = c.step(L.title), art2 = labArt({ flame: true, alt: 'A Bunsen burner on a heatproof mat. It is not lit yet.' });
+        var L = s.light, st2 = c.step(L.title), art2 = labArt({ mode: 'light', alt: 'An empty bench, with a gas tap at the back. The tap is off.' });
         lead(st2, L.intro);
         st2.appendChild(art2.node);
         seq(st2, {
@@ -1565,10 +1575,13 @@
           q: 'Which step comes next?',
           label: function (i) { return L.steps[i].text; },
           hint: function (i) { return L.steps[i].hint; },
-          place: function () {},
+          // The picture acts out each step as it's picked
+          place: function (i) {
+            var act = L.steps[i].act;
+            art2.act(act);
+            if (SEEN[act]) art2.describe(SEEN[act]);
+          },
           done: function (said) {
-            art2.air('closed');
-            art2.describe('The Bunsen burner is lit, with a yellow safety flame.');
             beep(SFX.reveal);
             say(said, '✓ ' + L.done, 'good');
             c.finish();
@@ -1579,7 +1592,7 @@
 
     // ---- 8. Flame Control: a Bunsen burner to play with, and five missions ----
     flame: function (c) {
-      var s = c.s, st = c.step(), art = labArt({ flame: true, alt: '' }), onSet = null, air = null;
+      var s = c.s, st = c.step(), art = labArt({ mode: 'flame', alt: '' }), onSet = null, air = null;
       var stage = st.appendChild(el('div', 'flame-lab'));
       stage.appendChild(art.node);
       var side = stage.appendChild(el('div', 'flame-side'));
@@ -2245,151 +2258,404 @@
     };
   }
 
-  // ---------- the lab bench: heatproof mat, Bunsen burner, tripod, gauze mat and beaker ----------
-  //   o.build   everything starts hidden; show(id) puts each piece on the bench
-  //   o.parts   the Bunsen burner's parts, lettered (Bunsen Blueprint)
-  //   o.flame   the tripod, gauze and beaker start hidden, for Flame Control
-  //   air(state) lights it: 'closed' (yellow), 'half' or 'open' (blue)
-  var PART_AT = { // each lettered part: where its line points, and where its letter sits
-    barrel: { x: 34, y: 39, bx: 43, by: 31 },
-    collar: { x: 35, y: 47, bx: 43, by: 38 },
-    airhole: { x: 31, y: 48, bx: 15, by: 41 },
-    hose: { x: 45, y: 55, bx: 48, by: 44 },
-    base: { x: 26, y: 55, bx: 15, by: 50 }
+  // ---------- the lab bench: a Bunsen burner on its heatproof mat, the gas tap, and a tripod,
+  // gauze mat and beaker for heating ----------
+  // It's drawn once, a pixel at a time, into layers (benchLayers), and each picture (labArt)
+  // copies the layers it needs. The scene is 120 x 150 pixels: the bench top is at y 140, the
+  // barrel is x 52-59 (its middle is x 56) and the top of the barrel is at y 76. Each picture
+  // shows part of the scene (VIEW).
+  var VIEW = {
+    burner: [16, 22, 104, 120], // the burner, its flame and the gas tap
+    heat: [0, 2, 120, 148],     // pulled back, to take in the tripod, gauze mat and beaker
+    bench: [4, 14, 112, 132],   // Rig Builder's bench
+    parts: [4, 72, 114, 70]     // Bunsen Blueprint: the burner close up, with room for the letters
   };
-  var SPOT_Y = { inside: 31, tip: 25, top: 20, barrel: 34 }; // Flame Control's hottest-point choices
-  var labArts = 0;
-  function labArt(o) {
-    // Bunsen Blueprint zooms in on the burner, with room for the letters at the sides
-    var wide = !!o.parts, x0 = wide ? -4 : 0, W = wide ? 84 : 64;
-    var wrap = el('div', 'lab-art' + (wide ? ' is-wide' : ''));
-    var svg = wrap.appendChild(svgEl('svg', { viewBox: wide ? '-4 28 84 34' : '0 0 64 64', 'shape-rendering': 'crispEdges', role: 'img', 'aria-label': o.alt || '' }));
-    var G = {}, GL = '#8fb8d9', MET = '#9aa3b8', HI = '#d9d4ff';
-    box(svg, x0, 0, W, 64, '#cfd3f0');
-    box(svg, x0, 60, W, 4, '#2b2a3a');
-    box(svg, x0, 60, W, 1, '#45445a');
-    function grp(id, parent) {
-      var g = svgEl('g', { 'class': 'la-' + id }, parent || svg);
-      G[id] = g;
-      return g;
+  // Bunsen Blueprint's letters: where each line points, and where its letter sits (left or right)
+  var PART_AT = {
+    barrel: { x: 52, y: 86, bx: 34, by: 79 },
+    collar: { x: 62, y: 106, bx: 70, by: 94 },
+    airhole: { x: 54, y: 109, bx: 34, by: 96 },
+    hose: { x: 86, y: 127, bx: 70, by: 106 },
+    base: { x: 40, y: 129, bx: 34, by: 113 }
+  };
+  // Flame Control's hottest-point choices, on the blue flame (the inner cone's tip is at y 62)
+  var SPOT_Y = { inside: 70, tip: 60, top: 47, barrel: 76 };
+  var labArts = 0, benchCache = null;
+  function benchLayers() {
+    if (benchCache) return benchCache;
+    var C = {
+      // chrome, brass, the base's dark enamel, rubber, the mat, the bench, the tap's lever
+      m0: '#f4f6fb', m1: '#d5dae6', m2: '#aab2c6', m3: '#7d87a0', m4: '#555e78', m5: '#363d52',
+      a0: '#fff1b8', a1: '#f2cf6a', a2: '#d6a73c', a3: '#a87a22', a4: '#6e4c12',
+      e0: '#8c9ccc', e1: '#5b6b9e', e2: '#3e4c7a', e3: '#2a3456', e4: '#1b2240',
+      h0: '#ffc488', h1: '#ff9a3c', h2: '#dc6f1c', h3: '#a94e0e',
+      t0: '#fff6d8', t1: '#f1dca0', t2: '#dcc07a', t3: '#b8955a',
+      b0: '#5a5873', b1: '#2b2a3a', b2: '#201f2d',
+      r0: '#ff8a8a', r1: '#ff4d5e', r2: '#b8202f',
+      k: '#1a1033', hole: '#0d0820',
+      // flames: yellow, purple and blue
+      o: '#ff9a3c', y: '#ffd23f', x: '#fff3c4', w: '#ffffff',
+      v1: '#6f4bd1', v2: '#b28cff', bl: '#4d8bff', bd: '#2a4fb0', bc: '#bfe9ff', bcc: '#e6f6ff',
+      // glass and water
+      gl: '#8fb8d9', gh: '#e8f4ff', wa: '#9fd8ff', wt: '#e1f4ff', wd: '#79bde8'
+    };
+    var L = {};
+    function layer(name) {
+      var px = L[name] = {};
+      var api = {
+        p: function (x, y, c) { x = Math.round(x); y = Math.round(y); if (x >= 0 && x < 120 && y >= 0 && y < 150) px[x + ',' + y] = C[c] || c; },
+        h: function (x0, x1, y, c) { for (var x = x0; x <= x1; x++) api.p(x, y, c); },
+        v: function (x, y0, y1, c) { for (var y = y0; y <= y1; y++) api.p(x, y, c); },
+        r: function (x0, y0, x1, y1, c) { for (var y = y0; y <= y1; y++) api.h(x0, x1, y, c); },
+        row: function (x0, y, cols) { cols.forEach(function (c, i) { if (c) api.p(x0 + i, y, c); }); },
+        disc: function (cx, cy, r, c) { for (var y = -r; y <= r; y++) for (var x = -r; x <= r; x++) if (x * x + y * y <= r * r + r * 0.6) api.p(cx + x, cy + y, c); }
+      };
+      return api;
     }
-    var g = grp('heatmat');
-    box(g, 10, 57, 44, 2, '#ffe9a8');
-    box(g, 10, 59, 44, 1, '#c97a1c');
-    var bun = grp('bunsen');
-    g = grp('hose', bun);
-    box(g, 38, 55, 21, 1, '#ff9a3c'); box(g, 38, 56, 21, 1, '#c97a1c');
-    box(bun, 58, 51, 4, 6, MET); box(bun, 57, 50, 6, 1, '#ff4d5e');
-    g = grp('base', bun);
-    box(g, 27, 53, 10, 1, MET); box(g, 25, 54, 14, 3, MET); box(g, 25, 54, 14, 1, HI);
-    g = grp('barrel', bun);
-    box(g, 30, 34, 4, 19, MET); box(g, 30, 34, 1, 19, HI);
-    g = grp('collar', bun);
-    box(g, 29, 46, 6, 4, '#2a4fb0'); box(g, 29, 46, 6, 1, '#4d8bff');
-    g = grp('airhole', bun);
-    box(g, 31, 47, 2, 2, '#1a1033');
-    // The three flames, each in two frames that flicker (the CSS shows the one for data-air)
-    var fl = grp('flames');
-    // With a gauze mat on the tripod, the flame stops under it
-    var clip = 'la-clip-' + (++labArts);
-    box(svgEl('clipPath', { id: clip }, svg), x0, 26, W, 38);
-    function flame(cls, rows) {
-      var f = svgEl('g', { 'class': 'fl ' + cls }, fl);
-      [0, 1].forEach(function (k) {
-        var fr = svgEl('g', { 'class': 'fr fr' + (k + 1) }, f);
-        rows(k).forEach(function (r) { box(fr, r[0], r[1], r[2], 1, r[3]); });
-      });
-    }
-    // Each flame is a little grid of pixels, 12 wide (x 26 to 37, so the barrel is columns 4 to 7)
-    // with its bottom row at y 33, just above the barrel. Frame 2 sways the top the other way.
-    var FLC = { o: '#ff9a3c', y: '#ffd23f', w: '#fff3c4', b: '#4d8bff', B: '#2a4fb0', c: '#bfe9ff', p: '#6f4bd1', P: '#b28cff' };
-    function grid(lines) {
-      var out = [], top = 34 - lines.length;
-      lines.forEach(function (row, i) { // runs of one colour become one rectangle
-        for (var c = 0; c < row.length;) {
-          var n = 1;
-          while (FLC[row[c]] && row[c + n] === row[c]) n++;
-          if (FLC[row[c]]) out.push([26 + c, top + i, n, FLC[row[c]]]);
-          c += n;
-        }
-      });
+    // A round thing's shading, across its width: dark edges, a highlight left of the middle
+    function shade(w, c) { // c: [edge, dark, mid, light, highlight]
+      var out = [];
+      for (var i = 0; i < w; i++) {
+        var t = i / (w - 1);
+        out.push(i === 0 || i === w - 1 ? c[0] : t < 0.18 ? c[2] : t < 0.42 ? c[4] : t < 0.6 ? c[3] : t < 0.82 ? c[2] : c[1]);
+      }
       return out;
     }
-    function sway(lines, k, n) { return k ? lines.map(function (r, i) { return i < n ? r.split('').reverse().join('') : r; }) : lines; }
-    // The safety flame: tall, wavy and bright, with a little blue at the bottom
-    var CLOSED = ['......o.....', '.....oo.....', '.....oyo....', '....oyyo....', '....oyyo....', '...oyyyo....',
-      '...oyywyo...', '..oyywwyo...', '..oyywwyyo..', '..oywwwwyo..', '.oyywwwwyo..', '.oyywwwwyyo.',
-      '.oyywwwwyyo.', '.oyywwwwyyo.', '..oyywwwyo..', '..oyywwyyo..', '..oyyyyyyo..', '...oyyyyo...',
-      '...oyyyyo...', '...oybbyo...', '....obbo....', '....obbo....'];
-    // Half open: purple, with a blue cone inside and a yellow tip
-    var HALF = ['.....y......', '.....yy.....', '....pyyp....', '....pPPp....', '....pPPp....', '...pPPPPp...',
-      '...pPPPPp...', '...pPPPPp...', '..pPPbbPPp..', '..pPPbbPPp..', '..pPbbbbPp..', '..pPbbbbPp..',
-      '...pbbbbp...', '...pbbbbp...', '....pbbp....', '....pbbp....'];
-    // Open: the roaring blue flame, pale and hard to see, with a darker inner cone (its tip at y 27)
-    var OPEN = ['.....b......', '.....bb.....', '....bccb....', '....bccb....', '...bccccb...', '...bccccb...',
-      '...bccccb...', '...bcBBcb...', '...bcBBcb...', '..bcBBBBcb..', '..bcBBBBcb..', '...bBBBBb...',
-      '....bBBb....', '....bBBb....'];
-    flame('fl-closed', function (k) { return grid(sway(CLOSED, k, 9)); });
-    flame('fl-half', function (k) { return grid(sway(HALF, k, 5)); });
-    flame('fl-open', function (k) { return grid(sway(OPEN, k, 2)); });
-    g = grp('tripod');
-    box(g, 14, 26, 36, 2, MET); box(g, 14, 26, 36, 1, HI);
-    for (var y = 28; y <= 56; y++) { var off = Math.floor((y - 28) / 7); box(g, 16 - off, y, 2, 1, MET); box(g, 46 + off, y, 2, 1, MET); }
-    g = grp('gauze');
-    box(g, 12, 24, 40, 2, MET); box(g, 22, 24, 20, 2, '#ffffff');
-    for (var x = 12; x < 52; x += 2) box(g, x, 25, 1, 1, '#5d6680');
-    g = grp('beaker');
-    var steam = svgEl('g', { 'class': 'la-steam', opacity: 0 }, g);
-    [[26, 1], [31, 3], [36, 0]].forEach(function (s) { box(steam, s[0], s[1], 1, 3, '#ffffff'); box(steam, s[0] + 1, s[1] - 1, 1, 2, '#ffffff'); });
-    var water = box(g, 23, 12, 18, 11, '#9fd8ff');
-    box(g, 23, 12, 18, 1, '#e8f6ff');
-    box(g, 21, 6, 2, 1, GL); box(g, 22, 7, 1, 17, GL); box(g, 41, 6, 1, 18, GL); box(g, 22, 23, 20, 1, GL);
-    [9, 14, 18].forEach(function (yy) { box(g, 37, yy, 3, 1, GL); });
-    var soot = svgEl('g', { opacity: 0 }, g);
-    box(soot, 22, 23, 20, 1, '#1a1033'); box(soot, 25, 24, 5, 1, '#3a3550'); box(soot, 33, 24, 6, 1, '#3a3550'); box(soot, 28, 25, 3, 1, '#3a3550');
+    var CHROME = ['m5', 'm4', 'm2', 'm1', 'm0'], BRASS = ['a4', 'a3', 'a2', 'a1', 'a0'], ENAMEL = ['e4', 'e3', 'e2', 'e1', 'e0'];
+    var g;
+
+    // the bench, and the tripod's back leg (it stands behind the burner)
+    g = layer('bench');
+    g.h(0, 119, 140, 'b0'); g.r(0, 141, 119, 149, 'b1'); g.h(0, 119, 141, 'b2');
+    for (var bx = 6; bx < 120; bx += 30) g.h(bx, bx + 9, 145, 'b2');
+    g = layer('tripodBack');
+    g.v(56, 61, 139, 'm4'); g.v(57, 61, 139, 'm3');
+
+    // the heatproof mat, speckled
+    g = layer('heatmat');
+    g.h(20, 99, 135, 't0'); g.r(20, 136, 99, 138, 't1'); g.h(20, 99, 139, 't3');
+    g.p(20, 136, 't2'); g.p(99, 136, 't2');
+    for (var sx = 23; sx < 98; sx += 5) { g.p(sx, 137, 't2'); g.p(sx + 2, 136 + ((sx / 5) % 2 ? 2 : 0), 't2'); }
+
+    // the gas tap, on the bench at the right, with its nozzle low down; its lever is up (off)
+    // or along the pipe (on)
+    g = layer('tap');
+    g.r(104, 138, 117, 139, 'b0'); g.h(104, 117, 138, 'm2');
+    for (var ty = 112; ty <= 137; ty++) g.row(108, ty, shade(6, BRASS));
+    for (var ty2 = 120; ty2 <= 126; ty2++) g.row(106, ty2, shade(10, BRASS));
+    g.h(106, 115, 127, 'a4');
+    g.r(104, 128, 108, 134, 'a3'); g.v(104, 128, 134, 'a4'); g.h(104, 108, 128, 'a1');
+    for (var nx = 96; nx <= 104; nx++) { g.p(nx, 130, 'm1'); g.p(nx, 131, 'm0'); g.p(nx, 132, 'm2'); g.p(nx, 133, 'm4'); }
+    g.v(97, 129, 134, 'm3'); g.v(100, 129, 134, 'm3');
+    g.r(108, 108, 113, 111, 'a3'); g.h(108, 113, 108, 'a1');
+    g = layer('leverOff');
+    g.r(110, 96, 111, 107, 'r1'); g.v(110, 96, 107, 'r0'); g.r(109, 93, 112, 95, 'r1'); g.h(109, 112, 95, 'r2');
+    g = layer('leverOn');
+    g.r(97, 108, 108, 109, 'r1'); g.h(97, 108, 108, 'r0'); g.r(94, 107, 96, 110, 'r1'); g.v(94, 107, 110, 'r2');
+
+    // the gas hose: from the burner's inlet, drooping onto the mat, to the tap's nozzle
+    g = layer('hose');
+    var path = [];
+    for (var i = 0; i <= 40; i++) {
+      var t = i / 40, u = 1 - t;
+      path.push([u * u * u * 77 + 3 * u * u * t * 87 + 3 * u * t * t * 86 + t * t * t * 94, u * u * u * 122.5 + 3 * u * u * t * 122.5 + 3 * u * t * t * 131.5 + t * t * t * 131.5]);
+    }
+    path.push([95, 131.5], [96, 131.5], [97, 131.5], [98, 131.5]);
+    path.forEach(function (q) { g.disc(q[0], q[1], 2.6, 'h3'); });
+    path.forEach(function (q) { g.disc(q[0], q[1], 1.7, 'h2'); });
+    path.forEach(function (q) { g.disc(q[0] - 0.4, q[1] - 0.6, 1, 'h1'); });
+    path.forEach(function (q) { g.p(q[0], q[1] - 2, 'h0'); });
+
+    // the burner: a heavy round base (a raised middle and a wide skirt)...
+    g = layer('base');
+    [[48, 122, 17], [46, 123, 21], [45, 124, 23], [43, 125, 27], [40, 126, 33]].forEach(function (r) { g.row(r[0], r[1], shade(r[2], ENAMEL)); });
+    g.h(38, 74, 127, 'e0');
+    for (var by = 128; by <= 132; by++) g.row(36, by, shade(41, ['e4', 'e3', 'e2', 'e1', 'e1']));
+    g.h(37, 75, 133, 'e3'); g.h(38, 74, 134, 'e4');
+    // ...the gas inlet, a ribbed nozzle the hose pushes onto...
+    g = layer('inlet');
+    for (var ix = 62; ix <= 79; ix++) { g.p(ix, 121, 'm2'); g.p(ix, 122, 'm0'); g.p(ix, 123, 'm1'); g.p(ix, 124, 'm4'); }
+    [72, 75, 78].forEach(function (x) { g.v(x, 120, 125, 'm3'); g.p(x, 120, 'm2'); });
+    // ...the barrel, a chrome tube, screwed into the base with a nut...
+    g = layer('barrel');
+    for (var y2 = 77; y2 <= 121; y2++) g.row(52, y2, shade(8, CHROME));
+    g.row(52, 76, ['m5', 'm3', 'm3', 'm3', 'm3', 'm3', 'm3', 'm5']); g.h(53, 58, 77, 'm4');
+    for (var ny = 117; ny <= 121; ny++) g.row(50, ny, shade(12, CHROME));
+    g.h(50, 61, 117, 'm1'); g.h(50, 61, 121, 'm4'); g.v(53, 118, 120, 'm3'); g.v(58, 118, 120, 'm3');
+    // ...and the collar, a brass sleeve with grip ridges. Turning it opens or closes the air hole.
+    g = layer('collar');
+    for (var cy = 104; cy <= 115; cy++) g.row(50, cy, shade(12, BRASS));
+    g.row(50, 104, ['a4', 'a3', 'a2', 'a2', 'a1', 'a1', 'a2', 'a2', 'a2', 'a3', 'a3', 'a4']);
+    g.h(51, 60, 105, 'a3'); g.h(51, 60, 114, 'a3'); g.h(50, 61, 115, 'a4');
+    for (var rx = 51; rx <= 60; rx += 2) { g.p(rx, 106, 'a4'); g.p(rx, 113, 'a4'); }
+    // The air hole: the collar's hole lines up with the barrel's (open), half does, or is
+    // turned round to the side (closed)
+    g = layer('holeOpen');
+    g.r(54, 108, 57, 111, 'hole'); g.h(54, 57, 112, 'a0'); g.v(58, 108, 111, 'a1'); g.h(54, 57, 107, 'a4'); g.p(55, 109, 'e4');
+    g = layer('holeHalf');
+    g.r(54, 108, 55, 111, 'hole'); g.h(54, 55, 112, 'a0'); g.h(54, 57, 107, 'a4'); g.r(56, 108, 57, 111, 'a3'); g.v(58, 108, 111, 'a1');
+    g = layer('holeClosed');
+    g.v(50, 108, 111, 'hole'); g.v(51, 108, 111, 'a4'); g.p(52, 108, 'a3'); g.p(52, 111, 'a3');
+    // Air being drawn in through the hole: three arrows when it's open, one when it's half open
+    function arrow(lyr, ax, ay) {
+      lyr.r(ax, ay, ax + 6, ay + 1, 'bd');
+      lyr.r(ax + 5, ay - 2, ax + 6, ay - 1, 'bd'); lyr.r(ax + 5, ay + 2, ax + 6, ay + 3, 'bd'); lyr.r(ax + 7, ay, ax + 8, ay + 1, 'bd');
+    }
+    g = layer('airOpen'); arrow(g, 34, 106); arrow(g, 40, 110); arrow(g, 34, 114);
+    g = layer('airHalf'); arrow(g, 40, 110);
+
+    // the flames, three frames each so they flicker. A flame is rows from the top of the barrel
+    // (y 75) up: each row's half-width and how far it sways.
+    function flame(name, rows, paint) {
+      for (var f = 0; f < 3; f++) {
+        var fl = layer(name + f), rs = rows(f);
+        rs.forEach(function (r, i) {
+          var hw = r[0], cx = 56 + r[1];
+          if (hw <= 0) return;
+          var x0 = Math.round(cx - hw), x1 = Math.round(cx + hw) - 1;
+          for (var x = x0; x <= x1; x++) fl.p(x, 75 - i, paint(x - x0, x1 - x0, i, rs.length));
+        });
+      }
+    }
+    function shapeRows(n, widest, maxHw, baseHw, tip, sway, f, wave) {
+      var out = [];
+      for (var i = 0; i < n; i++) {
+        var t = i / (n - 1);
+        var hw = t < widest ? baseHw + (maxHw - baseHw) * Math.sin(t / widest * Math.PI / 2) : maxHw * Math.pow(Math.cos((t - widest) / (1 - widest) * Math.PI / 2), tip);
+        out.push([Math.max(0, hw), sway * Math.sin(f * 2.1 + t * wave) * t * t]);
+      }
+      return out;
+    }
+    // the safety flame: big, floppy and bright, with a little blue at its base
+    flame('flClosed', function (f) { return shapeRows([44, 41, 46][f], 0.3, 8.5, 4, 0.9, 4.5, f, 5); }, function (i, w, row, n) {
+      var t = row / n;
+      if (row < 3 && i > 1 && i < w - 1) return 'bl';
+      if (i === 0 || i === w) return 'o';
+      if (i === 1 || i === w - 1) return t > 0.6 ? 'o' : 'y';
+      if (t < 0.5 && i > 2 && i < w - 2) return t > 0.08 && t < 0.3 && i > 4 && i < w - 4 ? 'w' : 'x';
+      return 'y';
+    });
+    // half open: purple-blue, with a blue cone and a yellow tip
+    flame('flHalf', function (f) { return shapeRows([33, 31, 34][f], 0.28, 6.5, 4, 1, 2.2, f, 4); }, function (i, w, row, n) {
+      var t = row / n, edge = i === 0 || i === w;
+      if (t > 0.82) return edge ? 'o' : 'y';
+      if (edge) return 'v1';
+      var cone = Math.max(0, 3 * (1 - row / (n * 0.45)));
+      return row < n * 0.45 && Math.abs(i - w / 2) <= cone ? 'bl' : 'v2';
+    });
+    // open: the roaring blue flame, pale and hard to see, with a dark inner cone (its tip at y 62)
+    flame('flOpen', function (f) { return shapeRows([29, 28, 30][f], 0.22, 6, 4, 1.1, 0.8, f, 3); }, function (i, w, row, n) {
+      var d = Math.abs(i - w / 2), cone = row <= 13 ? 3.5 * (1 - row / 14) + 0.2 : -1;
+      if (d <= cone) return d > cone - 1 ? 'bl' : 'bd';
+      if (i === 0 || i === w) return 'bl';
+      return row > n - 6 ? 'bcc' : 'bc';
+    });
+
+    // a lit match: held beside the burner, then just above the top of the barrel
+    function match(lyr, x0, y0, x1, y1) { // from the hand end to the head
+      var n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+      for (var i = 0; i <= n; i++) { var mx = x0 + (x1 - x0) * i / n, my = y0 + (y1 - y0) * i / n; lyr.p(mx, my, '#e8c48a'); lyr.p(mx, my + 1, '#b8915a'); }
+      lyr.r(x1 - 1, y1 - 1, x1 + 1, y1 + 1, 'r2'); lyr.p(x1, y1 - 1, 'r1');
+      lyr.r(x1 - 2, y1 - 7, x1 + 1, y1 - 2, 'o'); lyr.r(x1 - 1, y1 - 8, x1, y1 - 3, 'y'); lyr.p(x1 - 1, y1 - 9, 'o'); lyr.r(x1 - 1, y1 - 5, x1, y1 - 3, 'x');
+    }
+    match(layer('matchSide'), 98, 104, 80, 94);
+    match(layer('matchUp'), 78, 84, 59, 72);
+    // safety glasses, for the first lighting step
+    g = layer('goggles');
+    g.h(19, 41, 29, 'e2');
+    [[21, 'bc'], [31, 'bc']].forEach(function (l) {
+      g.r(l[0], 26, l[0] + 8, 32, 'k'); g.r(l[0] + 1, 27, l[0] + 7, 31, l[1]); g.p(l[0] + 2, 28, 'w'); g.p(l[0] + 3, 28, 'w'); g.p(l[0] + 2, 29, 'w');
+    });
+
+    // the tripod, the gauze mat (wire, with a white middle) and a beaker of water
+    g = layer('tripod');
+    for (var y3 = 61; y3 <= 139; y3++) {
+      var k = (y3 - 61) / 78, lx = Math.round(30 - 8 * k), rx2 = Math.round(82 + 8 * k);
+      g.p(lx, y3, 'm4'); g.p(lx + 1, y3, 'm2'); g.p(rx2, y3, 'm2'); g.p(rx2 + 1, y3, 'm4');
+    }
+    g.r(26, 58, 86, 60, 'm3'); g.h(26, 86, 58, 'm1'); g.h(26, 86, 60, 'm5');
+    g = layer('gauze');
+    for (var gx = 23; gx <= 89; gx++) { g.p(gx, 55, gx % 2 ? 'm1' : 'm3'); g.p(gx, 56, gx % 2 ? 'm4' : 'm1'); g.p(gx, 57, 'm4'); }
+    g.r(40, 55, 72, 56, '#f4f2ec'); g.h(40, 72, 57, '#c9c4b8');
+    [44, 49, 55, 61, 67].forEach(function (x) { g.p(x, 55, '#d8d3c6'); g.p(x + 2, 56, '#d8d3c6'); });
+    g = layer('water');
+    g.r(42, 31, 70, 53, 'wa'); g.h(42, 70, 31, 'wt'); g.h(42, 70, 53, 'wd'); g.v(42, 32, 52, 'wt');
+    g = layer('glass');
+    g.p(39, 17, 'gl'); g.p(40, 18, 'gl'); g.v(41, 19, 53, 'gl'); g.v(71, 18, 53, 'gl'); g.h(40, 72, 54, 'gl');
+    g.v(42, 20, 52, 'gh'); g.v(43, 22, 40, 'gh');
+    [24, 30, 36, 42, 48].forEach(function (y, n) { g.h(n % 2 ? 66 : 64, 69, y, 'gl'); });
+    g = layer('bubbles0'); [[47, 49], [53, 41], [61, 46], [66, 37], [50, 35]].forEach(function (b) { g.p(b[0], b[1], 'w'); });
+    g = layer('bubbles1'); [[48, 45], [53, 37], [60, 50], [65, 33], [57, 42]].forEach(function (b) { g.p(b[0], b[1], 'w'); });
+    g = layer('steam');
+    [[47, 10], [55, 6], [63, 11]].forEach(function (s) { g.v(s[0], s[1], s[1] + 3, 'w'); g.v(s[0] + 1, s[1] - 2, s[1], 'w'); g.v(s[0] - 1, s[1] + 4, s[1] + 5, 'w'); });
+    g = layer('soot'); // on the bottom of the beaker and the gauze mat
+    g.h(40, 72, 54, 'k'); g.h(43, 50, 55, '#3a3550'); g.h(56, 68, 55, '#3a3550'); g.h(47, 64, 56, '#5a5560');
+
+    // Runs of one colour become one rectangle, and runs that match the row above join it
+    benchCache = {};
+    Object.keys(L).forEach(function (name) {
+      var px = L[name], rows = {}, runs = [];
+      Object.keys(px).forEach(function (key) { var p = key.split(','); (rows[p[1]] = rows[p[1]] || []).push([+p[0], px[key]]); });
+      Object.keys(rows).map(Number).sort(function (a, b) { return a - b; }).forEach(function (y) {
+        var r = rows[y].sort(function (a, b) { return a[0] - b[0]; });
+        for (var i = 0; i < r.length;) {
+          var j = i;
+          while (j + 1 < r.length && r[j + 1][0] === r[j][0] + 1 && r[j + 1][1] === r[i][1]) j++;
+          runs.push([r[i][0], y, r[j][0] - r[i][0] + 1, 1, r[i][1]]);
+          i = j + 1;
+        }
+      });
+      var open = {}, out = [];
+      runs.forEach(function (rn) {
+        var key = rn[0] + '|' + rn[2] + '|' + rn[4], up = open[key];
+        if (up && up[1] + up[3] === rn[1]) up[3]++;
+        else { open[key] = rn; out.push(rn); }
+      });
+      benchCache[name] = out;
+    });
+    return benchCache;
+  }
+
+  //   o.mode  'build'  Rig Builder: an empty bench; show(id) puts each piece on it
+  //           'parts'  Bunsen Blueprint: the burner close up, with its parts lettered (o.parts)
+  //           'light'  lighting it: act(id) acts out each step
+  //           'flame'  Flame Control: a lit burner; air(state) turns the collar, rig(true)
+  //                    pulls back to show the tripod, gauze mat and beaker
+  function labArt(o) {
+    var L = benchLayers(), mode = o.mode, n = ++labArts, view = VIEW[{ build: 'bench', parts: 'parts' }[mode] || 'burner'];
+    var wrap = el('div', 'lab-art is-' + mode);
+    var svg = wrap.appendChild(svgEl('svg', { viewBox: view.join(' '), 'shape-rendering': 'crispEdges', role: 'img', 'aria-label': o.alt || '' }));
+    // the wall: pale tiles
+    box(svg, 0, 0, 120, 140, '#cfd3f0');
+    for (var gy = 7; gy < 140; gy += 16) box(svg, 0, gy, 120, 1, '#c2c7e9');
+    for (var row = 0; row < 9; row++) for (var gx = (row % 2) * 12; gx < 120; gx += 24) box(svg, gx, row * 16 + 8, 1, 15, '#c2c7e9');
+    var clip = 'la-clip-' + n;
+    box(svgEl('clipPath', { id: clip }, svg), 0, 58, 120, 92);
+    function paint(parent, name) { L[name].forEach(function (r) { box(parent, r[0], r[1], r[2], r[3], r[4]); }); }
+    function grp(cls, names, parent) {
+      var g = svgEl('g', cls ? { 'class': cls } : {}, parent || svg);
+      names.forEach(function (nm) { paint(g, nm); });
+      return g;
+    }
+    var G = {};
+    G.tripodBack = grp('', ['tripodBack']);
+    grp('', ['bench']);
+    G.goggles = grp('la-goggles', ['goggles']);
+    svgEl('text', { x: 43, y: 31.5, 'class': 'la-name is-on' }, G.goggles).textContent = 'GOGGLES ON';
+    G.heatmat = grp('', ['heatmat']);
+    grp('', ['tap']); grp('la-lever-off', ['leverOff']); grp('la-lever-on', ['leverOn']);
+    var bun = G.bunsen = svgEl('g', {}, svg);
+    grp('', ['base', 'inlet'], bun);
+    G.hose = grp('', ['hose'], bun);
+    grp('', ['barrel'], bun);
+    G.collar = grp('la-collar', ['collar'], bun);
+    ['open', 'half', 'closed'].forEach(function (s) { grp('la-hole la-hole-' + s, ['hole' + s[0].toUpperCase() + s.slice(1)], G.collar); });
+    grp('la-air la-air-open', ['airOpen'], bun); grp('la-air la-air-half', ['airHalf'], bun);
+    var fl = svgEl('g', { 'class': 'la-flames' }, svg);
+    ['closed', 'half', 'open'].forEach(function (s) {
+      var f = svgEl('g', { 'class': 'fl fl-' + s }, fl);
+      [0, 1, 2].forEach(function (k) { grp('fr fr' + k, ['fl' + s[0].toUpperCase() + s.slice(1) + k], f); });
+    });
+    G.matchSide = grp('', ['matchSide']); G.matchUp = grp('', ['matchUp']);
+    G.tripod = grp('', ['tripod']); G.gauze = grp('', ['gauze']);
+    var bk = G.beaker = svgEl('g', {}, svg);
+    var steam = grp('la-steam', ['steam'], bk);
+    grp('', ['water'], bk);
+    var bubbles = grp('la-bubbles', [], bk);
+    grp('fr fr0', ['bubbles0'], bubbles); grp('fr fr1', ['bubbles1'], bubbles);
+    grp('', ['glass'], bk);
+    var soot = grp('', ['soot'], bk);
+    var spotLayer = svgEl('g', { 'class': 'la-spots' }, svg);
+    function hide(id) { G[id].style.display = 'none'; }
+    function show(id) { G[id].style.display = ''; replay(G[id], 'la-drop'); }
     // Bunsen Blueprint: a letter on each part, with a line to it
     var marks = {};
-    if (o.parts) {
-      o.parts.forEach(function (p, i) {
-        var at = PART_AT[p.id], m = svgEl('g', { 'class': 'la-mark' }, svg), right = at.bx > at.x;
-        svgEl('line', { x1: right ? at.bx : at.bx + 5, y1: at.by + 2.5, x2: at.x, y2: at.y, 'shape-rendering': 'auto' }, m);
-        box(m, at.bx, at.by, 5, 5, '#ffffff', 'la-tag');
-        svgEl('text', { x: at.bx + 2.5, y: at.by + 4.1, 'text-anchor': 'middle', 'class': 'la-letter' }, m).textContent = 'ABCDEFGH'[i];
-        var nm = svgEl('text', { x: right ? at.bx + 6.5 : at.bx - 1.5, y: at.by + 4.1, 'text-anchor': right ? 'start' : 'end', 'class': 'la-name' }, m);
-        nm.textContent = p.name;
-        marks[p.id] = m;
-      });
+    (o.parts || []).forEach(function (p, i) {
+      var at = PART_AT[p.id], m = svgEl('g', { 'class': 'la-mark' }, svg), right = at.bx > 60;
+      svgEl('line', { x1: at.bx + (right && at.x < at.bx ? 0 : 7), y1: at.by + 3.5, x2: at.x, y2: at.y, 'shape-rendering': 'auto' }, m);
+      box(m, at.bx, at.by, 7, 7, '#ffffff', 'la-tag');
+      svgEl('text', { x: at.bx + 3.5, y: at.by + 5.8, 'text-anchor': 'middle', 'class': 'la-letter' }, m).textContent = 'ABCDEFGH'[i];
+      svgEl('text', { x: right ? at.bx + 9 : at.bx - 2, y: at.by + 5.6, 'text-anchor': right ? 'start' : 'end', 'class': 'la-name' }, m).textContent = p.name;
+      marks[p.id] = m;
+    });
+    // What's on the bench to start with
+    soot.setAttribute('opacity', 0);
+    steam.setAttribute('opacity', 0);
+    bubbles.style.display = 'none';
+    ['goggles', 'matchSide', 'matchUp'].forEach(hide);
+    if (mode !== 'flame' || !o.rig) ['tripodBack', 'tripod', 'gauze', 'beaker'].forEach(hide);
+    if (mode === 'build') ['heatmat', 'bunsen'].forEach(hide);
+    if (mode === 'light') ['heatmat', 'bunsen', 'hose'].forEach(hide);
+    wrap.setAttribute('data-hole', mode === 'build' ? 'closed' : 'open');
+    wrap.setAttribute('data-gas', 'off');
+    // Pull back (or zoom in) a pixel at a time
+    var cam = view.slice(), camTimer = null;
+    function camera(to) {
+      clearInterval(camTimer);
+      var from = cam.slice(), k = 0;
+      camTimer = setInterval(function () {
+        k++;
+        cam = from.map(function (v, i) { return Math.round(v + (to[i] - v) * k / 8); });
+        svg.setAttribute('viewBox', cam.join(' '));
+        if (k >= 8) clearInterval(camTimer);
+      }, 45);
     }
-    var spotLayer = svgEl('g', { 'class': 'la-spots' }, svg);
-    if (o.build) ['heatmat', 'bunsen', 'tripod', 'gauze', 'beaker'].forEach(function (id) { G[id].setAttribute('visibility', 'hidden'); });
-    if (o.flame || o.parts) ['tripod', 'gauze', 'beaker'].forEach(function (id) { G[id].setAttribute('visibility', 'hidden'); });
-    return {
+    var api = {
       node: wrap,
       describe: function (t) { svg.setAttribute('aria-label', t); },
-      show: function (id) { if (G[id]) { G[id].setAttribute('visibility', 'visible'); replay(G[id], 'la-drop'); } },
-      air: function (a) { wrap.setAttribute('data-air', a); },
+      show: function (id) {
+        if (id === 'tripod') G.tripodBack.style.display = '';
+        if (G[id]) show(id);
+      },
+      // Flame Control: the collar, and the flame it makes
+      air: function (a) {
+        wrap.setAttribute('data-air', a);
+        wrap.setAttribute('data-hole', a);
+        wrap.setAttribute('data-gas', 'on');
+      },
+      // Lighting it, a step at a time
+      act: function (id) {
+        if (id === 'goggles') show('goggles');
+        else if (id === 'mat') { show('heatmat'); show('bunsen'); }
+        else if (id === 'hose') show('hose');
+        else if (id === 'collar') { wrap.setAttribute('data-hole', 'closed'); replay(G.collar, 'la-turn'); }
+        else if (id === 'match') show('matchSide');
+        else if (id === 'hold') { hide('matchSide'); show('matchUp'); }
+        else if (id === 'gas') {
+          wrap.setAttribute('data-gas', 'on');
+          wrap.setAttribute('data-air', 'closed');
+          replay(fl, 'la-whoomp');
+          setTimeout(function () { hide('matchUp'); }, 900);
+        }
+      },
       rig: function (on) {
-        ['tripod', 'gauze', 'beaker'].forEach(function (id) { G[id].setAttribute('visibility', on ? 'visible' : 'hidden'); });
+        ['tripodBack', 'tripod', 'gauze', 'beaker'].forEach(on ? show : hide);
         if (on) fl.setAttribute('clip-path', 'url(#' + clip + ')'); else fl.removeAttribute('clip-path');
+        camera(VIEW[on ? 'heat' : 'burner']);
       },
       soot: function (f) { soot.setAttribute('opacity', f.toFixed(2)); },
-      warm: function (f) { steam.setAttribute('opacity', Math.max(0, Math.min(1, (f - 0.4) / 0.6)).toFixed(2)); water.setAttribute('fill', f > 0.6 ? '#c2e6ff' : '#9fd8ff'); },
+      warm: function (f) {
+        steam.setAttribute('opacity', Math.max(0, Math.min(1, (f - 0.4) / 0.6)).toFixed(2));
+        bubbles.style.display = f > 0.6 ? '' : 'none';
+      },
       point: function (id) { Object.keys(marks).forEach(function (k) { marks[k].classList.toggle('is-now', k === id); }); },
       name: function (id) { if (marks[id]) marks[id].classList.add('is-named'); },
-      // Numbered markers by the flame for each choice (ids in order), or none
+      // Numbered markers by the flame, one for each choice (ids in order), or none
       spots: function (ids) {
         spotLayer.textContent = '';
         if (!ids) return;
         var order = ids.slice().sort(function (a, b) { return SPOT_Y[a] - SPOT_Y[b]; });
         ids.forEach(function (id, i) {
-          var by = 11 + order.indexOf(id) * 8, m = svgEl('g', { 'class': 'la-mark is-spot' }, spotLayer);
-          svgEl('line', { x1: 46, y1: by + 2.5, x2: 33, y2: SPOT_Y[id], 'shape-rendering': 'auto' }, m);
-          box(m, 32, SPOT_Y[id], 1, 1, '#ff5fa8');
-          box(m, 46, by, 5, 5, '#ffffff', 'la-tag');
-          svgEl('text', { x: 48.5, y: by + 4.1, 'text-anchor': 'middle', 'class': 'la-letter' }, m).textContent = String(i + 1);
+          var by = 42 + order.indexOf(id) * 10, m = svgEl('g', { 'class': 'la-mark is-spot' }, spotLayer);
+          svgEl('line', { x1: 74, y1: by + 3.5, x2: 57, y2: SPOT_Y[id] + 0.5, 'shape-rendering': 'auto' }, m);
+          box(m, 56, SPOT_Y[id], 2, 1, '#ff5fa8');
+          box(m, 74, by, 7, 7, '#ffffff', 'la-tag');
+          svgEl('text', { x: 77.5, y: by + 5.8, 'text-anchor': 'middle', 'class': 'la-letter' }, m).textContent = String(i + 1);
         });
       }
     };
+    if (mode === 'flame' && o.air) api.air(o.air);
+    return api;
   }
 
   // ---------- scientific diagrams: pencil lines on paper ----------
