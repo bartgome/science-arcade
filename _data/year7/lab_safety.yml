@@ -218,7 +218,7 @@ stages:
     short: Spot it
     teaches: Spot the hazards in a lab
     intro: >-
-      This lab has **15 hazards** hiding in it. Tap each one you spot. Careful: tapping something
+      This lab has **14 hazards** hiding in it. Tap each one you spot. Careful: tapping something
       that's safe counts as a mistake.
     # The picture, saved in assets/img/. width and height are the numbers the tap areas below are
     # measured in: keep them if you swap in a sharper copy of the same picture.
@@ -230,87 +230,86 @@ stages:
         A busy school science lab, drawn in coloured pencil. About a dozen students are working,
         walking and running between benches with Bunsen burners, beakers, bottles, papers and books.
         By the window are a sink and a test tube rack, and a Safety Rules poster is on the wall. On
-        the floor are a school bag, a puddle and a long gas hose. If you can't tap the picture, use
+        the floor are a school bag and a puddle. If you can't tap the picture, use
         the list of spots below it.
     # Every spot in the picture. hazard: true is one to find. name is used in the list under the
-    # picture. at is where to tap: boxes of [left, top, width, height] in the picture's pixels
-    # (the ring goes round the first box).
+    # picture. at is where to tap: boxes of [left, top, width, height] in the picture's pixels.
+    # When a spot is found, the yellow ring goes round all of its at boxes. To draw the ring
+    # bigger than the tap area (to take in the person a hazard points at, say, without stealing
+    # taps from the spot next door), add ring: [left, top, width, height].
     spots:
       - id: pour
         hazard: true
         name: "The girl at the sink, pouring from a big bottle"
         fb: "She's pouring from above her head, so any splash lands in her face. Keep the bottle low and pour at the bench."
-        at: [[24, 128, 120, 244], [110, 128, 90, 60]]
+        at: [[18, 124, 126, 248], [110, 124, 90, 64]]
       - id: drink
         hazard: true
         name: "The boy in the brown jacket, with a beaker at his mouth"
         fb: "Never eat or drink in the lab, and never drink from lab glassware. It may have had chemicals in it."
-        at: [[4, 372, 152, 228]]
+        at: [[0, 370, 162, 236]]
       - id: hair
         hazard: true
         name: "The girl with long red hair, at the Bunsen burner"
         fb: "Long loose hair can catch fire in a flash, and hers is already smoking. Tie it back before you light a Bunsen."
-        at: [[424, 210, 176, 186]]
+        at: [[408, 206, 180, 194]]
       - id: tube
         hazard: true
         name: "The boy in blue, heating a test tube"
         fb: "It's pointing at someone walking past. Point a heated test tube away from people: it can spit hot liquid."
-        at: [[590, 176, 154, 224]]
+        at: [[590, 166, 154, 234]]
+        ring: [586, 162, 190, 240]
       - id: orange
         hazard: true
         name: "The girl in the orange jacket"
         fb: "Running around the lab. She could bump into someone carrying something hot or a chemical. Always walk."
-        at: [[746, 260, 144, 210]]
+        at: [[722, 256, 206, 218]]
       - id: crisps
         hazard: true
         name: "The boy with the bag of crisps"
         fb: "No food or drink in the lab. Food can pick up chemicals, and so can your hands."
-        at: [[892, 224, 108, 172]]
+        at: [[874, 222, 126, 178]]
       - id: book
         hazard: true
         name: "The Bunsen burner on the green book"
         fb: "A lit Bunsen burner standing on a book, with nobody watching it. Stand it on a heatproof mat, and never leave a flame alone."
-        at: [[870, 400, 130, 180]]
+        at: [[950, 392, 50, 134], [866, 505, 134, 75]]
       - id: goggles
         hazard: true
         name: "The boy in the red jumper, heating a glass tube"
         fb: "His safety glasses are pushed up on his head. They only protect your eyes when they're over your eyes."
-        at: [[500, 416, 170, 168]]
+        at: [[500, 416, 170, 168], [540, 362, 104, 58], [668, 404, 80, 70]]
       - id: papers
         hazard: true
         name: "The papers and the open book on the middle bench"
         fb: "Paper burns. Keep books and worksheets well away from flames."
         at: [[270, 394, 274, 86]]
+        ring: [266, 322, 284, 162]
       - id: splash
         hazard: true
         name: "The boy in orange, pouring from a bottle with a hazard label"
         fb: "No safety glasses, and the chemical is splashing up at him. Glasses on, pour slowly, and keep your face back."
-        at: [[332, 500, 148, 230]]
+        at: [[330, 488, 144, 240], [312, 604, 70, 50]]
       - id: flick
         hazard: true
         name: "The boy in the striped top, holding a beaker"
-        fb: "He's flicking the liquid at his friend. Never muck around with chemicals: you can't tell what's in a beaker just by looking."
-        at: [[524, 586, 166, 224]]
+        fb: "He's flicking the liquid out of the beaker for fun. Never muck around with chemicals: you can't tell what's in a beaker just by looking."
+        at: [[522, 548, 172, 242], [558, 550, 100, 62]]
       - id: bag
         hazard: true
         name: "The school bag on the floor"
         fb: "It's in the walkway. Bags go under the bench or by the wall, where nobody can trip over them."
-        at: [[176, 570, 150, 120]]
+        at: [[174, 544, 144, 146]]
       - id: spill
         hazard: true
         name: "The puddle on the floor"
         fb: "A spill nobody has cleaned up. Someone could slip, or step in a chemical. Tell the teacher straight away."
-        at: [[0, 615, 200, 125]]
-      - id: hose
-        hazard: true
-        name: "The gas hose on the floor"
-        fb: "It's stretched across the walkway from the gas tap. Someone could trip and pull the burner over."
-        at: [[150, 744, 340, 90]]
+        at: [[0, 620, 208, 120]]
       - id: push
         hazard: true
         name: "The girl in the green jumper, running across the room"
         fb: "Running and pushing in the lab, and someone has already fallen over. Walk, and keep your hands to yourself."
-        at: [[700, 490, 200, 344], [900, 582, 100, 252]]
+        at: [[684, 486, 216, 348], [900, 582, 100, 252]]
       - id: careful
         name: "The boy wearing safety glasses, heating a test tube"
         fb: "Safety glasses on, over his eyes, and his eyes on his work. That's how it's done."

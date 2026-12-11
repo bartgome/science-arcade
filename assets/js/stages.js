@@ -1510,12 +1510,23 @@
 
   // Spot the Hazard: a coloured-pencil picture of a busy lab (assets/img/, made by tools/make-pencil.py)
   // with tap areas from the data file. Each spot's at: is a list of [x, y, width, height] boxes in
-  // the picture's pixels; the ring goes round the first. onPick(id) when a spot is tapped; onMiss()
-  // when the tap misses every spot.
+  // the picture's pixels. The ring goes round all of them, or round ring: if the spot has one (so
+  // the ring can take in the whole situation while the tap areas stay small enough not to steal
+  // taps from the spot next door). onPick(id) when a spot is tapped; onMiss() when the tap misses
+  // every spot.
   var IMG_BASE = ICON_BASE.replace(/icons\/$/, '');
   function labScene(pic, spots, onPick, onMiss) {
-    var W = pic.width, H = pic.height, areas = {};
-    spots.forEach(function (sp) { if (sp.at && sp.at.length) areas[sp.id] = sp.at; });
+    var W = pic.width, H = pic.height, areas = {}, rings = {};
+    spots.forEach(function (sp) {
+      if (!sp.at || !sp.at.length) return;
+      areas[sp.id] = sp.at;
+      var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      sp.at.forEach(function (r) { x0 = Math.min(x0, r[0]); y0 = Math.min(y0, r[1]); x1 = Math.max(x1, r[0] + r[2]); y1 = Math.max(y1, r[1] + r[3]); });
+      var r = sp.ring || [x0, y0, x1 - x0, y1 - y0], e = 6;
+      // keep the ring's line inside the picture, so none of it is cut off at the edges
+      x0 = Math.max(r[0], e); y0 = Math.max(r[1], e);
+      rings[sp.id] = [x0, y0, Math.min(r[0] + r[2], W - e) - x0, Math.min(r[1] + r[3], H - e) - y0];
+    });
     var wrap = el('div', 'lab-wrap');
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, 'class': 'lab-scene', role: 'img', 'aria-label': pic.alt }, wrap);
     svgEl('image', { href: IMG_BASE + pic.src, width: W, height: H, preserveAspectRatio: 'none' }, svg);
@@ -1539,7 +1550,7 @@
     return {
       node: wrap,
       mark: function (id, kind, n) {
-        var r = areas[id] && areas[id][0];
+        var r = rings[id];
         if (!r) return;
         var ring = svgEl('g', { 'class': 'spot-ring is-' + kind }, marks);
         svgEl('rect', { x: r[0], y: r[1], width: r[2], height: r[3], 'class': 'spot-ring-out' }, ring);
