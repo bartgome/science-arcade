@@ -2275,7 +2275,7 @@
     barrel: { x: 52, y: 86, bx: 34, by: 79 },
     collar: { x: 62, y: 106, bx: 70, by: 94 },
     airhole: { x: 54, y: 109, bx: 34, by: 96 },
-    hose: { x: 86, y: 127, bx: 70, by: 106 },
+    hose: { x: 86, y: 127, bx: 70, by: 111 },
     base: { x: 40, y: 129, bx: 34, by: 113 }
   };
   // Flame Control's hottest-point choices, on the blue flame (the inner cone's tip is at y 62)
@@ -2348,10 +2348,26 @@
     for (var nx = 96; nx <= 104; nx++) { g.p(nx, 130, 'm1'); g.p(nx, 131, 'm0'); g.p(nx, 132, 'm2'); g.p(nx, 133, 'm4'); }
     g.v(97, 129, 134, 'm3'); g.v(100, 129, 134, 'm3');
     g.r(108, 108, 113, 111, 'a3'); g.h(108, 113, 108, 'a1');
+    // The lever turns on a round red hub. Off, it lies sideways, at a right angle to the gas flow;
+    // on, it points out of the screen at you, so all you see is its round end.
+    function hub(lyr) {
+      [[108, 105, '. r2 r2 r2 r2 .'],
+        [107, 106, 'r2 r0 r0 r1 r1 r1 r2 .'],
+        [107, 107, 'r2 r0 r1 r1 r1 r1 r2 r3'],
+        [107, 108, 'r2 r1 r1 r2 r2 r1 r2 r3'],
+        [107, 109, 'r2 r1 r1 r2 r2 r1 r2 r3'],
+        [107, 110, 'r2 r1 r1 r1 r1 r1 r2 r3'],
+        [107, 111, '. r2 r1 r1 r1 r2 r3 .'],
+        [108, 112, '. r3 r3 r3 r3 .'],
+        [109, 113, 'a4 a4 a4 a4']].forEach(function (r) { lyr.row(r[0], r[1], r[2].split(' ').map(function (c) { return c === '.' ? null : c; })); });
+    }
     g = layer('leverOff');
-    g.r(110, 96, 111, 107, 'r1'); g.v(110, 96, 107, 'r0'); g.r(109, 93, 112, 95, 'r1'); g.h(109, 112, 95, 'r2');
+    g.h(99, 106, 106, 'r2');
+    g.v(98, 107, 110, 'r2'); g.h(99, 106, 107, 'r0'); g.r(99, 108, 106, 110, 'r1'); g.p(99, 108, 'r0');
+    g.h(99, 106, 111, 'r3');
+    hub(g);
     g = layer('leverOn');
-    g.r(97, 108, 108, 109, 'r1'); g.h(97, 108, 108, 'r0'); g.r(94, 107, 96, 110, 'r1'); g.v(94, 107, 110, 'r2');
+    hub(g);
 
     // the gas hose: from the burner's inlet, drooping onto the mat, to the tap's nozzle
     g = layer('hose');
@@ -2458,7 +2474,7 @@
       lyr.r(x1 - 1, y1 - 1, x1 + 1, y1 + 1, 'r2'); lyr.p(x1, y1 - 1, 'r1');
       lyr.r(x1 - 2, y1 - 7, x1 + 1, y1 - 2, 'o'); lyr.r(x1 - 1, y1 - 8, x1, y1 - 3, 'y'); lyr.p(x1 - 1, y1 - 9, 'o'); lyr.r(x1 - 1, y1 - 5, x1, y1 - 3, 'x');
     }
-    match(layer('matchSide'), 98, 104, 80, 94);
+    match(layer('matchSide'), 94, 99, 77, 90);
     match(layer('matchUp'), 78, 84, 59, 72);
     // safety glasses, for the first lighting step
     g = layer('goggles');
