@@ -1,0 +1,462 @@
+# ------------------------------------------------------------------
+#  Level 7 · World 1 · Area 3: Equipment and the Bunsen burner
+#  Every word students read in this area's nine stages lives here.
+#  Shown by _includes/stages.html and played by
+#  assets/js/stages.js.
+#
+#  Editing tips
+#  - Change any text between the quotes. Keep the quotes, and if the
+#    text itself needs a double quote, use a single one (') instead.
+#  - "intro" and "note" text can use **bold**.
+#  - In a sorting game, each card's "bin" must match one of that
+#    game's bin ids. A multiple-choice option with ok: true is right.
+#    Keep the right answer from being the longest, so length can't
+#    give it away (the game mixes up the order).
+#  - "kit" below is every piece of equipment, with the job it's sorted
+#    into and what it's for. Other stages use its ids (beaker, tripod
+#    and so on), and each id has its own pixel picture, so keep the
+#    ids as they are. You can change the names and the "for" text.
+#  - A stage's "game" (which game it plays) must stay as it is, and so
+#    must the ids of the diagram symbols and the Bunsen burner's parts:
+#    the game draws a picture for each one.
+# ------------------------------------------------------------------
+
+title: Equipment and the Bunsen burner
+intro: >-
+  A scientist's equipment is their toolkit, and the Bunsen burner is its most famous tool.
+  In this area you'll sort the lab's gear by job, pack the right kit for a quest, read and fix
+  scientific diagrams, build a set-up from a diagram and take control of a Bunsen flame. Then
+  battle two equipment myths. Clear all nine stages to finish the area. Your stars are saved
+  on this device.
+
+# Every piece of equipment, by job. Item Inventory sorts them all; other stages pick from them.
+jobs:
+  - { id: containing, label: Containing, sub: "holds substances" }
+  - { id: measuring, label: Measuring, sub: "gives you a number" }
+  - { id: heating, label: Heating, sub: "the flame, and kit for heat" }
+  - { id: supporting, label: Supporting, sub: "holds kit in place" }
+  - { id: handling, label: Handling, sub: "moves, mixes, separates" }
+kit:
+  - { id: beaker, name: Beaker, job: containing, for: "Holds liquids, and you can heat it. Its volume lines are only approximate." }
+  - { id: flask, name: Conical flask, job: containing, for: "Holds liquids. Its narrow neck lets you swirl them without spilling." }
+  - { id: testtube, name: Test tube, job: containing, for: "Holds small amounts of chemicals for quick tests and reactions." }
+  - { id: boilingtube, name: Boiling tube, job: containing, for: "A wider test tube with thicker glass, for heating things more strongly." }
+  - { id: basin, name: Evaporating basin, job: containing, for: "A shallow dish for heating a solution until the water evaporates and the solid is left." }
+  - { id: crucible, name: Crucible, job: containing, for: "A small heatproof pot for heating solids very strongly." }
+  - { id: watchglass, name: Watch glass, job: containing, for: "A shallow glass dish for a small sample, or a lid for a beaker." }
+  - { id: cylinder, name: Measuring cylinder, job: measuring, for: "Measures the volume of a liquid accurately." }
+  - { id: pipette, name: Pipette (dropper), job: measuring, for: "Moves small amounts of liquid, a drop at a time." }
+  - { id: thermometer, name: Thermometer, job: measuring, for: "Measures temperature, in degrees Celsius (°C)." }
+  - { id: balance, name: Electronic balance, job: measuring, for: "Measures mass, in grams (g)." }
+  - { id: stopwatch, name: Stopwatch, job: measuring, for: "Measures time." }
+  - { id: ruler, name: Ruler, job: measuring, for: "Measures length, and draws the straight lines in a scientific diagram." }
+  - { id: bunsen, name: Bunsen burner, job: heating, for: "Burns gas to make a flame for heating." }
+  - { id: tripod, name: Tripod, job: heating, for: "A three-legged stand that holds things above a Bunsen flame." }
+  - { id: gauze, name: Gauze mat, job: heating, for: "Sits on the tripod. It spreads the heat and gives the beaker a flat, steady base." }
+  - { id: heatmat, name: Heatproof mat, job: heating, for: "Protects the bench from heat. The Bunsen burner stands on it." }
+  - { id: holder, name: Test tube holder, job: heating, for: "Grips a test tube so you can hold it in a flame, with your fingers well away. It's part of the heating kit." }
+  - { id: tongs, name: Tongs, job: heating, for: "Pick up hot things, like a crucible, so they're part of the heating kit." }
+  - { id: stand, name: Retort stand, job: supporting, for: "A heavy base and a tall rod for holding equipment up." }
+  - { id: clamp, name: Clamp, job: supporting, for: "Grips equipment, like a test tube, flask or thermometer, and holds it still." }
+  - { id: boss, name: Boss head, job: supporting, for: "Joins a clamp to the rod of a retort stand." }
+  - { id: rack, name: Test tube rack, job: supporting, for: "Holds test tubes upright, so they can't roll or spill." }
+  - { id: spatula, name: Spatula, job: handling, for: "Scoops up small amounts of a solid, like a powder." }
+  - { id: rod, name: Stirring rod, job: handling, for: "A glass rod for stirring and mixing." }
+  - { id: funnel, name: Funnel, job: handling, for: "Pours liquid into a narrow opening, and holds filter paper." }
+  - { id: filter, name: Filter paper, job: handling, for: "Sits in a funnel. It lets the liquid through but catches the solid." }
+
+stages:
+
+  # 1 -----------------------------------------------------------------
+  - id: inventory
+    game: inventory
+    name: Item Inventory
+    short: Inventory
+    teaches: Every piece of equipment, and its job
+    intro: >-
+      Every piece of lab equipment has a job. Some **contain** substances, some **measure**,
+      some are for **heating**, some **support** other equipment and some are for **handling**
+      substances. Sort all 27 items into your inventory. Each one tells you what it's for.
+    waves: 2
+    note: >-
+      Knowing the job of each piece of equipment makes it easy to choose the right one. Need a
+      number? Look in **Measuring**. Need to hold something up? Look in **Supporting**.
+
+  # 2 -----------------------------------------------------------------
+  - id: loadout
+    game: loadout
+    name: Quest Loadout
+    short: Loadout
+    teaches: Choosing the right equipment for a task
+    intro: >-
+      Every quest needs the right kit. Read the quest, pick every item you need from your
+      inventory, then press **Equip**. Missing something, or packed something you don't need?
+      You'll get a clue, and you can try again.
+    quests:
+      - quest: "Weigh out 5 g of salt."
+        need: [balance, spatula, watchglass]
+        also: [beaker]
+        hints:
+          balance: "You need something that measures mass."
+          spatula: "You need something to scoop up the salt."
+          watchglass: "You need something to put the salt on while you weigh it."
+        done: "Put the watch glass on the balance and press zero, then scoop salt on with the spatula until the balance reads 5 g."
+      - quest: "Measure exactly 25 mL of water for a fair test."
+        need: [cylinder]
+        also: [pipette, beaker]
+        hints:
+          cylinder: "A beaker's lines are only approximate. What measures volume accurately?"
+        done: "Pour water into the measuring cylinder until it reaches the 25 mL line. A dropper helps you add the last few drops."
+      - quest: "Move a hot crucible onto the heatproof mat to cool."
+        need: [tongs]
+        also: [heatmat]
+        hints:
+          tongs: "You need something to pick up hot things without touching them."
+        nope:
+          holder: "A test tube holder is made to grip test tubes. A crucible needs tongs."
+        done: "Grip the crucible with tongs and put it on the heatproof mat. Leave it there until it's cool: hot pots look just like cold ones."
+      - quest: "Separate sand from water."
+        need: [funnel, filter, [flask, beaker]]
+        also: [rod, stand, clamp, boss]
+        hints:
+          funnel: "You need something to hold the filter paper."
+          filter: "You need something that lets water through but catches the sand."
+          flask: "You need something under the funnel to collect the water."
+        done: "Fold the filter paper into the funnel and stand it in a conical flask. Pour in the sandy water: the water drips through and the sand stays in the paper."
+      - quest: "Heat some water for 5 minutes, and record its temperature every minute."
+        need: [[beaker, flask], thermometer, stopwatch, bunsen, tripod, gauze, heatmat]
+        also: [cylinder, stand, clamp, boss, rod]
+        hints:
+          beaker: "You need something to hold the water."
+          thermometer: "You need something to measure temperature."
+          stopwatch: "You need something to time each minute."
+          bunsen: "You need something to make the heat."
+          tripod: "You need something to hold the water above the flame."
+          gauze: "You need something on the tripod to spread the heat and hold the beaker steady."
+          heatmat: "You need something to protect the bench under the burner."
+        done: "Bunsen on the heatproof mat, tripod over it, gauze mat on top, then the beaker of water. Read the thermometer each time the stopwatch passes another minute."
+    note: >-
+      Pick equipment by its job: something to **contain** it, something to **measure** it,
+      something to **heat** it, and the kit to **support** and **handle** it safely.
+
+  # 3 -----------------------------------------------------------------
+  - id: measure
+    game: measure
+    name: Measure Up
+    short: Measure up
+    teaches: Beaker lines are approximate · Use a measuring cylinder
+    intro: >-
+      A beaker has volume lines on its side, and so does a measuring cylinder. Are they just as
+      good as each other? Let's test it.
+    demo:
+      fill: "Fill the beaker to its 50 mL line ▶"
+      filled: "The water is right on the beaker's 50 mL line."
+      pour: "Pour it all into the measuring cylinder ▶"
+      read:
+        q: "Read the measuring cylinder. How much water is really there?"
+        options:
+          - { text: "48 mL", ok: true, fb: "Right: 48 mL. Each small mark on this cylinder is 2 mL." }
+          - { text: "50 mL", fb: "Look at the cylinder, not the beaker. Where is the top of the water?" }
+          - { text: "46 mL", fb: "Count the small marks up from 40. Each one is 2 mL." }
+          - { text: "44 mL", fb: "Count the small marks up from 40. Each one is 2 mL." }
+      why:
+        q: "The beaker said 50 mL, but the measuring cylinder says 48 mL. Why?"
+        options:
+          - { text: "A beaker's lines are only approximate.", ok: true, fb: "Right. Beaker lines are a rough guide. A measuring cylinder is made to measure." }
+          - { text: "Some of the water evaporated while you poured it.", fb: "A tiny bit might, but not 2 mL in a few seconds. The beaker's line was the problem." }
+          - { text: "Measuring cylinders always read a bit low.", fb: "No: measuring cylinders are made to measure accurately. Which container is only a rough guide?" }
+    sort:
+      title: "Beaker or measuring cylinder?"
+      intro: "Does the exact volume matter? Pick the right container for each job."
+      bins:
+        - { id: beaker, label: Beaker, sub: "about is fine", icon: eq-beaker }
+        - { id: cylinder, label: Measuring cylinder, sub: "the exact volume matters", icon: eq-cylinder }
+      cards:
+        - { text: "Add exactly 20 mL of vinegar to each test tube in a fair test.", bin: cylinder, fb: "Exactly the same volume each time: that needs a measuring cylinder." }
+        - { text: "Hold some water to heat on the tripod.", bin: beaker, fb: "Any amount will do, and beakers can be heated. Measuring cylinders can't." }
+        - { text: "Catch the water that drips through a filter.", bin: beaker, fb: "You only need to catch it, not measure it." }
+        - { text: "Give each plant 50 mL of water every day for your experiment.", bin: cylinder, fb: "The plants need the same amount each day, or it isn't a fair test." }
+        - { text: "Melt some ice and watch what happens.", bin: beaker, fb: "You're just watching, so the exact volume doesn't matter." }
+        - { text: "Dissolve salt in 35 mL of water, and record the volume.", bin: cylinder, fb: "You're recording the volume, so it has to be accurate." }
+        - { text: "Make about 200 mL of coloured water for a display.", bin: beaker, fb: "'About' is the clue: a beaker is fine." }
+        - { text: "Find out how much water a sponge soaks up.", bin: cylinder, fb: "The volume is your result, so measure it accurately." }
+    note: >-
+      A beaker's lines are only a rough guide. Whenever the volume matters, measure it in a
+      **measuring cylinder**. Then pour it into a beaker if you need to heat it.
+    myth: "The lines on a beaker are exact, so it's fine for measuring."
+    bust: "Beaker lines are only approximate. When the volume matters, use a measuring cylinder."
+
+  # 4 -----------------------------------------------------------------
+  - id: symbols
+    game: symbols
+    name: Sprite to Symbol
+    short: Symbols
+    teaches: Reading scientific diagrams
+    intro: >-
+      In a **scientific diagram**, each piece of equipment is drawn as a simple 2D symbol, as if
+      it were cut in half and you're looking at the cut edge. Match each symbol to its equipment.
+    # The symbol ids must stay as they are: the game draws each one.
+    pairs:
+      - { symbol: beaker, item: beaker, looks: "straight sides, a flat bottom, an open top and a little lip" }
+      - { symbol: flask, item: flask, looks: "a wide flat base that slopes in to a narrow neck" }
+      - { symbol: testtube, item: testtube, looks: "a narrow tube with a rounded bottom" }
+      - { symbol: basin, item: basin, looks: "a shallow, curved dish with a little lip" }
+      - { symbol: tripod, item: tripod, looks: "a flat top on legs that spread out, with a line across the top for the gauze mat" }
+      - { symbol: bunsen, item: bunsen, looks: "a tall, narrow tube on a wide flat base, with a gap near the bottom for the air hole" }
+      - { symbol: funnel, item: funnel, looks: "a V shape on a thin stem" }
+      - { symbol: thermometer, item: thermometer, looks: "a long, thin tube with a round bulb at the bottom" }
+      - { symbol: cylinder, item: cylinder, looks: "a tall, narrow tube with marks up the side and a wide foot" }
+    read:
+      title: "Read the diagram"
+      intro: "Now read whole diagrams. What is each set-up for?"
+      diagrams:
+        - draw: heating
+          alt: "A diagram: a beaker of water on a gauze mat, on a tripod, above a Bunsen burner standing on a heatproof mat."
+          q: "What is this set-up for?"
+          options:
+            - { text: "Heating water in a beaker", ok: true, fb: "Right: a beaker on a gauze mat and tripod, over a Bunsen burner." }
+            - { text: "Filtering sand out of water", fb: "Filtering needs a funnel. Is there one?" }
+            - { text: "Measuring the volume of some water", fb: "Measuring volume needs a measuring cylinder. Look at the shape: is it tall and thin?" }
+        - draw: filtering
+          alt: "A diagram: a funnel lined with filter paper, standing in the neck of a conical flask. There is sand in the filter paper and water in the flask."
+          q: "What is this set-up for?"
+          options:
+            - { text: "Separating sand from water", ok: true, fb: "Right: the filter paper catches the sand, and the water drips into the flask." }
+            - { text: "Heating some sand in a conical flask", fb: "There's no Bunsen burner, so nothing is being heated." }
+            - { text: "Measuring the mass of sand", fb: "Mass is measured on an electronic balance. Look at the shapes again." }
+        - draw: evaporating
+          alt: "A diagram: a shallow evaporating basin of salty water on a gauze mat, on a tripod, above a Bunsen burner standing on a heatproof mat."
+          q: "What is this set-up for?"
+          options:
+            - { text: "Evaporating water to leave salt behind", ok: true, fb: "Right: a shallow evaporating basin over a flame. The water evaporates and the salt is left." }
+            - { text: "Heating water in a tall beaker until it boils", fb: "Look at the container: is it a tall beaker, or a shallow dish?" }
+            - { text: "Cooling salty water down quickly in a dish", fb: "There's a Bunsen burner underneath, so it's being heated." }
+    note: >-
+      Diagram symbols are simple shapes, so anyone can draw them and anyone can read them. A
+      **beaker** has straight sides; an **evaporating basin** is a shallow curve; a **conical
+      flask** slopes in to a narrow neck.
+
+  # 5 -----------------------------------------------------------------
+  - id: doctor
+    game: doctor
+    name: Diagram Doctor
+    short: Diagrams
+    teaches: "The rules: 2D · pencil and ruler · no crossing lines · no shading"
+    intro: >-
+      A scientific diagram follows four rules. Draw it in **2D**, as a cross-section. Use a
+      **pencil and a ruler**. Draw **label lines that don't cross**. Add **no shading**. These
+      students broke some rules. Tick every one they broke.
+    patients:
+      - draw: heating-3d
+        who: "Jo's diagram: heating water"
+        alt: "Jo's diagram of a beaker of water on a tripod over a Bunsen burner. The beaker is drawn in 3D with oval rims, the water and the burner are shaded in, and two of the label lines cross over each other. It's drawn in grey pencil with straight lines."
+        q: "Which rules did Jo break? Tick every one."
+        options:
+          - { text: "It's drawn in 3D instead of as a flat cross-section.", ok: true, fb: "The oval top makes it 3D. In 2D, a beaker's top is a straight line." }
+          - { text: "Parts are shaded in.", ok: true, fb: "Leave diagrams unshaded: shading hides the shapes." }
+          - { text: "Two label lines cross.", ok: true, fb: "Crossed lines make it hard to tell which label goes where." }
+          - { text: "The label lines are drawn with a ruler.", fb: "That's right! Every line should be drawn with a ruler." }
+          - { text: "It's drawn in pencil.", fb: "Pencil is right, so you can rub out mistakes." }
+      - draw: filtering-pen
+        who: "Sam's diagram: filtering"
+        alt: "Sam's diagram of a funnel with filter paper in a conical flask. It's a flat 2D drawing with no shading and labels that don't cross, but it's drawn in blue pen and the lines are wobbly, as if drawn without a ruler."
+        q: "Which rules did Sam break? Tick every one."
+        options:
+          - { text: "It's drawn in pen, not pencil.", ok: true, fb: "Blue ink! Use pencil, so you can fix mistakes." }
+          - { text: "The lines are wobbly: no ruler.", ok: true, fb: "Use a ruler for straight lines and label lines." }
+          - { text: "It's drawn in 3D instead of as a flat cross-section.", fb: "It's a flat 2D drawing. That's right." }
+          - { text: "Parts are shaded in.", fb: "No shading here. That's right." }
+          - { text: "Two label lines cross.", fb: "Look again: none of Sam's label lines cross." }
+    final:
+      title: "Which one is right?"
+      q: "Three students drew the same set-up. Which diagram follows every rule?"
+      # What each diagram shows, for screen readers (A, B, then C)
+      alts:
+        - "Diagram A: a beaker of water on a tripod over a Bunsen burner, drawn flat in pencil with a ruler, but the water is shaded in."
+        - "Diagram B: a beaker of water on a tripod over a Bunsen burner, drawn flat in pencil with a ruler, with no shading, and label lines that don't cross."
+        - "Diagram C: a beaker of water on a tripod over a Bunsen burner, drawn flat in pencil with a ruler, but the lines from the labels 'beaker' and 'water' cross."
+      options:
+        - { text: "Diagram A", fb: "Look at the beaker: the water is shaded in." }
+        - { text: "Diagram B", ok: true, fb: "Right: 2D, pencil and ruler, no shading, and no crossing label lines." }
+        - { text: "Diagram C", fb: "Follow the label lines: two of them cross." }
+    note: >-
+      A good diagram is quick to draw and easy to read: **2D**, **pencil and ruler**, **label
+      lines that don't cross** and **no shading**.
+
+  # 6 -----------------------------------------------------------------
+  - id: rig
+    game: rig
+    name: Rig Builder
+    short: Rig builder
+    teaches: Setting up apparatus from a diagram · Labelling diagrams
+    intro: >-
+      Scientists share set-ups as diagrams, so anyone can build them. Read this diagram, then
+      build the real set-up on your bench, from the bottom up.
+    build:
+      diagram: heating
+      alt: "A labelled diagram: a beaker of water on a gauze mat, on a tripod, above a Bunsen burner. The burner and tripod stand on a heatproof mat."
+      # Pieces in each [ ] can go on in either order.
+      order: [[heatmat], [bunsen, tripod], [gauze], [beaker]]
+      extra: [basin, rack, flask, clamp]
+      hints:
+        heatmat: "Start at the very bottom of the diagram: what protects the bench?"
+        bunsen: "What sits on the mat, under the tripod?"
+        tripod: "What holds things up above the flame?"
+        gauze: "What sits flat on top of the tripod?"
+        beaker: "What holds the water?"
+      wrong: "That's not in the diagram. Look at it again, working up from the bench."
+      done: "Built! Heatproof mat, Bunsen burner, tripod, gauze mat and a beaker of water, just like the diagram."
+    labels:
+      title: "Fix the labels"
+      intro: >-
+        Now it's your turn to draw. You've drawn the filtering set-up, but your label lines
+        cross. Tap two labels to swap them, until no lines cross.
+      diagram: filtering
+      # The labels and the part each one points to; the game mixes up their order.
+      parts:
+        - { label: Sand, part: sand }
+        - { label: Filter paper, part: filter }
+        - { label: Funnel, part: funnel }
+        - { label: Conical flask, part: flask }
+        - { label: Water, part: water }
+      done: "No lines cross! Now anyone can see which label goes with which part."
+    note: >-
+      Read a diagram from the **bottom up**: that's the order you build it in. When you draw
+      one, put each label level with its part, so the **label lines don't cross**.
+
+  # 7 -----------------------------------------------------------------
+  - id: blueprint
+    game: blueprint
+    name: Bunsen Blueprint
+    short: Blueprint
+    teaches: Parts of a Bunsen burner · Lighting it safely
+    intro: >-
+      The Bunsen burner mixes gas with air and burns it to make a flame. Each lettered part has
+      a job. Name each part, then learn the steps to light it.
+    # The part ids must stay as they are: the game draws each one.
+    parts:
+      # "where" describes each part's place in the picture, for screen readers.
+      - { id: barrel, name: Barrel, does: "The tube where the gas and air mix. The flame burns at the top.", where: "the tall tube in the middle" }
+      - { id: collar, name: Collar, does: "The ring you turn to open or close the air hole.", where: "the ring around the bottom of the tall tube" }
+      - { id: airhole, name: Air hole, does: "Lets air (with its oxygen) in to mix with the gas.", where: "the small hole in that ring" }
+      - { id: hose, name: Gas hose, does: "Carries gas from the gas tap to the burner.", where: "the rubber tube coming out of the side of the base" }
+      - { id: base, name: Base, does: "The heavy bottom that keeps the burner steady.", where: "the wide, heavy bottom" }
+    light:
+      title: "Ignition sequence"
+      intro: "Put the steps for lighting a Bunsen burner in order. Pick the step that comes next."
+      # In the right order. The game mixes them up.
+      steps:
+        - { text: "Put on safety glasses, and tie long hair back.", hint: "Safety first: before you touch anything." }
+        - { text: "Stand the burner on a heatproof mat, away from anything that can burn.", hint: "Set the burner up somewhere safe first." }
+        - { text: "Connect the gas hose to the gas tap.", hint: "The burner needs to be connected before any gas can flow." }
+        - { text: "Turn the collar to close the air hole.", hint: "Close the air hole before you light it, so you get the safety flame." }
+        - { text: "Light a match.", hint: "You need a flame ready before the gas comes on." }
+        - { text: "Hold the lit match just above the top of the barrel.", hint: "The flame needs to be waiting at the top of the barrel." }
+        - { text: "Turn on the gas tap.", hint: "Last of all: the gas reaches the flame and lights." }
+      done: "Whoomp! A yellow safety flame. The flame was ready first, so the gas lit straight away and didn't build up."
+    note: >-
+      Light a Bunsen with the **air hole closed**, and have the flame ready **before** you turn
+      on the gas, so gas never builds up unlit.
+
+  # 8 -----------------------------------------------------------------
+  - id: flame
+    game: flame
+    name: Flame Control
+    short: Flames
+    teaches: Safety flame vs heating flame · The hottest point · Heating safely
+    intro: >-
+      Your burner is lit. Turn the **collar** to open or close the **air hole**, and watch the
+      flame change. Then complete each mission.
+    missions:
+      - id: safety
+        text: "Mission 1: make the flame you light the burner with: the yellow safety flame."
+        good: "That's the safety flame: yellow, wavy and easy to see. The air hole is closed, so only a little air gets in."
+      - id: heating
+        text: "Mission 2: make the hottest flame, for heating."
+        good: "That's the heating flame: blue, roaring and hard to see. The air hole is open, so plenty of air (oxygen) mixes in."
+    hottest:
+      q: "Mission 3: where is the hottest point of the blue flame?"
+      options:
+        - { id: inside, text: "Right in the middle of the inner blue cone", fb: "Inside the cone is gas that hasn't burnt yet. It's one of the coolest parts." }
+        - { id: tip, text: "Just above the tip of the inner cone", ok: true, fb: "Right! Just above the tip of the inner blue cone is the hottest point. Heat things there." }
+        - { id: top, text: "Right at the top of the flame", fb: "The top is cooler, because the heat is spreading out into the air." }
+        - { id: barrel, text: "Right at the top of the barrel", fb: "That's where gas and air come out. It's hardly burning yet." }
+    heat:
+      setup: "You've put a tripod and gauze mat over the burner, with a beaker of water on top. The burner is back on the safety flame while you set up."
+      text: "Mission 4: heat the beaker of water to 60 °C."
+      start: "Start heating ▶"
+      soot: "The yellow flame is heating slowly, and soot is building up on the bottom of the beaker. Try a different flame."
+      done: "60 °C! The blue flame heats fast and clean. The yellow flame heats slowly and leaves soot."
+    away:
+      text: "Mission 5: the water's hot, but you need to check something on the next bench. Make the burner safe while you're not heating."
+      good: "Right. Whenever you're not heating, switch back to the yellow safety flame, so everyone can see the burner is on."
+    why:
+      q: "Why is the blue flame hotter than the yellow one?"
+      options:
+        - { text: "More air gets in, so the gas burns completely.", ok: true, fb: "Right. With the air hole open, there's plenty of oxygen, so the gas burns completely and gives out more heat." }
+        - { text: "Blue is a hotter colour than yellow, so it heats more.", fb: "A colour can't make heat. What changes when you open the air hole?" }
+        - { text: "Opening the air hole lets more gas out.", fb: "The gas tap controls the gas. The air hole controls the air." }
+    note: >-
+      Burning (**combustion**) is a **chemical reaction**: the gas reacts with oxygen from the
+      air, making new substances and giving out heat and light. With the air hole open there's
+      plenty of oxygen, so the gas burns **completely**: a hot, blue flame. With it closed, the
+      burning is **incomplete**: some carbon is left over as **soot**, which glows yellow (and
+      blackens your beaker).
+    myth: "The yellow flame is hotter, because it's brighter."
+    bust: "Bright doesn't mean hot. The yellow flame glows because of soot from incomplete burning. The blue flame burns completely, so it's hotter."
+
+  # 9 -----------------------------------------------------------------
+  - id: bosses
+    game: bosses
+    name: Myth Boss Rush
+    short: Boss rush
+    teaches: "Watch for: yellow is hotter · beaker lines are exact"
+    intro: >-
+      Two equipment myths have taken over the lab! Knock out each boss by choosing the best
+      comeback. A wrong answer gives the boss a laugh, so think it through.
+    # Every answer is about the same length, and the right one is never the longest,
+    # so length can't give it away. The game also mixes up their order each time.
+    bosses:
+      - name: The Show-Off Flame
+        sprite: boss-glare
+        rounds:
+          - taunt: "Look how bright I am! The yellow flame is the hottest!"
+            hint: "What makes the yellow flame glow?"
+            options:
+              - { text: "Bright isn't hot. The blue flame burns completely.", ok: true }
+              - { text: "True. The brighter a flame is, the hotter it gets." }
+              - { text: "Both flames are just as hot. Only the colour changes." }
+          - taunt: "Open the air hole? Pfft! More air just cools the flame down!"
+            hint: "What's in air that the gas needs to burn?"
+            options:
+              - { text: "More air brings more oxygen, so it burns hotter.", ok: true }
+              - { text: "Right. That's why you close the air hole to heat." }
+              - { text: "Air does nothing. The colour is set by the gas tap." }
+          - taunt: "See that black soot on your beaker? Proof I'm working hard!"
+            hint: "What is soot left over from?"
+            options:
+              - { text: "Soot is unburnt carbon. It isn't burning fully.", ok: true }
+              - { text: "Soot means extra heat, so keep the yellow flame on." }
+              - { text: "The soot comes out of the glass when it's heated." }
+      - name: The Approximator
+        sprite: boss-approx
+        rounds:
+          - taunt: "My lines say 50 mL, so it's EXACTLY 50 mL. Trust me!"
+            hint: "Remember Measure Up."
+            options:
+              - { text: "Beaker lines are approximate. Use a cylinder.", ok: true }
+              - { text: "Fine. Factories make beakers with perfect lines." }
+              - { text: "Only if you fill it right up to the very top." }
+          - taunt: "Fair test? Just eyeball 20 mL in each beaker. Close enough!"
+            hint: "What does a fair test need to keep the same?"
+            options:
+              - { text: "A fair test needs the same volume. Measure it.", ok: true }
+              - { text: "Close enough is fine if you use the same beaker." }
+              - { text: "Eyeballing works, as long as you pour it slowly." }
+          - taunt: "Measuring cylinders are just for show. I can do everything!"
+            hint: "Which one is made to measure, and which one can be heated?"
+            options:
+              - { text: "You hold and heat liquids. A cylinder measures.", ok: true }
+              - { text: "True. A cylinder is just a tall, thin beaker." }
+              - { text: "Cylinders are only for liquids that are dangerous." }
+    win: "LAB CLEAR! Both myths are busted."

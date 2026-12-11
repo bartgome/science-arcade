@@ -154,7 +154,8 @@ kbd {
 /* ---------- Pixel borders (notched corners) ---------- */
 .panel, .btn, .world-card, .year-card, .vocab-card, .dlg, .topic-banner, .sci-card, .bee-rank, .bee-timer, .enter-world, .level-up-badge,
 .map-num, .sort-card, .bin-btn, .opt, .hyp, .meter-bar, .post, .patch-out, .myth, .clear, .wheel-tile, .wheel-info, .know, .portal, .arena, .beach, .spk,
-.area-tab, .vs, .vs-card, .product, .siren, .cool, .lab-wrap, .beakers, .method-doc, .risk-sheet, .stage-deck {
+.area-tab, .vs, .vs-card, .product, .siren, .cool, .lab-wrap, .beakers, .method-doc, .risk-sheet, .stage-deck,
+.kit-btn, .quest, .measure-art, .diagram, .lab-art, .mission {
   --b: var(--line);
   border: 0;
   box-shadow:
@@ -1950,4 +1951,159 @@ main {
   .risk-sheet { background: #fff !important; box-shadow: none !important; border: 2px solid #000; }
   .risk-sheet, .risk-sheet * { color: #000 !important; }
   .risk-table th, .risk-table td { background: #fff !important; outline: 0 !important; border: 1px solid #000; }
+}
+
+/* ============================================================
+   Area 3: Equipment and the Bunsen burner
+   ============================================================ */
+
+/* Item Inventory: five job bins that fill up with what you've sorted */
+.is-inventory .sort-bins { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.is-inventory .bin-btn { flex: 1 0 auto; justify-content: flex-start; padding: 12px 6px 10px; }
+.is-inventory .bin-label { font-size: 1.35rem; overflow-wrap: anywhere; }
+.is-inventory .bin-sub { font-size: 1.05rem; }
+.inv-slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: 6px; }
+.inv-icon { width: 28px; height: 28px; image-rendering: pixelated; }
+.kit-card { display: grid; justify-items: center; gap: 4px; width: auto; min-width: min(100%, 260px); padding: 12px 24px; }
+.kit-card-icon { width: 80px; height: 80px; image-rendering: pixelated; }
+.kit-card .card-text { font-family: var(--font-display); font-size: 1.75rem; line-height: 1; color: var(--yellow); }
+
+/* Quest Loadout: the quest, and the whole inventory to pick from */
+.quest { --b: var(--purple); position: relative; margin: 4px 4px 14px; padding: 12px 16px; background: var(--bg-2); }
+.quest-head { margin: 0; font-family: var(--font-display); font-size: 1.15rem; letter-spacing: .08em; text-transform: uppercase; color: var(--purple); }
+.quest-text { margin: 2px 0 0; font-family: var(--font-display); font-size: clamp(1.5rem, 4.4vw, 1.85rem); line-height: 1.1; }
+.quest > .spk { position: absolute; top: 10px; right: 10px; margin: 0; }
+.is-reading .quest-text { padding-right: 52px; }
+.kit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 4px 6px; }
+.kit-btn {
+  --b: var(--line);
+  position: relative; display: grid; justify-items: center; align-content: start; gap: 2px;
+  margin: var(--px); padding: 8px 4px 6px;
+  font: inherit; color: var(--ink); background: var(--panel-2); touch-action: manipulation;
+}
+.kit-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--c) 25%, var(--panel-2)); }
+.kit-btn:active:not(:disabled) { transform: translateY(2px); }
+.kit-btn[aria-pressed="true"] { --b: var(--yellow); background: color-mix(in srgb, var(--yellow) 22%, var(--panel)); }
+.kit-btn[aria-pressed="true"]::after { content: "\2713"; position: absolute; top: 2px; right: 6px; font-family: var(--font-display); font-size: 1.3rem; color: var(--yellow); }
+.kit-btn.is-wrong { --b: var(--red); }
+.kit-btn.is-right { --b: var(--green); background: color-mix(in srgb, var(--green) 22%, var(--panel)); }
+.kit-btn.is-right::after { color: var(--green); }
+.kit-btn:disabled:not(.is-right) { opacity: .5; }
+.kit-icon { width: 48px; height: 48px; image-rendering: pixelated; }
+.kit-name { font-size: 1.1rem; line-height: 1.05; text-align: center; overflow-wrap: anywhere; }
+.kit-count { font-family: var(--font-display); font-size: 1.3rem; letter-spacing: .03em; color: var(--muted); }
+.quest-log { display: grid; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.quest-log .chip { --c: var(--purple); }
+
+/* Measure Up: the beaker and the measuring cylinder */
+.measure-art { --b: var(--line); width: min(100% - 8px, 520px); margin: 4px auto 14px; background: #cfd3f0; }
+.measure-art svg, .lab-art svg { display: block; width: 100%; height: auto; }
+.m-num { font-family: var(--font-display); font-size: 4px; fill: #1a1033; }
+.m-name { font-family: var(--font-display); font-size: 3.6px; letter-spacing: .2px; fill: #1a1033; }
+.m-name.is-light { fill: #cfd3f0; font-size: 3.2px; }
+
+/* Scientific diagrams: pencil on paper */
+.diagram { --b: var(--line); position: relative; width: min(100% - 8px, 560px); margin: 4px auto 14px; background: #fbfaf3; }
+.diagram svg { display: block; width: 100%; height: auto; }
+.diagram-tag { position: absolute; top: 0; left: 0; z-index: 1; padding: 1px 8px; font-family: var(--font-display); font-size: 1.05rem; letter-spacing: .06em; text-transform: uppercase; color: var(--bg); background: var(--line); }
+.dg-label { font-family: var(--font-body); font-size: 7.5px; }
+.diagram-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.diagram.is-small { width: auto; margin: 4px 4px 10px; }
+.diagram.is-small .diagram-tag { font-size: .95rem; }
+.symbol-card { width: auto; padding: 10px 16px; }
+.symbol-art { display: block; width: 120px; height: 120px; }
+
+/* Rig Builder: the diagram and your bench, side by side */
+/* the columns are as wide as the pictures' shapes, so the two are the same height */
+.rig { display: grid; grid-template-columns: minmax(0, 1.47fr) minmax(0, 1fr); gap: 12px; align-items: start; margin-bottom: 4px; }
+.rig .diagram, .rig-bench { width: auto; margin: 4px 4px 10px; }
+.rig-bench { position: relative; }
+.rig-bench .lab-art { margin: 0; width: auto; }
+.seq .choice-opts { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+.opt-kit { align-items: center; }
+.opt-kit .opt-icon { width: 40px; height: 40px; image-rendering: pixelated; }
+.seq-list { display: grid; gap: 4px; margin: 12px 0 0; padding: 0 0 0 1.6em; font-size: 1.2rem; line-height: 1.25; }
+.seq-list li { padding: 4px 8px; background: var(--bg-2); border-left: 4px solid var(--green); }
+.seq-list li::marker { font-family: var(--font-display); color: var(--green); }
+.is-steps .choice-opts { grid-template-columns: minmax(0, 1fr); }
+
+/* Rig Builder: untangle the labels */
+.label-puzzle { width: min(100% - 8px, 500px); }
+.lp-lines line { stroke: #4a4760; stroke-width: 1.05; stroke-linecap: round; }
+.lp-lines line.is-cross { stroke: #e0183a; stroke-width: 1.6; stroke-dasharray: 3 2; }
+.lp-lines line.is-done { stroke: #1f9e45; }
+.lp-tag { cursor: pointer; outline: none; }
+.lp-tag rect { fill: #ffffff; stroke: #4a4760; stroke-width: .8; }
+.lp-tag text { font-family: var(--font-body); font-size: 8.5px; fill: #1a1033; }
+.lp-tag:hover rect { fill: #fff3c4; }
+.lp-tag:focus-visible rect { stroke: #2a4fb0; stroke-width: 2; }
+.lp-tag[aria-pressed="true"] rect { fill: #ffd23f; stroke: #1a1033; stroke-width: 1.6; }
+.is-solved .lp-tag { cursor: default; }
+.is-solved .lp-tag rect { fill: #d7f8dc; stroke: #1f9e45; }
+.lp-status { margin: 4px 0 0; text-align: center; font-family: var(--font-display); font-size: 1.4rem; letter-spacing: .03em; color: var(--orange); }
+.is-solved + .lp-status { color: var(--green); }
+
+/* The lab bench and Bunsen burner (pixel art) */
+.lab-art { --b: var(--line); width: min(100% - 8px, 380px); margin: 4px auto 14px; background: #cfd3f0; }
+.lab-art.is-wide { width: min(100% - 8px, 560px); }
+.la-drop { animation: la-drop .3s steps(3) both; }
+@keyframes la-drop { from { transform: translateY(-6px); opacity: 0; } }
+.lab-art .fl { display: none; }
+.lab-art[data-air="closed"] .fl-closed, .lab-art[data-air="half"] .fl-half, .lab-art[data-air="open"] .fl-open { display: inline; }
+.lab-art .fr2 { visibility: hidden; }
+.lab-art .fr1 { animation: fr-a .36s steps(1) infinite; }
+.lab-art .fr2 { animation: fr-b .36s steps(1) infinite; }
+.lab-art[data-air="open"] .fr1, .lab-art[data-air="open"] .fr2 { animation-duration: .16s; }
+@keyframes fr-a { 50% { visibility: hidden; } }
+@keyframes fr-b { 50% { visibility: visible; } }
+.la-steam { animation: steam 1s steps(2) infinite; }
+@keyframes steam { 50% { transform: translateY(-1px); } }
+.la-mark line { stroke: #1a1033; stroke-width: .5; }
+.la-tag { stroke: #1a1033; stroke-width: .5; }
+.la-letter { font-family: var(--font-display); font-size: 4.6px; fill: #1a1033; }
+.la-name { display: none; font-family: var(--font-display); font-size: 3.8px; fill: #1a1033; }
+.la-mark.is-named .la-name { display: inline; }
+.la-mark.is-named .la-tag { fill: #5cff7a; }
+.la-mark.is-now .la-tag { fill: #ffd23f; animation: la-now .6s steps(1) infinite; }
+.la-mark.is-now line { stroke: #e0183a; stroke-width: .8; }
+@keyframes la-now { 50% { fill: #ff5fa8; } }
+.la-mark.is-spot line { stroke: #ff5fa8; stroke-width: .5; }
+.is-parts .sort-bins { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.is-parts .bin-label { font-size: 1.3rem; overflow-wrap: anywhere; }
+.is-parts .sort-card { width: auto; min-width: min(100%, 320px); }
+
+/* Flame Control: the burner, the collar, and the missions */
+.flame-lab { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 16px 20px; align-items: center; }
+.flame-lab .lab-art { width: auto; margin: 4px; }
+.flame-side { display: grid; gap: 10px; }
+.collar-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.collar-label { flex-basis: 100%; margin: 0; font-family: var(--font-display); font-size: 1.15rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.collar-btn[aria-pressed="true"] { --b: var(--yellow); color: var(--bg); background: var(--yellow); }
+.flame-now { margin: 0; font-size: 1.25rem; line-height: 1.25; }
+.flame-now b { font-family: var(--font-display); font-weight: 400; color: var(--cyan); }
+.flame-temp { margin: 0; font-family: var(--font-display); font-size: clamp(2rem, 7vw, 2.6rem); line-height: 1; letter-spacing: .04em; color: var(--orange); text-shadow: 3px 3px 0 var(--shadow); }
+.mission { --b: var(--cyan); position: relative; margin: 14px 4px 4px; padding: 12px 16px; background: var(--bg-2); }
+.mission:empty { display: none; }
+.mission .lead { margin: 0; }
+.mission-text { margin: 0; font-size: 1.4rem; }
+.mission-setup { margin: 6px 0 0; font-size: 1.2rem; color: var(--muted); }
+.mission-q { margin-top: 10px; }
+
+@media (max-width: 860px) {
+  .is-inventory .sort-bins, .is-parts .sort-bins { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .is-inventory .sort-bins, .is-parts .sort-bins { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .is-inventory .bin-label, .is-parts .bin-label { font-size: 1.2rem; }
+  .kit-grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+  .kit-icon { width: 40px; height: 40px; }
+  .kit-name { font-size: 1rem; }
+  .kit-card-icon { width: 64px; height: 64px; }
+  .diagram-row { grid-template-columns: minmax(0, 1fr); }
+  .diagram.is-small { width: min(100% - 8px, 420px); margin: 4px auto 10px; }
+  .rig, .flame-lab { grid-template-columns: minmax(0, 1fr); }
+  .symbol-art { width: 96px; height: 96px; }
+}
+@media print {
+  .diagram, .measure-art, .lab-art { box-shadow: none !important; border: 2px solid #000; }
 }

@@ -6,9 +6,9 @@ subject: intro
 order: 1
 tagline: "Lab safety, equipment and thinking like a scientist"
 # This page is built from areas of mini games (see _includes/stages.html). The words for
-# area 1 are in _data/year7/nature_of_science.yml, and for area 2 in
-# _data/year7/lab_safety.yml. The vocab list below is kept for later: to show its cards
-# again, add {% include vocab.html %} on its own line under the areas.
+# area 1 are in _data/year7/nature_of_science.yml, for area 2 in _data/year7/lab_safety.yml
+# and for area 3 in _data/year7/equipment.yml. The vocab list below is kept for later: to
+# show its cards again, add {% include vocab.html %} on its own line under the areas.
 # "areas" lists the page's areas of games, in order (the same keys as in the includes
 # below, and the data files' names). The Level 7 page uses it to show their stars on this
 # world's card, and with two or more areas the page shows a tab for each.
@@ -17,6 +17,8 @@ areas:
     data: nature_of_science
   - key: y7-lab-safety
     data: lab_safety
+  - key: y7-equipment
+    data: equipment
 scripts:
   - assets/js/stages.js
 vocab:
@@ -54,4 +56,5 @@ vocab:
 {::nomarkdown}
 {% include stages.html data=site.data.year7.nature_of_science area=1 key="y7-nature-of-science" %}
 {% include stages.html data=site.data.year7.lab_safety area=2 key="y7-lab-safety" %}
+{% include stages.html data=site.data.year7.equipment area=3 key="y7-equipment" %}
 {:/}

@@ -1285,6 +1285,418 @@
           say(said, 'Selected. Press Ctrl+C (or Cmd+C) to copy it.', 'good');
         }
       }
+    },
+
+    // ============ Area 3: Equipment and the Bunsen burner ============
+
+    // ---- 1. Item Inventory: sort every piece of equipment by its job, in waves ----
+    inventory: function (c) {
+      var s = c.s, kit = shuffle(c.data.kit), waves = s.waves || 1, per = Math.ceil(kit.length / waves), w = 0;
+      function wave() {
+        var st = c.step(waves > 1 ? 'Wave ' + (w + 1) + ' of ' + waves : null);
+        sorter(st, {
+          bins: c.data.jobs, keep: true, nopile: true, noun: 'Item', cls: 'is-inventory', miss: c.miss,
+          cards: kit.slice(w * per, (w + 1) * per).map(function (it) { return { bin: it.job, it: it, fb: it['for'] }; }),
+          render: function (card, cd) { kitCard(card, c.icons, cd.it); },
+          right: function (cd, bin) { return '✓ ' + bin.label + '. ' + cd.it.name + ': ' + cd.it['for']; },
+          // Each item you sort lands in its job's inventory slots
+          placed: function (cd, btn) {
+            var slots = btn.querySelector('.inv-slots') || btn.appendChild(el('span', 'inv-slots'));
+            slots.appendChild(icon(c.icons, 'eq-' + cd.it.id, 'inv-icon chip-in')).title = cd.it.name;
+          },
+          done: function () {
+            w++;
+            if (w < waves) cta(st, 'Wave ' + (w + 1) + ' ▶', wave);
+            else c.finish();
+          }
+        }, c.icons);
+      }
+      wave();
+    },
+
+    // ---- 2. Quest Loadout: pick everything a quest needs from the whole inventory ----
+    // A quest's "need" is a list of ids; a list inside it means any one of those will do.
+    // "also" are extras that are fine to bring. Anything else is a wrong pick.
+    loadout: function (c) {
+      var s = c.s, kit = c.data.kit, byId = kitMap(c), q = 0, busy = false, tiles = {};
+      var st = c.step();
+      var card = st.appendChild(el('div', 'quest pop-in'));
+      var head = card.appendChild(el('p', 'quest-head'));
+      var text = card.appendChild(el('p', 'quest-text'));
+      card.appendChild(speaker(function () { return head.textContent + '. ' + text.textContent; }));
+      var grid = st.appendChild(el('div', 'kit-grid'));
+      grid.setAttribute('role', 'group');
+      grid.setAttribute('aria-label', 'Your inventory: pick every item the quest needs');
+      kit.forEach(function (it) {
+        var b = grid.appendChild(el('button', 'kit-btn'));
+        b.type = 'button';
+        b.setAttribute('aria-pressed', 'false');
+        b.appendChild(icon(c.icons, 'eq-' + it.id, 'kit-icon'));
+        b.appendChild(el('span', 'kit-name', it.name));
+        b.addEventListener('click', function () {
+          b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+          b.classList.remove('is-wrong');
+          beep(SFX.tap);
+          paint();
+        });
+        tiles[it.id] = b;
+      });
+      var row = actions(st);
+      var go = row.appendChild(button('Equip ▶', 'btn-yellow'));
+      var count = row.appendChild(el('span', 'kit-count'));
+      count.setAttribute('aria-live', 'polite');
+      var said = sayBox(st);
+      var log = st.appendChild(el('ol', 'quest-log'));
+      function picked() { return kit.filter(function (it) { return tiles[it.id].getAttribute('aria-pressed') === 'true'; }).map(function (it) { return it.id; }); }
+      function paint() {
+        var n = picked().length;
+        count.textContent = n + (n === 1 ? ' item' : ' items') + ' packed';
+        go.disabled = !n || busy;
+      }
+      function show() {
+        var qs = s.quests[q];
+        head.textContent = 'Quest ' + (q + 1) + ' of ' + s.quests.length;
+        text.textContent = smart(qs.quest);
+        replay(card, 'pop-in');
+        kit.forEach(function (it) {
+          var b = tiles[it.id];
+          b.setAttribute('aria-pressed', 'false');
+          b.disabled = false;
+          b.classList.remove('is-wrong', 'is-right');
+        });
+        busy = false;
+        paint();
+        if (q > 0) voiceOver(head.textContent + '. ' + qs.quest, true);
+      }
+      go.addEventListener('click', function () {
+        var qs = s.quests[q], got = picked(), fine = {}, wrong = [], missing = [];
+        qs.need.forEach(function (n) { [].concat(n).forEach(function (id) { fine[id] = 1; }); });
+        (qs.also || []).forEach(function (id) { fine[id] = 1; });
+        got.forEach(function (id) { if (!fine[id]) wrong.push(id); });
+        qs.need.forEach(function (n) {
+          var any = [].concat(n);
+          if (!any.some(function (id) { return got.indexOf(id) > -1; })) missing.push(any[0]);
+        });
+        if (!wrong.length && !missing.length) {
+          busy = true;
+          kit.forEach(function (it) { tiles[it.id].disabled = true; });
+          got.forEach(function (id) { tiles[id].classList.add('is-right'); });
+          beep(SFX.ok);
+          say(said, '✓ Quest complete! ' + qs.done, 'good');
+          var li = log.appendChild(el('li', 'chip chip-in'));
+          li.appendChild(el('b', null, qs.quest + ' '));
+          li.appendChild(document.createTextNode(got.map(function (id) { return byId[id].name; }).join(', ')));
+          paint();
+          q++;
+          if (q < s.quests.length) {
+            cta(st, 'Next quest ▶', function (r) {
+              r.remove();
+              show();
+              say(said, '');
+              tiles[kit[0].id].focus({ preventScroll: true });
+              card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+          } else c.finish();
+          return;
+        }
+        c.miss();
+        beep(SFX.err);
+        var msg = [];
+        wrong.forEach(function (id) {
+          var b = tiles[id];
+          b.setAttribute('aria-pressed', 'false');
+          b.classList.add('is-wrong');
+          replay(b, 'shake');
+          msg.push((qs.nope && qs.nope[id]) || byId[id].name + ' isn’t needed for this quest, so it’s back in your inventory.');
+        });
+        if (missing.length) msg.push((qs.hints && qs.hints[missing[0]]) || 'You’re still missing something.');
+        if (missing.length > 1) msg.push('And there’s ' + (missing.length - 1) + ' more ' + (missing.length === 2 ? 'thing' : 'things') + ' to find.');
+        say(said, '✗ ' + msg.join(' '), 'bad');
+        paint();
+      });
+      show();
+    },
+
+    // ---- 3. Measure Up: fill a beaker to its line, pour it into a cylinder, then pick containers ----
+    measure: function (c) {
+      var s = c.s, d = s.demo, st = c.step(), art = measureArt(c);
+      st.appendChild(art.node);
+      var said = sayBox(st);
+      cta(st, d.fill, function (row) {
+        row.remove();
+        art.fill(function () {
+          say(said, d.filled);
+          cta(st, d.pour, function (row2) {
+            row2.remove();
+            art.pour(function () {
+              say(said, '');
+              choice(st, { q: d.read.q, options: d.read.options, miss: c.miss, rescue: true, done: function () {
+                choice(st, { q: d.why.q, options: d.why.options, miss: c.miss, rescue: true, done: sort });
+              } });
+            });
+          });
+        });
+      });
+      function sort() {
+        var so = s.sort, st2 = c.step(so.title);
+        lead(st2, so.intro);
+        sorter(st2, { bins: so.bins, cards: so.cards, miss: c.miss, noun: 'Job', done: c.finish }, c.icons);
+      }
+    },
+
+    // ---- 4. Sprite to Symbol: match each diagram symbol to its equipment, then read whole diagrams ----
+    symbols: function (c) {
+      var s = c.s, byId = kitMap(c);
+      sorter(c.step(), {
+        bins: s.pairs.map(function (p) { return { id: p.item, label: byId[p.item].name, icon: 'eq-' + p.item }; }),
+        cards: s.pairs.map(function (p) { return { bin: p.item, p: p, fb: 'Look closely: this symbol is ' + p.looks + '.' }; }),
+        nopile: true, cls: 'is-nine is-match', noun: 'Symbol', miss: c.miss,
+        render: function (card, cd) {
+          card.classList.add('symbol-card');
+          card.appendChild(symbolArt(cd.p.symbol));
+          card.appendChild(el('span', 'sr-only', 'A diagram symbol: ' + cd.p.looks + '.'));
+        },
+        right: function (cd, bin) { return '✓ ' + bin.label + '. Its symbol is ' + cd.p.looks + '.'; },
+        done: read
+      }, c.icons);
+      function read() {
+        var r = s.read, k = 0;
+        (function next() {
+          var dg = r.diagrams[k], st = c.step(k ? null : r.title);
+          if (!k) lead(st, r.intro);
+          st.appendChild(diagram(dg.draw, { alt: dg.alt, tag: 'Diagram ' + (k + 1) + ' of ' + r.diagrams.length }));
+          choice(st, { q: dg.q, options: dg.options, miss: c.miss, rescue: k > 0, done: function () {
+            k++;
+            if (k < r.diagrams.length) cta(st, 'Next diagram ▶', next);
+            else c.finish();
+          } });
+        })();
+      }
+    },
+
+    // ---- 5. Diagram Doctor: tick every rule a diagram breaks, then pick the one that's right ----
+    doctor: function (c) {
+      var s = c.s, k = 0;
+      function patient() {
+        var p = s.patients[k], st = c.step(p.who);
+        st.appendChild(diagram(p.draw, { alt: p.alt }));
+        ticks(st, {
+          q: p.q, options: p.options, miss: c.miss, send: 'Check the diagram',
+          prefix: ['Spotted! ', 'Missed: ', 'Not broken: '],
+          result: function (found, need, wrong) {
+            return 'You spotted ' + found + ' of ' + need + ' broken rules' + (wrong ? ', and ticked ' + wrong + ' that ' + (wrong === 1 ? 'wasn’t broken.' : 'weren’t broken.') : '.');
+          },
+          done: function () {
+            k++;
+            if (k < s.patients.length) cta(st, 'Next patient ▶', patient);
+            else cta(st, 'Final check ▶', last);
+          }
+        });
+      }
+      function last() {
+        var f = s.final, st = c.step(f.title), row = st.appendChild(el('div', 'diagram-row'));
+        ['a', 'b', 'c'].forEach(function (x, i) {
+          row.appendChild(diagram('final-' + x, { alt: (f.alts || [])[i] || '', tag: 'Diagram ' + x.toUpperCase(), small: true }));
+        });
+        choice(st, { q: f.q, options: f.options, keep: true, miss: c.miss, rescue: true, done: c.finish });
+      }
+      patient();
+    },
+
+    // ---- 6. Rig Builder: build the real set-up from a diagram, then untangle a diagram's labels ----
+    rig: function (c) {
+      var s = c.s, b = s.build, byId = kitMap(c), st = c.step();
+      var pair = st.appendChild(el('div', 'rig'));
+      pair.appendChild(diagram(b.diagram, { alt: b.alt, labels: true, tag: 'The diagram' }));
+      var bench = labArt({ build: true, alt: 'Your bench. It is empty.' });
+      var benchBox = pair.appendChild(el('figure', 'rig-bench'));
+      benchBox.appendChild(el('figcaption', 'diagram-tag', 'Your bench'));
+      benchBox.appendChild(bench.node);
+      var built = [];
+      seq(st, {
+        groups: b.order, extra: b.extra, base: c.icons, miss: c.miss,
+        q: 'Pick the next piece to put on your bench, from the bottom up.',
+        label: function (id) { return byId[id].name; },
+        icon: function (id) { return 'eq-' + id; },
+        hint: function (id) { return (b.hints && b.hints[id]) || 'Look at the diagram again, working up from the bench.'; },
+        wrong: b.wrong,
+        place: function (id) {
+          bench.show(id);
+          built.push(byId[id].name.toLowerCase());
+          bench.describe('Your bench: ' + built.join(', then ') + '.');
+        },
+        done: function (said) {
+          say(said, '✓ ' + b.done, 'good');
+          cta(st, 'Next: fix the labels ▶', labels);
+        }
+      });
+      function labels() {
+        var L = s.labels, st2 = c.step(L.title);
+        lead(st2, L.intro);
+        labelPuzzle(st2, L, c.finish);
+      }
+    },
+
+    // ---- 7. Bunsen Blueprint: name the lettered parts, then put the lighting steps in order ----
+    blueprint: function (c) {
+      var s = c.s, st = c.step(), LET = 'ABCDEFGH';
+      var art = labArt({ parts: s.parts, alt: 'A Bunsen burner with its parts lettered: ' +
+        s.parts.map(function (p, i) { return LET[i] + ' is ' + p.where; }).join('; ') + '.' });
+      st.appendChild(art.node);
+      sorter(st, {
+        bins: s.parts.map(function (p) { return { id: p.id, label: p.name }; }),
+        cards: s.parts.map(function (p, i) { return { bin: p.id, p: p, letter: LET[i], fb: 'Look where letter ' + LET[i] + ' points: ' + p.where + '.' }; }),
+        nopile: true, noun: 'Part', cls: 'is-parts', miss: c.miss,
+        render: function (card, cd) {
+          card.appendChild(el('span', 'card-tag', 'Part ' + cd.letter));
+          card.appendChild(el('span', 'card-text', 'What is this part called?'));
+          art.point(cd.p.id);
+        },
+        right: function (cd, bin) { return '✓ ' + bin.label + '. ' + cd.p.does; },
+        placed: function (cd) { art.name(cd.p.id); },
+        done: function () { art.point(null); light(); }
+      }, c.icons);
+      function light() {
+        var L = s.light, st2 = c.step(L.title), art2 = labArt({ flame: true, alt: 'A Bunsen burner on a heatproof mat. It is not lit yet.' });
+        lead(st2, L.intro);
+        st2.appendChild(art2.node);
+        seq(st2, {
+          groups: L.steps.map(function (x, i) { return [i]; }), miss: c.miss, list: true, cls: 'is-steps',
+          q: 'Which step comes next?',
+          label: function (i) { return L.steps[i].text; },
+          hint: function (i) { return L.steps[i].hint; },
+          place: function () {},
+          done: function (said) {
+            art2.air('closed');
+            art2.describe('The Bunsen burner is lit, with a yellow safety flame.');
+            beep(SFX.reveal);
+            say(said, '✓ ' + L.done, 'good');
+            c.finish();
+          }
+        });
+      }
+    },
+
+    // ---- 8. Flame Control: a Bunsen burner to play with, and five missions ----
+    flame: function (c) {
+      var s = c.s, st = c.step(), art = labArt({ flame: true, alt: '' }), onSet = null, air = null;
+      var stage = st.appendChild(el('div', 'flame-lab'));
+      stage.appendChild(art.node);
+      var side = stage.appendChild(el('div', 'flame-side'));
+      var ctl = side.appendChild(el('div', 'collar-ctl'));
+      ctl.setAttribute('role', 'group');
+      ctl.setAttribute('aria-label', 'Turn the collar');
+      ctl.appendChild(el('p', 'collar-label', 'Air hole'));
+      var AIR = [['closed', 'Closed'], ['half', 'Half open'], ['open', 'Open']], btns = {};
+      AIR.forEach(function (a) {
+        var b = ctl.appendChild(button(a[1], 'btn-small collar-btn'));
+        b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function () { if (air !== a[0]) set(a[0]); });
+        btns[a[0]] = b;
+      });
+      var now = side.appendChild(el('p', 'flame-now'));
+      var temp = side.appendChild(el('p', 'flame-temp'));
+      temp.hidden = true;
+      var mis = st.appendChild(el('div', 'mission'));
+      var said = sayBox(st);
+      var FL = {
+        closed: 'Yellow safety flame: wavy, bright and easy to see.',
+        half: 'Half and half: a purple-blue flame with a yellow tip.',
+        open: 'Blue heating flame: roaring and hard to see, with a darker blue cone inside.'
+      };
+      function set(a, quiet) {
+        air = a;
+        art.air(a);
+        AIR.forEach(function (x) { btns[x[0]].setAttribute('aria-pressed', x[0] === a ? 'true' : 'false'); });
+        now.textContent = '';
+        now.appendChild(el('b', null, 'Flame: '));
+        now.appendChild(document.createTextNode(FL[a]));
+        art.describe('A lit Bunsen burner. ' + FL[a]);
+        if (!quiet) { beep(SFX.tap); voiceOver(FL[a]); }
+        if (onSet) onSet(a);
+      }
+      function lock(on) { AIR.forEach(function (x) { btns[x[0]].disabled = on; }); }
+      function mission(t, quiet) {
+        mis.textContent = '';
+        lead(mis, t, 'mission-text');
+        replay(mis, 'pop-in');
+        if (!quiet) voiceOver(t, true);
+      }
+      set('half', true);
+      // Missions 1 and 2: make each flame
+      function make(k) {
+        var m = s.missions[k];
+        mission(m.text, !k);
+        onSet = function (a) {
+          if (a !== (k ? 'open' : 'closed')) {
+            say(said, a === 'half' ? 'Not quite: go all the way.' : 'That’s the other flame. Look at the mission again.');
+            return;
+          }
+          onSet = null;
+          say(said, '✓ ' + m.good, 'good');
+          beep(SFX.ok);
+          cta(st, 'Next mission ▶', function (r) { r.remove(); say(said, ''); if (k + 1 < s.missions.length) make(k + 1); else hottest(); });
+        };
+      }
+      // Mission 3: where's the hottest point? (numbered markers on the flame match the options)
+      function hottest() {
+        var h = s.hottest, opts = shuffle(h.options);
+        if (air !== 'open') set('open', true);
+        lock(true);
+        mission(h.q);
+        art.spots(opts.map(function (o) { return o.id; }));
+        var box = mis.appendChild(el('div', 'mission-q'));
+        choice(box, { options: opts, keep: true, miss: c.miss, rescue: true, done: function () {
+          art.spots(null);
+          cta(st, 'Next mission ▶', function (r) { r.remove(); box.remove(); say(said, ''); heat(); });
+        } });
+      }
+      // Mission 4: heat the water. The yellow flame is slow and sooty.
+      function heat() {
+        var h = s.heat, t = 20, soot = 0, warned = false;
+        art.rig(true);
+        set('closed', true);
+        lock(false);
+        mission(h.text);
+        lead(mis, h.setup, 'mission-setup');
+        temp.hidden = false;
+        temp.textContent = 'Water: 20 °C';
+        cta(st, h.start, function (r) {
+          r.remove();
+          beep(SFX.tap);
+          var iv = setInterval(function () {
+            if (c.dead) { clearInterval(iv); return; }
+            t = Math.min(60, t + { closed: 0.12, half: 0.45, open: 1.3 }[air]);
+            if (air === 'closed') soot++;
+            art.soot(Math.min(1, soot / 25));
+            if (soot > 18 && !warned) { warned = true; c.miss(); beep(SFX.err); say(said, '✗ ' + h.soot, 'bad'); }
+            temp.textContent = 'Water: ' + Math.floor(t) + ' °C';
+            art.warm((t - 20) / 40);
+            if (t >= 60) {
+              clearInterval(iv);
+              beep(SFX.ok);
+              say(said, '✓ ' + h.done, 'good');
+              cta(st, 'Next mission ▶', function (r2) { r2.remove(); say(said, ''); away(); });
+            }
+          }, 100);
+        });
+      }
+      // Mission 5: back to the safety flame while you're not heating
+      function away() {
+        var w = s.away;
+        if (air === 'closed') set('open', true);
+        mission(w.text);
+        onSet = function (a) {
+          if (a !== 'closed') { say(said, a === 'half' ? 'Not quite: close it all the way.' : 'That’s the heating flame. Which flame is easy to see?'); return; }
+          onSet = null;
+          lock(true);
+          beep(SFX.ok);
+          say(said, '✓ ' + w.good, 'good');
+          var st2 = c.step();
+          choice(st2, { q: s.why.q, options: s.why.options, miss: c.miss, done: c.finish });
+        };
+      }
+      make(0);
     }
   };
 
@@ -1708,6 +2120,543 @@
   }
 
   // ============================================================
+  //  Area 3 pieces: the equipment list, "what comes next?" and
+  //  the pictures (pixel lab art and pencil diagrams)
+  // ============================================================
+  function kitMap(c) {
+    var m = {};
+    c.data.kit.forEach(function (it) { m[it.id] = it; });
+    return m;
+  }
+  // A sorting card with an item's picture and name
+  function kitCard(card, base, it) {
+    card.classList.add('kit-card');
+    card.appendChild(icon(base, 'eq-' + it.id, 'kit-card-icon'));
+    card.appendChild(el('span', 'card-text', it.name));
+  }
+
+  // "What comes next?": pick the right items in order. Items in one group can come in any order.
+  //   o.groups [[id, ...], ...]  o.extra [id] (never right)  o.label(id)  o.hint(id) (for the item
+  //   that should come next)  o.place(id)  o.miss()  o.done(sayBox)
+  //   optional: o.icon(id) and o.base (a picture on each option), o.q, o.wrong (for an extra),
+  //   o.list (the steps so far, in order, under the options), o.cls
+  function seq(box, o) {
+    var wrap = box.appendChild(el('div', 'choice seq' + (o.cls ? ' ' + o.cls : '')));
+    var opts, all = [], g = 0, left = o.groups[0].slice();
+    if (o.q) question(wrap, o.q, function () { return opts; });
+    opts = wrap.appendChild(el('div', 'choice-opts'));
+    var said = sayBox(wrap);
+    var list = o.list ? wrap.appendChild(el('ol', 'seq-list')) : null;
+    if (list) list.setAttribute('aria-label', 'Your steps so far');
+    o.groups.forEach(function (gr) { all = all.concat(gr); });
+    var btns = shuffle(all.concat(o.extra || [])).map(function (id, k) {
+      var b = opts.appendChild(el('button', 'opt' + (o.icon ? ' opt-kit' : '')));
+      b.type = 'button';
+      b.appendChild(keycap(k + 1));
+      if (o.icon) b.appendChild(icon(o.base, o.icon(id), 'opt-icon'));
+      rich(b.appendChild(el('span', 'opt-text')), o.label(id));
+      b.addEventListener('click', function () {
+        if (!left) return;
+        var at = left.indexOf(id);
+        if (at > -1) {
+          left.splice(at, 1);
+          b.disabled = true;
+          b.classList.add('is-right');
+          beep(SFX.ok);
+          o.place(id);
+          if (list) list.appendChild(el('li', 'chip-in', o.label(id)));
+          if (!left.length) { g++; left = g < o.groups.length ? o.groups[g].slice() : null; }
+          if (!left) {
+            btns.forEach(function (x) { x.disabled = true; });
+            o.done(said);
+          } else {
+            say(said, '✓ ' + o.label(id) + (list ? '' : ' is on.'), 'good');
+            rescue(btns.filter(function (x) { return !x.disabled; })[0]);
+          }
+        } else {
+          var extra = all.indexOf(id) < 0;
+          o.miss();
+          beep(SFX.err);
+          replay(b, 'shake');
+          if (extra) { b.disabled = true; b.classList.add('is-wrong'); rescue(btns.filter(function (x) { return !x.disabled; })[0]); }
+          say(said, '✗ ' + (extra && o.wrong ? o.wrong : o.hint(left[0])), 'bad');
+        }
+      });
+      return b;
+    });
+  }
+
+  // ---------- Measure Up: a beaker and a measuring cylinder (1 pixel = 1 mL in the cylinder) ----------
+  function measureArt(c) {
+    var wrap = el('div', 'measure-art');
+    var svg = wrap.appendChild(svgEl('svg', {
+      viewBox: '0 0 80 76', 'shape-rendering': 'crispEdges', role: 'img',
+      'aria-label': 'An empty beaker with lines marked 50 and 100 millilitres, next to an empty measuring cylinder marked every 2 millilitres, from 0 to 60.'
+    }));
+    var GL = '#8fb8d9', WAT = '#9fd8ff', MK = '#3b3a55';
+    box(svg, 0, 0, 80, 76, '#cfd3f0');
+    box(svg, 0, 70, 80, 6, '#2b2a3a');
+    box(svg, 0, 70, 80, 1, '#45445a');
+    // the beaker: inside from x 9 to 30, bottom at y 68; its "50" line is at y 56
+    var bw = box(svg, 9, 69, 22, 0, WAT);
+    box(svg, 7, 40, 2, 1, GL); box(svg, 8, 41, 1, 29, GL); box(svg, 31, 40, 1, 30, GL); box(svg, 8, 69, 24, 1, GL);
+    [[56, '50'], [44, '100']].forEach(function (m) {
+      box(svg, 25, m[0], 5, 1, MK);
+      svgEl('text', { x: 24, y: m[0] + 1.6, 'text-anchor': 'end', 'class': 'm-num' }, svg).textContent = m[1];
+    });
+    svgEl('text', { x: 20, y: 36, 'text-anchor': 'middle', 'class': 'm-name' }, svg).textContent = 'BEAKER';
+    // the measuring cylinder: inside from x 53 to 57; v mL of water fills from y 67 - v down to y 66
+    var cw = box(svg, 53, 67, 5, 0, WAT);
+    box(svg, 51, 6, 1, 1, GL); box(svg, 52, 7, 1, 61, GL); box(svg, 58, 6, 1, 62, GL); box(svg, 52, 67, 7, 1, GL);
+    box(svg, 48, 68, 15, 2, '#9aa3b8');
+    for (var v = 2; v <= 60; v += 2) {
+      var big = v % 10 === 0;
+      box(svg, big ? 54 : 56, 67 - v, big ? 4 : 2, 1, MK);
+      if (big) svgEl('text', { x: 60, y: 67 - v + 1.6, 'class': 'm-num' }, svg).textContent = String(v);
+    }
+    svgEl('text', { x: 56, y: 4, 'text-anchor': 'middle', 'class': 'm-name' }, svg).textContent = 'mL';
+    svgEl('text', { x: 64, y: 74.5, 'text-anchor': 'middle', 'class': 'm-name is-light' }, svg).textContent = 'MEASURING CYLINDER';
+    function level(r, top, h) { r.setAttribute('y', top - h); r.setAttribute('height', h); }
+    // Water moves a pixel at a time: the beaker fills to its line, then pours into the cylinder.
+    function run(n, each, then) {
+      var i = 0, iv = setInterval(function () {
+        if (c.dead) { clearInterval(iv); return; }
+        i++;
+        each(i);
+        if (i >= n) { clearInterval(iv); then(); }
+      }, 45);
+    }
+    return {
+      node: wrap,
+      fill: function (then) {
+        beep(SFX.tap);
+        run(13, function (i) { level(bw, 69, i); }, function () {
+          svg.setAttribute('aria-label', 'The beaker is filled with water exactly to its 50 millilitre line. The measuring cylinder is still empty.');
+          then();
+        });
+      },
+      pour: function (then) {
+        beep(SFX.tap);
+        run(48, function (i) { level(bw, 69, Math.round(13 * (1 - i / 48))); level(cw, 67, i); }, function () {
+          svg.setAttribute('aria-label', 'The beaker is empty now. In the measuring cylinder, the top of the water is level with the first small mark below the 50 line. Each small mark is 2 millilitres.');
+          then();
+        });
+      }
+    };
+  }
+
+  // ---------- the lab bench: heatproof mat, Bunsen burner, tripod, gauze mat and beaker ----------
+  //   o.build   everything starts hidden; show(id) puts each piece on the bench
+  //   o.parts   the Bunsen burner's parts, lettered (Bunsen Blueprint)
+  //   o.flame   the tripod, gauze and beaker start hidden, for Flame Control
+  //   air(state) lights it: 'closed' (yellow), 'half' or 'open' (blue)
+  var PART_AT = { // each lettered part: where its line points, and where its letter sits
+    barrel: { x: 34, y: 39, bx: 43, by: 31 },
+    collar: { x: 35, y: 47, bx: 43, by: 38 },
+    airhole: { x: 31, y: 48, bx: 15, by: 41 },
+    hose: { x: 45, y: 55, bx: 48, by: 44 },
+    base: { x: 26, y: 55, bx: 15, by: 50 }
+  };
+  var SPOT_Y = { inside: 31, tip: 25, top: 20, barrel: 34 }; // Flame Control's hottest-point choices
+  var labArts = 0;
+  function labArt(o) {
+    // Bunsen Blueprint zooms in on the burner, with room for the letters at the sides
+    var wide = !!o.parts, x0 = wide ? -4 : 0, W = wide ? 84 : 64;
+    var wrap = el('div', 'lab-art' + (wide ? ' is-wide' : ''));
+    var svg = wrap.appendChild(svgEl('svg', { viewBox: wide ? '-4 28 84 34' : '0 0 64 64', 'shape-rendering': 'crispEdges', role: 'img', 'aria-label': o.alt || '' }));
+    var G = {}, GL = '#8fb8d9', MET = '#9aa3b8', HI = '#d9d4ff';
+    box(svg, x0, 0, W, 64, '#cfd3f0');
+    box(svg, x0, 60, W, 4, '#2b2a3a');
+    box(svg, x0, 60, W, 1, '#45445a');
+    function grp(id, parent) {
+      var g = svgEl('g', { 'class': 'la-' + id }, parent || svg);
+      G[id] = g;
+      return g;
+    }
+    var g = grp('heatmat');
+    box(g, 10, 57, 44, 2, '#ffe9a8');
+    box(g, 10, 59, 44, 1, '#c97a1c');
+    var bun = grp('bunsen');
+    g = grp('hose', bun);
+    box(g, 38, 55, 21, 1, '#ff9a3c'); box(g, 38, 56, 21, 1, '#c97a1c');
+    box(bun, 58, 51, 4, 6, MET); box(bun, 57, 50, 6, 1, '#ff4d5e');
+    g = grp('base', bun);
+    box(g, 27, 53, 10, 1, MET); box(g, 25, 54, 14, 3, MET); box(g, 25, 54, 14, 1, HI);
+    g = grp('barrel', bun);
+    box(g, 30, 34, 4, 19, MET); box(g, 30, 34, 1, 19, HI);
+    g = grp('collar', bun);
+    box(g, 29, 46, 6, 4, '#2a4fb0'); box(g, 29, 46, 6, 1, '#4d8bff');
+    g = grp('airhole', bun);
+    box(g, 31, 47, 2, 2, '#1a1033');
+    // The three flames, each in two frames that flicker (the CSS shows the one for data-air)
+    var fl = grp('flames');
+    // With a gauze mat on the tripod, the flame stops under it
+    var clip = 'la-clip-' + (++labArts);
+    box(svgEl('clipPath', { id: clip }, svg), x0, 26, W, 38);
+    function flame(cls, rows) {
+      var f = svgEl('g', { 'class': 'fl ' + cls }, fl);
+      [0, 1].forEach(function (k) {
+        var fr = svgEl('g', { 'class': 'fr fr' + (k + 1) }, f);
+        rows(k).forEach(function (r) { box(fr, r[0], r[1], r[2], 1, r[3]); });
+      });
+    }
+    // Each flame is a little grid of pixels, 12 wide (x 26 to 37, so the barrel is columns 4 to 7)
+    // with its bottom row at y 33, just above the barrel. Frame 2 sways the top the other way.
+    var FLC = { o: '#ff9a3c', y: '#ffd23f', w: '#fff3c4', b: '#4d8bff', B: '#2a4fb0', c: '#bfe9ff', p: '#6f4bd1', P: '#b28cff' };
+    function grid(lines) {
+      var out = [], top = 34 - lines.length;
+      lines.forEach(function (row, i) { // runs of one colour become one rectangle
+        for (var c = 0; c < row.length;) {
+          var n = 1;
+          while (FLC[row[c]] && row[c + n] === row[c]) n++;
+          if (FLC[row[c]]) out.push([26 + c, top + i, n, FLC[row[c]]]);
+          c += n;
+        }
+      });
+      return out;
+    }
+    function sway(lines, k, n) { return k ? lines.map(function (r, i) { return i < n ? r.split('').reverse().join('') : r; }) : lines; }
+    // The safety flame: tall, wavy and bright, with a little blue at the bottom
+    var CLOSED = ['......o.....', '.....oo.....', '.....oyo....', '....oyyo....', '....oyyo....', '...oyyyo....',
+      '...oyywyo...', '..oyywwyo...', '..oyywwyyo..', '..oywwwwyo..', '.oyywwwwyo..', '.oyywwwwyyo.',
+      '.oyywwwwyyo.', '.oyywwwwyyo.', '..oyywwwyo..', '..oyywwyyo..', '..oyyyyyyo..', '...oyyyyo...',
+      '...oyyyyo...', '...oybbyo...', '....obbo....', '....obbo....'];
+    // Half open: purple, with a blue cone inside and a yellow tip
+    var HALF = ['.....y......', '.....yy.....', '....pyyp....', '....pPPp....', '....pPPp....', '...pPPPPp...',
+      '...pPPPPp...', '...pPPPPp...', '..pPPbbPPp..', '..pPPbbPPp..', '..pPbbbbPp..', '..pPbbbbPp..',
+      '...pbbbbp...', '...pbbbbp...', '....pbbp....', '....pbbp....'];
+    // Open: the roaring blue flame, pale and hard to see, with a darker inner cone (its tip at y 27)
+    var OPEN = ['.....b......', '.....bb.....', '....bccb....', '....bccb....', '...bccccb...', '...bccccb...',
+      '...bccccb...', '...bcBBcb...', '...bcBBcb...', '..bcBBBBcb..', '..bcBBBBcb..', '...bBBBBb...',
+      '....bBBb....', '....bBBb....'];
+    flame('fl-closed', function (k) { return grid(sway(CLOSED, k, 9)); });
+    flame('fl-half', function (k) { return grid(sway(HALF, k, 5)); });
+    flame('fl-open', function (k) { return grid(sway(OPEN, k, 2)); });
+    g = grp('tripod');
+    box(g, 14, 26, 36, 2, MET); box(g, 14, 26, 36, 1, HI);
+    for (var y = 28; y <= 56; y++) { var off = Math.floor((y - 28) / 7); box(g, 16 - off, y, 2, 1, MET); box(g, 46 + off, y, 2, 1, MET); }
+    g = grp('gauze');
+    box(g, 12, 24, 40, 2, MET); box(g, 22, 24, 20, 2, '#ffffff');
+    for (var x = 12; x < 52; x += 2) box(g, x, 25, 1, 1, '#5d6680');
+    g = grp('beaker');
+    var steam = svgEl('g', { 'class': 'la-steam', opacity: 0 }, g);
+    [[26, 1], [31, 3], [36, 0]].forEach(function (s) { box(steam, s[0], s[1], 1, 3, '#ffffff'); box(steam, s[0] + 1, s[1] - 1, 1, 2, '#ffffff'); });
+    var water = box(g, 23, 12, 18, 11, '#9fd8ff');
+    box(g, 23, 12, 18, 1, '#e8f6ff');
+    box(g, 21, 6, 2, 1, GL); box(g, 22, 7, 1, 17, GL); box(g, 41, 6, 1, 18, GL); box(g, 22, 23, 20, 1, GL);
+    [9, 14, 18].forEach(function (yy) { box(g, 37, yy, 3, 1, GL); });
+    var soot = svgEl('g', { opacity: 0 }, g);
+    box(soot, 22, 23, 20, 1, '#1a1033'); box(soot, 25, 24, 5, 1, '#3a3550'); box(soot, 33, 24, 6, 1, '#3a3550'); box(soot, 28, 25, 3, 1, '#3a3550');
+    // Bunsen Blueprint: a letter on each part, with a line to it
+    var marks = {};
+    if (o.parts) {
+      o.parts.forEach(function (p, i) {
+        var at = PART_AT[p.id], m = svgEl('g', { 'class': 'la-mark' }, svg), right = at.bx > at.x;
+        svgEl('line', { x1: right ? at.bx : at.bx + 5, y1: at.by + 2.5, x2: at.x, y2: at.y, 'shape-rendering': 'auto' }, m);
+        box(m, at.bx, at.by, 5, 5, '#ffffff', 'la-tag');
+        svgEl('text', { x: at.bx + 2.5, y: at.by + 4.1, 'text-anchor': 'middle', 'class': 'la-letter' }, m).textContent = 'ABCDEFGH'[i];
+        var nm = svgEl('text', { x: right ? at.bx + 6.5 : at.bx - 1.5, y: at.by + 4.1, 'text-anchor': right ? 'start' : 'end', 'class': 'la-name' }, m);
+        nm.textContent = p.name;
+        marks[p.id] = m;
+      });
+    }
+    var spotLayer = svgEl('g', { 'class': 'la-spots' }, svg);
+    if (o.build) ['heatmat', 'bunsen', 'tripod', 'gauze', 'beaker'].forEach(function (id) { G[id].setAttribute('visibility', 'hidden'); });
+    if (o.flame || o.parts) ['tripod', 'gauze', 'beaker'].forEach(function (id) { G[id].setAttribute('visibility', 'hidden'); });
+    return {
+      node: wrap,
+      describe: function (t) { svg.setAttribute('aria-label', t); },
+      show: function (id) { if (G[id]) { G[id].setAttribute('visibility', 'visible'); replay(G[id], 'la-drop'); } },
+      air: function (a) { wrap.setAttribute('data-air', a); },
+      rig: function (on) {
+        ['tripod', 'gauze', 'beaker'].forEach(function (id) { G[id].setAttribute('visibility', on ? 'visible' : 'hidden'); });
+        if (on) fl.setAttribute('clip-path', 'url(#' + clip + ')'); else fl.removeAttribute('clip-path');
+      },
+      soot: function (f) { soot.setAttribute('opacity', f.toFixed(2)); },
+      warm: function (f) { steam.setAttribute('opacity', Math.max(0, Math.min(1, (f - 0.4) / 0.6)).toFixed(2)); water.setAttribute('fill', f > 0.6 ? '#c2e6ff' : '#9fd8ff'); },
+      point: function (id) { Object.keys(marks).forEach(function (k) { marks[k].classList.toggle('is-now', k === id); }); },
+      name: function (id) { if (marks[id]) marks[id].classList.add('is-named'); },
+      // Numbered markers by the flame for each choice (ids in order), or none
+      spots: function (ids) {
+        spotLayer.textContent = '';
+        if (!ids) return;
+        var order = ids.slice().sort(function (a, b) { return SPOT_Y[a] - SPOT_Y[b]; });
+        ids.forEach(function (id, i) {
+          var by = 11 + order.indexOf(id) * 8, m = svgEl('g', { 'class': 'la-mark is-spot' }, spotLayer);
+          svgEl('line', { x1: 46, y1: by + 2.5, x2: 33, y2: SPOT_Y[id], 'shape-rendering': 'auto' }, m);
+          box(m, 32, SPOT_Y[id], 1, 1, '#ff5fa8');
+          box(m, 46, by, 5, 5, '#ffffff', 'la-tag');
+          svgEl('text', { x: 48.5, y: by + 4.1, 'text-anchor': 'middle', 'class': 'la-letter' }, m).textContent = String(i + 1);
+        });
+      }
+    };
+  }
+
+  // ---------- scientific diagrams: pencil lines on paper ----------
+  // Each piece of equipment is a 2D symbol made of lines ([x, y] points). A diagram is a list of
+  // lines, shaded areas (only in the "wrong" diagrams) and labels, drawn on a 220 x 150 sheet.
+  function ellPts(cx, cy, rx, ry, a0, a1, n) {
+    var p = [];
+    for (var i = 0; i <= n; i++) { var a = a0 + (a1 - a0) * i / n; p.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]); }
+    return p;
+  }
+  function quadPts(a, b, c, n) {
+    var p = [];
+    for (var i = 0; i <= n; i++) {
+      var t = i / n, u = 1 - t;
+      p.push([u * u * a[0] + 2 * u * t * b[0] + t * t * c[0], u * u * a[1] + 2 * u * t * b[1] + t * t * c[1]]);
+    }
+    return p;
+  }
+  var SYM = {
+    beaker: function (L, cx, by, w, h, o) {
+      var x0 = cx - w / 2, x1 = cx + w / 2, y0 = by - h, wy = by - (o.water || 0);
+      if (o.three) {
+        L.lines.push(ellPts(cx, y0, w / 2, 3.5, 0, 2 * Math.PI, 32), [[x0, y0], [x0, by]], [[x1, y0], [x1, by]], ellPts(cx, by, w / 2, 3.5, 0, Math.PI, 16));
+        if (o.water) L.lines.push(ellPts(cx, wy, w / 2, 3.5, 0, Math.PI, 16));
+      } else {
+        L.lines.push([[x0 - 3, y0 - 2], [x0, y0 + 1], [x0, by], [x1, by], [x1, y0]]);
+        if (o.water) L.lines.push([[x0, wy], [x1, wy]]);
+      }
+      if (o.shade && o.water) L.shade.push([[x0, wy], [x1, wy], [x1, by], [x0, by]]);
+    },
+    flask: function (L, cx, by, w, h, o) {
+      var nw = o.neck / 2, y0 = by - h, sy = y0 + o.neckH;
+      L.lines.push([[cx - nw - 2, y0 - 1], [cx - nw, y0 + 1], [cx - nw, sy], [cx - w / 2, by], [cx + w / 2, by], [cx + nw, sy], [cx + nw, y0 + 1], [cx + nw + 2, y0 - 1]]);
+      if (o.water) {
+        var wy = by - o.water, hx = nw + (w / 2 - nw) * (wy - sy) / (by - sy);
+        L.lines.push([[cx - hx, wy], [cx + hx, wy]]);
+      }
+    },
+    testtube: function (L, cx, top, by, w) {
+      var r = w / 2;
+      L.lines.push([[cx - r - 2, top - 1], [cx - r, top + 1]].concat(ellPts(cx, by - r, r, r, Math.PI, 0, 12)).concat([[cx + r, top + 1], [cx + r + 2, top - 1]]));
+    },
+    basin: function (L, cx, rimY, by, w, o) {
+      var x0 = cx - w / 2, x1 = cx + w / 2, cy = 2 * by - rimY;
+      L.lines.push([[x0 - 4, rimY - 2]].concat(quadPts([x0, rimY], [cx, cy], [x1, rimY], 20)));
+      if (o.water) { // the curve is rimY + 2t(1-t)(cy - rimY), so find t where it reaches the water line
+        var k = (o.water - rimY) / (2 * (cy - rimY)), t = (1 - Math.sqrt(1 - 4 * k)) / 2;
+        L.lines.push([[x0 + w * t, o.water], [x1 - w * t, o.water]]);
+      }
+    },
+    tripod: function (L, cx, top, by, w) {
+      L.lines.push([[cx - w / 2, top], [cx + w / 2, top]], [[cx - w / 2 + 4, top], [cx - w / 2 - 4, by]], [[cx + w / 2 - 4, top], [cx + w / 2 + 4, by]]);
+    },
+    gauze: function (L, cx, y, w) {
+      L.lines.push([[cx - w / 2, y], [cx + w / 2, y], [cx + w / 2, y - 2.5], [cx - w / 2, y - 2.5], [cx - w / 2, y]]);
+    },
+    bunsen: function (L, cx, by, h, o) {
+      var t = by - h;
+      L.lines.push([[cx - 14, by], [cx - 14, by - 4], [cx + 14, by - 4], [cx + 14, by], [cx - 14, by]]);
+      L.lines.push([[cx - 4, by - 4], [cx - 4, by - 9]], [[cx - 4, by - 14], [cx - 4, t]], [[cx + 4, by - 4], [cx + 4, t]]);
+      if (o.flame) {
+        L.lines.push(quadPts([cx - 4, t], [cx - 6, t - 10], [cx, t - 16], 10).concat(quadPts([cx, t - 16], [cx + 6, t - 10], [cx + 4, t], 10).slice(1)));
+        L.lines.push([[cx - 2.5, t], [cx, t - 7], [cx + 2.5, t]]);
+      }
+      if (o.shade) L.shade.push([[cx - 4, t], [cx + 4, t], [cx + 4, by - 4], [cx - 4, by - 4]]);
+    },
+    mat: function (L, cx, by, w) {
+      L.lines.push([[cx - w / 2, by], [cx - w / 2, by - 4], [cx + w / 2, by - 4], [cx + w / 2, by], [cx - w / 2, by]]);
+    },
+    funnel: function (L, cx, rimY, w, coneH, stemTo, o) {
+      L.lines.push([[cx - w / 2, rimY], [cx - 3, rimY + coneH], [cx - 3, stemTo]], [[cx + w / 2, rimY], [cx + 3, rimY + coneH], [cx + 3, stemTo]]);
+      if (o.paper) L.lines.push([[cx - w / 2 + 5, rimY + 1], [cx, rimY + coneH - 5], [cx + w / 2 - 5, rimY + 1]]); // just inside the cone
+    },
+    thermometer: function (L, cx, top, by) {
+      L.lines.push(ellPts(cx, top + 2, 2, 2, Math.PI, 2 * Math.PI, 6), [[cx - 2, top + 2], [cx - 2, by - 7.5]], [[cx + 2, top + 2], [cx + 2, by - 7.5]],
+        ellPts(cx, by - 4, 4, 4, -Math.PI / 3, 4 * Math.PI / 3, 24), [[cx, by - 7], [cx, top + 20]]);
+    },
+    cylinder: function (L, cx, top, by, w) {
+      var x0 = cx - w / 2, x1 = cx + w / 2;
+      L.lines.push([[x0 - 2, top - 1], [x0, top + 1], [x0, by - 3], [x1, by - 3], [x1, top]]);
+      L.lines.push([[x0 - 5, by], [x0 - 5, by - 3], [x1 + 5, by - 3], [x1 + 5, by], [x0 - 5, by]]);
+      for (var y = top + 6, k = 0; y < by - 6; y += 4, k++) L.lines.push([[x1 - (k % 2 ? 2.5 : 5), y], [x1, y]]);
+    }
+  };
+  // Sand in the filter paper: little circles
+  function sand(L, pts) { pts.forEach(function (p) { L.lines.push(ellPts(p[0], p[1], 1.3, 1.3, 0, 2 * Math.PI, 8)); }); }
+
+  // Where label lines start: the left and right edges of the drawing
+  var LAB_L = 56, LAB_R = 164;
+  var HEAT_LABELS = [
+    { t: 'beaker', side: 'r', ax: 132, ay: 44, ly: 40 },
+    { t: 'water', side: 'r', ax: 122, ay: 68, ly: 62 },
+    { t: 'gauze mat', side: 'r', ax: 142, ay: 82.7, ly: 84 },
+    { t: 'tripod', side: 'r', ax: 138, ay: 110, ly: 106 },
+    { t: 'Bunsen burner', side: 'l', ax: 106, ay: 120, ly: 120 },
+    { t: 'heatproof mat', side: 'l', ax: 64, ay: 138, ly: 140 }
+  ];
+  // The filtering set-up's label slots (down the right) and the point each label's line goes to
+  var FILTER_SLOTS = [30, 54, 78, 104, 130];
+  var FILTER_AT = { funnel: [135.2, 48], filter: [126.4, 52], sand: [113, 62], flask: [127.6, 110], water: [122, 132] };
+  var FILTER_LABELS = [['Funnel', 'funnel'], ['Filter paper', 'filter'], ['Sand', 'sand'], ['Conical flask', 'flask'], ['Water', 'water']];
+
+  function heatSetup(o, vessel) {
+    var L = { lines: [], shade: [], labels: [] };
+    SYM.mat(L, 110, 140, 100);
+    SYM.bunsen(L, 110, 136, 32, { flame: true, shade: o.shadeBunsen });
+    SYM.tripod(L, 110, 84, 136, 56);
+    SYM.gauze(L, 110, 84, 64);
+    if (vessel === 'basin') SYM.basin(L, 110, 66, 81.5, 60, { water: 71 });
+    else SYM.beaker(L, 110, 81.5, 44, 46, { water: 26, three: o.three, shade: o.shadeWater });
+    if (o.labels) L.labels = HEAT_LABELS.map(function (lb) {
+      var c = {}; Object.keys(lb).forEach(function (k) { c[k] = lb[k]; });
+      if (o.cross && lb.t === 'beaker') c.ly = 62; // the beaker's and the water's lines swap, so they cross
+      if (o.cross && lb.t === 'water') c.ly = 40;
+      return c;
+    });
+    return L;
+  }
+  function filterSetup(o) {
+    var L = { lines: [], shade: [], labels: [], pen: o.pen, wobble: o.pen };
+    SYM.flask(L, 110, 140, 64, 62, { neck: 16, neckH: 12, water: 14 });
+    SYM.funnel(L, 110, 40, 64, 34, 104, { paper: true });
+    sand(L, [[106, 62], [110, 64], [114, 62], [108, 66.5], [112, 66.5], [104, 59], [116, 59], [110, 59.5]]);
+    if (o.labels) L.labels = FILTER_LABELS.map(function (f, i) { return { t: f[0].toLowerCase(), side: 'r', ax: FILTER_AT[f[1]][0], ay: FILTER_AT[f[1]][1], ly: FILTER_SLOTS[i] }; });
+    return L;
+  }
+  var DG = {
+    heating: function (o) { return heatSetup(o, 'beaker'); },
+    evaporating: function (o) { return heatSetup(o, 'basin'); },
+    filtering: filterSetup,
+    'heating-3d': function () { return heatSetup({ labels: true, three: true, shadeWater: true, shadeBunsen: true, cross: true }, 'beaker'); },
+    'filtering-pen': function () { return filterSetup({ labels: true, pen: true }); },
+    'final-a': function () { return heatSetup({ labels: true, shadeWater: true }, 'beaker'); },
+    'final-b': function () { return heatSetup({ labels: true }, 'beaker'); },
+    'final-c': function () { return heatSetup({ labels: true, cross: true }, 'beaker'); }
+  };
+  // Wobbly lines, as if drawn without a ruler (the same wobble every time)
+  function wobble(p) {
+    var out = [], seed = Math.round(p[0][0] * 7 + p[0][1] * 13);
+    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280 - 0.5; }
+    for (var i = 0; i < p.length - 1; i++) {
+      var a = p[i], b = p[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.sqrt(dx * dx + dy * dy) || 1, n = Math.max(1, Math.ceil(len / 5));
+      for (var j = 0; j < n; j++) {
+        var t = j / n, k = (i === 0 && j === 0) ? 0.3 : 1.7;
+        out.push([a[0] + dx * t - dy / len * rnd() * k, a[1] + dy * t + dx / len * rnd() * k]);
+      }
+    }
+    out.push(p[p.length - 1]);
+    return out;
+  }
+  function ptsAttr(p) { return p.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '); }
+  function drawLines(svg, L) {
+    var ink = L.pen ? '#2a4fb0' : '#4a4760';
+    svgEl('rect', { x: 0, y: 0, width: 220, height: 150, fill: '#fbfaf3' }, svg);
+    var g = svgEl('g', { stroke: ink, fill: 'none', 'stroke-width': L.pen ? 1.25 : 1.05, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+    L.shade.forEach(function (p) { svgEl('polygon', { points: ptsAttr(p), fill: ink, 'fill-opacity': 0.35, stroke: 'none' }, g); });
+    L.lines.forEach(function (p) { svgEl('polyline', { points: ptsAttr(L.wobble ? wobble(p) : p) }, g); });
+    L.labels.forEach(function (lb) {
+      var lx = lb.side === 'l' ? LAB_L : LAB_R, line = [[lx, lb.ly], [lb.ax, lb.ay]];
+      svgEl('polyline', { points: ptsAttr(L.wobble ? wobble(line) : line) }, g);
+      svgEl('text', { x: lb.side === 'l' ? lx - 2 : lx + 2, y: lb.ly + 2.6, 'text-anchor': lb.side === 'l' ? 'end' : 'start', 'class': 'dg-label', fill: ink, stroke: 'none' }, g).textContent = lb.t;
+    });
+    return g;
+  }
+  function diagram(kind, o) {
+    var fig = el('figure', 'diagram' + (o.small ? ' is-small' : ''));
+    if (o.tag) fig.appendChild(el('figcaption', 'diagram-tag', o.tag));
+    var svg = fig.appendChild(svgEl('svg', { viewBox: '0 0 220 150', role: 'img', 'aria-label': o.alt || '' }));
+    drawLines(svg, DG[kind]({ labels: o.labels }));
+    return fig;
+  }
+  // One symbol on its own little sheet, for Sprite to Symbol's cards
+  function symbolArt(id) {
+    var L = { lines: [], shade: [], labels: [] };
+    ({
+      beaker: function () { SYM.beaker(L, 32, 54, 32, 38, { water: 16 }); },
+      flask: function () { SYM.flask(L, 32, 56, 40, 46, { neck: 12, neckH: 12, water: 12 }); },
+      testtube: function () { SYM.testtube(L, 32, 8, 56, 12); },
+      basin: function () { SYM.basin(L, 32, 26, 40, 50, { water: 30 }); },
+      tripod: function () { SYM.tripod(L, 32, 26, 58, 46); SYM.gauze(L, 32, 26, 54); },
+      bunsen: function () { SYM.bunsen(L, 32, 58, 40, {}); },
+      funnel: function () { SYM.funnel(L, 32, 10, 46, 26, 58, {}); },
+      thermometer: function () { SYM.thermometer(L, 32, 4, 60); },
+      cylinder: function () { SYM.cylinder(L, 32, 6, 60, 14); }
+    })[id]();
+    var svg = svgEl('svg', { viewBox: '0 0 64 64', 'class': 'symbol-art', 'aria-hidden': 'true' });
+    svgEl('rect', { x: 0, y: 0, width: 64, height: 64, fill: '#fbfaf3' }, svg);
+    var g = svgEl('g', { stroke: '#4a4760', fill: 'none', 'stroke-width': 1.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+    L.lines.forEach(function (p) { svgEl('polyline', { points: ptsAttr(p) }, g); });
+    return svg;
+  }
+
+  // ---------- Rig Builder: untangle the labels (tap two to swap them) until no lines cross ----------
+  function crosses(a, b, c, d) {
+    function side(p, q, r) { return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); }
+    return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+  }
+  function labelPuzzle(box, L, done) {
+    var fig = box.appendChild(el('figure', 'diagram label-puzzle'));
+    // Zoomed in on the drawing and its labels, so the labels are big enough to tap on a phone
+    var svg = fig.appendChild(svgEl('svg', { viewBox: '62 16 158 128', role: 'group', 'aria-label': 'Your diagram of the filtering set-up, with its labels down the right-hand side' }));
+    drawLines(svg, DG[L.diagram]({}));
+    var order = L.parts.slice(), sel = null, solved = false, lines = [], tags = [];
+    function seg(i) { return [[LAB_R, FILTER_SLOTS[i]], FILTER_AT[order[i].part]]; }
+    function tangles() {
+      var out = [];
+      for (var i = 0; i < order.length; i++) for (var j = i + 1; j < order.length; j++) {
+        var a = seg(i), b = seg(j);
+        if (crosses(a[0], a[1], b[0], b[1])) out.push([i, j]);
+      }
+      return out;
+    }
+    var tries = 0;
+    do { order = shuffle(L.parts); tries++; } while (tangles().length < 2 && tries < 50);
+    var lg = svgEl('g', { 'class': 'lp-lines' }, svg);
+    FILTER_SLOTS.forEach(function (y, i) {
+      lines.push(svgEl('line', { x1: LAB_R, y1: y }, lg));
+      var t = svgEl('g', { 'class': 'lp-tag', tabindex: '0', role: 'button', 'aria-pressed': 'false' }, svg);
+      svgEl('rect', { x: LAB_R + 1, y: y - 7.5, width: 53, height: 15 }, t);
+      svgEl('text', { x: LAB_R + 4, y: y + 3 }, t);
+      t.addEventListener('click', function () { pick(i); });
+      t.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(i); } });
+      tags.push(t);
+    });
+    var status = box.appendChild(el('p', 'lp-status'));
+    status.setAttribute('aria-live', 'polite');
+    var said = sayBox(box);
+    function paint() {
+      var bad = tangles(), hit = {};
+      bad.forEach(function (p) { hit[p[0]] = hit[p[1]] = 1; });
+      order.forEach(function (p, i) {
+        var at = FILTER_AT[p.part];
+        lines[i].setAttribute('x2', at[0]);
+        lines[i].setAttribute('y2', at[1]);
+        lines[i].setAttribute('class', hit[i] ? 'is-cross' : solved ? 'is-done' : '');
+        tags[i].querySelector('text').textContent = p.label;
+        tags[i].setAttribute('aria-pressed', sel === i ? 'true' : 'false');
+        tags[i].setAttribute('aria-label', p.label + (hit[i] ? ': its line crosses another' : ''));
+      });
+      status.textContent = bad.length ? 'Lines that cross: ' + bad.length + (sel === null ? '. Tap a label to pick it up.' : '. Now tap the label to swap it with.') : 'No lines cross!';
+      return bad.length;
+    }
+    function pick(i) {
+      if (solved) return;
+      beep(SFX.tap);
+      if (sel === null) sel = i;
+      else if (sel === i) sel = null;
+      else {
+        var t = order[sel];
+        order[sel] = order[i];
+        order[i] = t;
+        sel = null;
+      }
+      if (!paint()) {
+        solved = true;
+        paint();
+        tags.forEach(function (t) { t.setAttribute('tabindex', '-1'); t.setAttribute('aria-disabled', 'true'); });
+        fig.classList.add('is-solved');
+        beep(SFX.ok);
+        say(said, '✓ ' + L.done, 'good');
+        done();
+      }
+    }
+    paint();
+  }
+
+  // ============================================================
   //  Sections: stage map, stars and saving
   // ============================================================
   Array.prototype.forEach.call(document.querySelectorAll('.stages'), function (root) {
@@ -2049,7 +2998,7 @@
       play.textContent = '';
       var c = {
         s: s, sec: sec, play: play, mistakes: 0, done: false, live: false,
-        icons: ICONS, worlds: WORLDS, saved: saved, save: save, uid: root.id + '-' + s.id
+        icons: ICONS, worlds: WORLDS, data: DATA, saved: saved, save: save, uid: root.id + '-' + s.id
       };
       playing[s.id] = c;
       c.miss = function () { c.mistakes++; };
