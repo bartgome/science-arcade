@@ -154,7 +154,7 @@ kbd {
 /* ---------- Pixel borders (notched corners) ---------- */
 .panel, .btn, .world-card, .year-card, .vocab-card, .dlg, .topic-banner, .sci-card, .bee-rank, .bee-timer, .enter-world, .level-up-badge,
 .map-num, .sort-card, .bin-btn, .opt, .hyp, .meter-bar, .post, .patch-out, .myth, .clear, .wheel-tile, .wheel-info, .know, .portal, .arena, .beach, .spk,
-.area-tab, .vs, .vs-card, .product, .siren, .cool, .lab-scene, .beakers, .method-doc, .risk-sheet {
+.area-tab, .vs, .vs-card, .product, .siren, .cool, .lab-wrap, .beakers, .method-doc, .risk-sheet {
   --b: var(--line);
   border: 0;
   box-shadow:
@@ -2004,13 +2004,23 @@ html.coin-skip main, html.coin-skip .site-header { animation: none; }
 .cool-log b { flex: none; font-family: var(--font-display); font-weight: 400; color: var(--cyan); }
 
 /* Spot the Hazard: the lab picture */
-.spot-count { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.45rem; letter-spacing: .04em; color: var(--yellow); }
-.lab-scene { display: block; width: calc(100% - 8px); height: auto; margin: 4px; background: #b9bde6; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.spot-ring { fill: none; stroke-width: 1; pointer-events: none; transform-box: fill-box; transform-origin: center; }
-.spot-ring.is-found { stroke: var(--yellow); }
-.spot-ring.is-safe { stroke: var(--red); stroke-dasharray: 2 1; opacity: .75; }
-.spot-badge, .spot-num { pointer-events: none; }
-.spot-num { font-family: var(--font-display); font-size: 6.5px; fill: #1a1033; }
+.spot-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 0 0 8px; }
+.spot-count { margin: 0; font-family: var(--font-display); font-size: 1.45rem; letter-spacing: .04em; color: var(--yellow); }
+/* The picture sits in a frame; on phones, Zoom in doubles it and the frame scrolls sideways */
+.lab-wrap { margin: 4px; overflow: hidden; background: #f6f1e7; }
+.lab-wrap.is-zoomed { overflow-x: auto; overscroll-behavior-x: contain; }
+.lab-scene { display: block; width: 100%; height: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.lab-wrap.is-zoomed .lab-scene { width: 200%; max-width: none; }
+.spot-zoom { display: none; }
+@media (max-width: 700px) { .spot-zoom { display: inline-flex; } }
+/* Rings round what's been tapped: a dark edge so they show up on the pale paper */
+.spot-ring { pointer-events: none; transform-box: fill-box; transform-origin: center; }
+.spot-ring rect { shape-rendering: crispEdges; }
+.spot-ring-out { fill: none; stroke: #1a1033; stroke-width: 12; }
+.spot-ring-in { fill: none; stroke: var(--yellow); stroke-width: 6; }
+.spot-ring.is-safe .spot-ring-in { stroke: var(--red); stroke-dasharray: 14 8; }
+.spot-ring.is-safe { opacity: .85; }
+.spot-num { font-family: var(--font-display); font-size: 32px; fill: #1a1033; }
 .spot-log { display: grid; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
 .spot-alt { margin-top: 14px; }
 .spot-alt summary { font-family: var(--font-display); font-size: 1.25rem; letter-spacing: .03em; color: var(--muted); }

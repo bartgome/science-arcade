@@ -1069,13 +1069,22 @@
       call();
     },
 
-    // ---- 5. Spot the Hazard: tap the hazards in a pixel lab (or check spots from a list) ----
+    // ---- 5. Spot the Hazard: tap the hazards in a pencil-drawn lab (or check spots from a list) ----
     spot: function (c) {
       var s = c.s, st = c.step(), byId = {}, found = {}, tried = {}, total = 0, got = 0, btns = {};
       s.spots.forEach(function (sp) { byId[sp.id] = sp; if (sp.hazard) total++; });
-      var count = st.appendChild(el('p', 'spot-count'));
-      var scene = labScene(function (id) { check(id); }, function () {
+      var head = st.appendChild(el('div', 'spot-head'));
+      var count = head.appendChild(el('p', 'spot-count'));
+      var scene = labScene(s.picture, s.spots, function (id) { check(id); }, function () {
         say(said, 'Nothing there. Look for something that could cause harm.');
+      });
+      // Phones: Zoom in doubles the picture, and you swipe sideways to look round it
+      var zoom = head.appendChild(button('Zoom in', 'btn-small spot-zoom'));
+      zoom.addEventListener('click', function () {
+        var on = !scene.node.classList.contains('is-zoomed');
+        scene.node.classList.toggle('is-zoomed', on);
+        zoom.textContent = on ? 'Zoom out' : 'Zoom in';
+        scene.node.scrollLeft = on ? (scene.node.scrollWidth - scene.node.clientWidth) / 2 : 0;
       });
       st.appendChild(scene.node);
       var said = sayBox(st);
@@ -1416,19 +1425,6 @@
     if (cls) r.setAttribute('class', cls);
     return r;
   }
-  // A text grid: each letter is a colour from pal ('.' and unknown letters are empty).
-  // Runs of one colour in a row become one rectangle.
-  function sprite(parent, x, y, rows, pal) {
-    rows.forEach(function (row, dy) {
-      for (var dx = 0; dx < row.length;) {
-        var ch = row[dx], n = 1;
-        while (dx + n < row.length && row[dx + n] === ch) n++;
-        if (pal[ch]) box(parent, x + dx, y + dy, n, 1, pal[ch]);
-        dx += n;
-      }
-    });
-  }
-
   // Label Scanner: a brown bottle with a hazard pictogram on its label
   function bottle(base, id) {
     var b = el('span', 'bottle');
@@ -1512,149 +1508,51 @@
     };
   }
 
-  // Spot the Hazard: a lab with eight hazards and five safe things.
-  // onPick(id) when a spot is tapped; onMiss() when the tap misses every spot.
-  // Each spot is [x, y, width, height] in the picture's pixels; its id matches the data file.
-  var SPOTS = {
-    hair: [5, 32, 22, 26], forehead: [39, 31, 13, 12], lunch: [27, 48, 17, 11], tube: [70, 34, 22, 25],
-    sniff: [100, 39, 18, 20], bag: [16, 79, 22, 17], spill: [57, 84, 31, 11], glass: [101, 82, 22, 13],
-    shelf: [56, 10, 47, 20], blanket: [142, 20, 15, 20], eyewash: [122, 28, 15, 13], sink: [122, 45, 20, 16], bin: [141, 78, 16, 20]
-  };
-  function labScene(onPick, onMiss) {
-    var svg = svgEl('svg', {
-      viewBox: '0 0 160 100', 'class': 'lab-scene', 'shape-rendering': 'crispEdges', role: 'img',
-      'aria-label': 'A school science lab. Five students stand at a long bench with Bunsen burners, beakers, a lunchbox and a sink. ' +
-        'On the wall are a window, a shelf of bottles, a green sign and a red pouch. On the floor in front of the bench are a school bag, a puddle, ' +
-        'some sharp pieces and a yellow bin. If you can’t tap the picture, use the list of spots below it.'
-    });
-    var g = svgEl('g', {}, svg);
-    // the room
-    box(g, 0, 0, 160, 76, '#b9bde6');
-    box(g, 0, 76, 160, 24, '#6d6fa3');
-    for (var fx = 8; fx < 160; fx += 16) box(g, fx, 76, 1, 24, '#5f6196');
-    box(g, 0, 88, 160, 1, '#5f6196');
-    // window
-    box(g, 6, 6, 30, 22, '#ffffff');
-    [[8, 8], [22, 8], [8, 18], [22, 18]].forEach(function (p) { box(g, p[0], p[1], 12, 8, '#8fd3ff'); });
-    box(g, 10, 10, 6, 2, '#ffffff'); box(g, 12, 9, 3, 1, '#ffffff'); box(g, 25, 20, 5, 1, '#c8ecff');
-    // shelf of bottles, lids on
-    box(g, 56, 24, 46, 2, '#8a5a26'); box(g, 56, 26, 46, 1, '#5e3c18');
-    box(g, 60, 27, 2, 3, '#5e3c18'); box(g, 96, 27, 2, 3, '#5e3c18');
-    ['#c97a1c', '#4d8bff', '#22b04a', '#c97a1c', '#b28cff', '#4d8bff'].forEach(function (col, i) {
-      var x = 59 + i * 7;
-      box(g, x, 16, 5, 8, col); box(g, x + 1, 14, 3, 2, col); box(g, x + 1, 12, 3, 2, '#1a1033'); box(g, x + 1, 19, 3, 2, '#ffffff');
-    });
-    // eye wash sign and fire blanket
-    box(g, 124, 30, 11, 10, '#22b04a');
-    box(g, 127, 33, 5, 1, '#ffffff'); box(g, 126, 34, 7, 2, '#ffffff'); box(g, 127, 36, 5, 1, '#ffffff'); box(g, 129, 34, 1, 2, '#1a1033');
-    box(g, 128, 31, 1, 1, '#3de8ff'); box(g, 131, 31, 1, 1, '#3de8ff');
-    box(g, 144, 22, 11, 14, '#ff4d5e'); box(g, 144, 35, 11, 1, '#c0306e'); box(g, 145, 24, 9, 2, '#ffffff');
-    box(g, 146, 36, 2, 3, '#ffffff'); box(g, 151, 36, 2, 3, '#ffffff');
-    // the students, behind the bench
-    person(g, 6, 33, { skin: '#f1c27d', hair: '#5a3a1a', style: 'long', glasses: 'on' });
-    person(g, 40, 33, { skin: '#8d5524', hair: '#1a1033', style: 'short', glasses: 'up' });
-    person(g, 60, 33, { skin: '#ffdbac', hair: '#e8c15a', style: 'tied', glasses: 'on' });
-    person(g, 88, 33, { skin: '#c68642', hair: '#2b1a0e', style: 'tied', glasses: 'on' });
-    person(g, 103, 44, { skin: '#e0ac69', hair: '#a0522d', style: 'short', glasses: 'on' });
-    // long loose hair, hanging right beside the flame
-    box(g, 16, 39, 2, 9, '#5a3a1a'); box(g, 18, 43, 1, 4, '#5a3a1a');
-    // C's arm, holding the test tube in a holder
-    box(g, 69, 42, 3, 2, '#f5f2ff'); box(g, 71, 44, 2, 3, '#f5f2ff'); box(g, 72, 46, 2, 2, '#ffdbac'); box(g, 73, 46, 3, 1, '#8a5a26');
-    // the bench
-    box(g, 0, 58, 160, 3, '#2b2a3a'); box(g, 0, 58, 160, 1, '#45445a');
-    box(g, 0, 61, 160, 15, '#e0dcf5');
-    for (var dx = 0; dx < 160; dx += 20) { box(g, dx, 61, 1, 13, '#b8b2dd'); box(g, dx + 16, 66, 2, 4, '#5a567a'); }
-    box(g, 0, 74, 160, 2, '#5a567a');
-    // sink and tap
-    box(g, 124, 58, 16, 2, '#5d6680');
-    box(g, 136, 49, 2, 9, '#d9d4ff'); box(g, 131, 49, 6, 2, '#d9d4ff'); box(g, 131, 51, 2, 1, '#9aa3b8'); box(g, 136, 47, 3, 2, '#4d8bff');
-    // A's Bunsen burner on a mat
-    box(g, 17, 57, 10, 1, '#5a567a');
-    bunsen(g, 19, 57);
-    // lunchbox and a sandwich
-    box(g, 28, 53, 9, 5, '#ff5fa8'); box(g, 28, 52, 9, 1, '#c0306e');
-    box(g, 31, 50, 3, 1, '#c0306e'); box(g, 31, 51, 1, 1, '#c0306e'); box(g, 33, 51, 1, 1, '#c0306e');
-    box(g, 38, 54, 5, 4, '#f3d9a6'); box(g, 38, 54, 5, 1, '#c97a1c');
-    // B's beaker
-    beakerAt(g, 51, 58, 6, 7, '#5cff7a');
-    // C's Bunsen and the test tube, pointing at D, spitting
-    bunsen(g, 74, 57);
-    for (var i = 0; i < 8; i++) box(g, 76 + i, 46 - i, 2, 2, i < 3 ? '#4d8bff' : '#d9f2ff');
-    box(g, 86, 38, 1, 1, '#4d8bff'); box(g, 88, 36, 1, 1, '#3de8ff'); box(g, 87, 40, 1, 1, '#4d8bff');
-    // E's beaker, nose right over it, with fumes rising round E's face
-    beakerAt(g, 102, 58, 12, 7, '#b28cff');
-    [[101, 50], [100, 48], [101, 46], [100, 44], [114, 50], [115, 48], [114, 46], [115, 44]].forEach(function (p) { box(g, p[0], p[1], 1, 2, '#5cff7a'); });
-    // on the floor: bag, spill, broken glass, the broken glass bin
-    box(g, 19, 84, 13, 11, '#2a4fb0'); box(g, 19, 84, 13, 4, '#4d8bff'); box(g, 24, 87, 3, 2, '#ffd23f');
-    box(g, 23, 81, 5, 1, '#2a4fb0'); box(g, 23, 82, 1, 2, '#2a4fb0'); box(g, 27, 82, 1, 2, '#2a4fb0'); box(g, 32, 93, 5, 1, '#2a4fb0');
-    box(g, 60, 88, 22, 4, '#3de8ff'); box(g, 63, 86, 12, 2, '#3de8ff'); box(g, 66, 92, 14, 2, '#3de8ff'); box(g, 82, 89, 4, 2, '#3de8ff');
-    box(g, 64, 88, 4, 1, '#a8f4ff'); box(g, 74, 90, 3, 1, '#a8f4ff');
-    [[105, 89, 4, 2], [106, 88, 2, 1], [111, 86, 3, 3], [112, 85, 1, 1], [116, 90, 4, 2], [117, 89, 2, 1], [109, 91, 2, 1], [120, 87, 2, 1]].forEach(function (s) {
-      box(g, s[0], s[1], s[2], s[3], '#d9f2ff');
-    });
-    [[106, 89], [112, 86], [117, 90]].forEach(function (p) { box(g, p[0], p[1], 1, 1, '#ffffff'); });
-    box(g, 143, 80, 13, 2, '#1a1033'); box(g, 144, 82, 11, 15, '#ffd23f'); box(g, 146, 86, 7, 5, '#1a1033');
-    box(g, 148, 88, 1, 1, '#ffffff'); box(g, 150, 87, 1, 1, '#ffffff'); box(g, 149, 89, 2, 1, '#ffffff');
+  // Spot the Hazard: a coloured-pencil picture of a busy lab (assets/img/, made by tools/make-pencil.py)
+  // with tap areas from the data file. Each spot's at: is a list of [x, y, width, height] boxes in
+  // the picture's pixels; the ring goes round the first. onPick(id) when a spot is tapped; onMiss()
+  // when the tap misses every spot.
+  var IMG_BASE = ICON_BASE.replace(/icons\/$/, '');
+  function labScene(pic, spots, onPick, onMiss) {
+    var W = pic.width, H = pic.height, areas = {};
+    spots.forEach(function (sp) { if (sp.at && sp.at.length) areas[sp.id] = sp.at; });
+    var wrap = el('div', 'lab-wrap');
+    var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, 'class': 'lab-scene', role: 'img', 'aria-label': pic.alt }, wrap);
+    svgEl('image', { href: IMG_BASE + pic.src, width: W, height: H, preserveAspectRatio: 'none' }, svg);
     var marks = svgEl('g', { 'class': 'spot-marks' }, svg);
-
     svg.addEventListener('click', function (e) {
       var ctm = svg.getScreenCTM();
       if (!ctm) return;
       var pt = svg.createSVGPoint();
       pt.x = e.clientX; pt.y = e.clientY;
-      var p = pt.matrixTransform(ctm.inverse()), best = null, bestD = 1e9;
-      Object.keys(SPOTS).forEach(function (id) {
-        var r = SPOTS[id], pad = 2;
-        if (p.x < r[0] - pad || p.x > r[0] + r[2] + pad || p.y < r[1] - pad || p.y > r[1] + r[3] + pad) return;
-        var d = Math.abs(p.x - (r[0] + r[2] / 2)) + Math.abs(p.y - (r[1] + r[3] / 2));
-        if (d < bestD) { bestD = d; best = id; }
+      var p = pt.matrixTransform(ctm.inverse()), pad = W / 100, best = null, bestD = 1e9;
+      Object.keys(areas).forEach(function (id) {
+        areas[id].forEach(function (r) {
+          if (p.x < r[0] - pad || p.x > r[0] + r[2] + pad || p.y < r[1] - pad || p.y > r[1] + r[3] + pad) return;
+          // where boxes overlap, the one whose middle is nearest wins
+          var d = Math.abs(p.x - (r[0] + r[2] / 2)) + Math.abs(p.y - (r[1] + r[3] / 2));
+          if (d < bestD) { bestD = d; best = id; }
+        });
       });
       if (best) onPick(best); else onMiss();
     });
     return {
-      node: svg,
+      node: wrap,
       mark: function (id, kind, n) {
-        var r = SPOTS[id];
+        var r = areas[id] && areas[id][0];
         if (!r) return;
-        var ring = svgEl('rect', { x: r[0], y: r[1], width: r[2], height: r[3], 'class': 'spot-ring is-' + kind }, marks);
+        var ring = svgEl('g', { 'class': 'spot-ring is-' + kind }, marks);
+        svgEl('rect', { x: r[0], y: r[1], width: r[2], height: r[3], 'class': 'spot-ring-out' }, ring);
+        svgEl('rect', { x: r[0], y: r[1], width: r[2], height: r[3], 'class': 'spot-ring-in' }, ring);
         replay(ring, 'pop-in');
         if (kind === 'found') {
-          box(marks, r[0] - 1, r[1] - 1, 7, 7, '#ffd23f', 'spot-badge');
-          svgEl('text', { x: r[0] + 2.5, y: r[1] + 4.6, 'text-anchor': 'middle', 'class': 'spot-num' }, marks).textContent = n;
+          box(ring, r[0] - 12, r[1] - 12, 46, 46, '#1a1033', 'spot-badge');
+          box(ring, r[0] - 8, r[1] - 8, 38, 38, '#ffd23f', 'spot-badge');
+          svgEl('text', { x: r[0] + 11, y: r[1] + 22, 'text-anchor': 'middle', 'class': 'spot-num' }, ring).textContent = n;
         }
       }
     };
   }
-  // A student from the waist up (the bench hides the rest): 10 pixels wide.
-  // o.style: short, long or tied; o.glasses: on, up (on the forehead) or none
-  function person(g, x, y, o) {
-    var rows = [
-      '..hhhhhh..', '.hhhhhhhh.', '.hssssssh.', '.ssssssss.', '.ssssssss.', '..ssssss..', '...ssss...',
-      '.wwwwwwww.', 'wwwwbbwwww', 'wwwwbbwwww'
-    ];
-    for (var k = 0; k < 15; k++) rows.push('Wwwwwwwwww');
-    rows = rows.map(function (r) { return r.split(''); });
-    if (o.style === 'long') for (var j = 2; j < 15; j++) { rows[j][0] = 'h'; rows[j][9] = 'h'; }
-    rows[3][3] = rows[3][6] = 'k';
-    if (o.glasses === 'on') { for (var a = 1; a < 9; a++) if (rows[3][a] !== 'k') rows[3][a] = 'g'; }
-    if (o.glasses === 'up') for (var b = 1; b < 9; b++) rows[1][b] = 'g';
-    sprite(g, x, y, rows.map(function (r) { return r.join(''); }), {
-      h: o.hair, s: o.skin, k: '#1a1033', g: '#7fe8ff', w: '#f5f2ff', W: '#cfcbe8', b: '#4d8bff'
-    });
-    if (o.style === 'tied') { box(g, x + 4, y - 2, 3, 2, o.hair); box(g, x + 4, y - 1, 3, 1, '#ff5fa8'); }
-  }
-  function bunsen(g, x, base) {
-    box(g, x, base - 1, 6, 2, '#5d6680');
-    box(g, x + 2, base - 10, 2, 9, '#9aa3b8');
-    box(g, x + 1, base - 7, 1, 2, '#5d6680');
-    box(g, x + 1, base - 17, 4, 7, '#4d8bff'); box(g, x + 2, base - 19, 2, 2, '#4d8bff');
-    box(g, x + 2, base - 15, 2, 5, '#3de8ff');
-  }
-  function beakerAt(g, x, base, w, h, liquid) {
-    box(g, x, base - h, 1, h, '#8fb8d9'); box(g, x + w - 1, base - h, 1, h, '#8fb8d9'); box(g, x, base - 1, w, 1, '#8fb8d9');
-    box(g, x + 1, base - Math.ceil(h / 2) - 1, w - 2, Math.ceil(h / 2), liquid);
-  }
-
   // Print just one thing on the page (the clear card, or a risk assessment); see .print-card in the CSS
   function printOnly(node) {
     var html = document.documentElement, path = [];
