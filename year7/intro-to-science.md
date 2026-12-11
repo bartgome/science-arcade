@@ -10,7 +10,7 @@ tagline: "Lab safety, equipment and thinking like a scientist"
 # _data/year7/lab_safety.yml. The vocab list below is kept for later: to show its cards
 # again, add {% include vocab.html %} on its own line under the areas.
 # "areas" lists the page's areas of games, in order (the same keys as in the includes
-# below, and the data files' names). The Year 7 page uses it to show their stars on this
+# below, and the data files' names). The Level 7 page uses it to show their stars on this
 # world's card, and with two or more areas the page shows a tab for each.
 areas:
   - key: y7-nature-of-science

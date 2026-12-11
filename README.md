@@ -1,12 +1,12 @@
 # Science Arcade
 
-A retro, arcade-style science website for Years 7 to 10, with a **Daily Science Bee** word puzzle on the home page.
+A retro, arcade-style science website for Years 7 to 10, with a **Daily Science Bee** word puzzle on the home page. To stay on theme, the site calls each school year a **Level** (Level 7 is Year 7, and so on).
 
 - **No logins, no student data.** Nothing is sent anywhere. Puzzle progress is saved only in each student's own browser.
 - **A new puzzle every midnight**, using the student's own device clock. There's no server: each day's puzzle is picked from the date.
 - **The longest word each day is always a science word.** Science words earn bonus points and show a definition, with a link to the topic page where students learn it.
-- Pages for **Year 7** (Introduction to Science, Chemistry, Biology, Physics, Earth & Space) and **Years 8 to 10** (Chemistry, Biology, Physics, Earth & Space). The overviews are drafted to align with the Australian Curriculum v9.
-- **Choose your world with a joystick.** Each year page shows one world at a time, with its neighbours faded at either side. Students click either side of the pixel joystick (or hold it down to keep going), press the ◀ ▶ arrow keys, drag or swipe on a phone, or tap a dot to jump. The joystick reacts like the real thing: it tilts, thunks, lights up the button on that side and leans towards the mouse. Until a student first uses it, it gives a little wiggle every few seconds to show it works. The worlds glide round in a loop from the last world back to World 1. Enter (or a click on the middle card) starts that world. To link straight to a world, add `#world-3` (for example) to the year page's address.
+- Pages for **Level 7** (Introduction to Science, Chemistry, Biology, Physics, Earth & Space) and **Levels 8 to 10** (Chemistry, Biology, Physics, Earth & Space). The overviews are drafted to align with the Australian Curriculum v9.
+- **Choose your world with a joystick.** Each level page shows one world at a time, with its neighbours faded at either side. Students click either side of the pixel joystick (or hold it down to keep going), press the ◀ ▶ arrow keys, drag or swipe on a phone, or tap a dot to jump. The joystick reacts like the real thing: it tilts, thunks, lights up the button on that side and leans towards the mouse. Until a student first uses it, it gives a little wiggle every few seconds to show it works. The worlds glide round in a loop from the last world back to World 1. Enter (or a click on the middle card) starts that world. To link straight to a world, add `#world-3` (for example) to the year page's address.
 
 > **Please check the drafted content.** The overviews, goals and vocabulary were written to match the AC v9 Science Understanding topics for each year. Compare them with your school's scope and sequence and edit them freely.
 
@@ -30,12 +30,14 @@ Every topic page is a simple text file written in Markdown:
 | Page | File |
 |---|---|
 | Home page text | `index.html` (mostly the game; usually leave this alone) |
-| Year 7 page (level-up badge and search description) | `year7/index.md` |
-| Year 7 Chemistry | `year7/chemistry.md` |
-| Year 9 Earth & Space | `year9/earth-and-space.md` |
+| Level 7 page (level-up badge and search description) | `year7/index.md` |
+| Level 7 Chemistry | `year7/chemistry.md` |
+| Level 9 Earth & Space | `year9/earth-and-space.md` |
 | …and so on | `yearN/topic.md` |
 
-On the year pages (`yearN/index.md`), the `levelup:` line at the top sets the green badge under the big year number: `1` shows LEVEL UP!, `2` shows LEVEL UP ×2 and `3` shows LEVEL UP ×3. Leave the line out for no badge (as in Year 7).
+On the level pages (`yearN/index.md`), the `levelup:` line at the top sets the green badge under the big level number: `1` shows LEVEL UP!, `2` shows LEVEL UP ×2 and `3` shows LEVEL UP ×3. Leave the line out for no badge (as in Level 7).
+
+The folders and web addresses still say `year7`, `year8` and so on, so old links and students' saved stars keep working. The word "Level" on screen comes from the `title:` line in each `yearN/index.md`, the layouts in `_layouts/` (the level page heading, the breadcrumb and the "Level 7 · World 1" line on world pages), the year cards in `index.html`, the L7 to L10 menu in `_layouts/default.html` and the clear card in `assets/js/stages.js`.
 
 To edit one:
 
@@ -80,9 +82,9 @@ vocab:
 
 Keep the same indenting (spaces, not tabs) and keep the quote marks around the definition.
 
-### Edit an area of games (Year 7 · World 1: "Introduction to Science")
+### Edit an area of games (Level 7 · World 1: "Introduction to Science")
 
-Year 7's first world is built from **areas of mini games** (stages) instead of plain Markdown. Each area has nine stages, and every word students read in it is in one file:
+Level 7's first world is built from **areas of mini games** (stages) instead of plain Markdown. Each area has nine stages, and every word students read in it is in one file:
 
 | Area | Stages | Text file |
 | --- | --- | --- |
@@ -99,7 +101,7 @@ Year 7's first world is built from **areas of mini games** (stages) instead of p
 - **The clear card** sits after the last stage of each area. It's locked until every stage has stars. Then students type their first name and can **Save picture** (a PNG to upload to Classroom or Teams) or **Print** just the card. It works on trust: a student could fake it with browser tricks. Area 1's card also links on to Area 2.
 - **Area 2 extras:** students can copy or print their finished risk assessment table (stage 8), and the Safety Gear Locker (stage 3) ends with a "Find it in your lab" checklist so they can look for each piece of gear in your room. Once they have stars there, the checklist comes first when they come back.
 - **Spot the Hazard (Area 2, stage 5)** uses your lab drawing redrawn in coloured pencil: `assets/img/lab-hazards.webp`. It has 15 hazards and 4 safe spots. Each spot's tap area is one or more `at: [x, y, w, h]` boxes in `_data/year7/lab_safety.yml`, measured on the 1000 × 834 picture. Tapping a part of the picture that isn't a spot says "Nothing there" and costs nothing. On phones a **Zoom in** button doubles the picture and lets students scroll it sideways. To redo the pencil look from a new or sharper scan, run `python3 tools/make-pencil.py scan.png assets/img/lab-hazards.webp` (it needs Python with Pillow and NumPy). If the new picture has a different size, update `width` and `height` under `picture:` and re-measure the boxes.
-- The Year 7 page shows World 1's stars on its card, with one row of pips for each area. That comes from the `areas:` list at the top of `year7/intro-to-science.md`, in the same order as the areas on the page. Each `key` must match the `key` in that area's include line.
+- The Level 7 page shows World 1's stars on its card, with one row of pips for each area. That comes from the `areas:` list at the top of `year7/intro-to-science.md`, in the same order as the areas on the page. Each `key` must match the `key` in that area's include line.
 - **Please check stage 7 (65,000+ Years of Science).** It uses the Noongar six seasons of south-west Western Australia, as shared publicly by Noongar people and organisations (including on the Bureau of Meteorology's Indigenous Weather Knowledge pages), plus Kamilaroi and Euahlayi knowledge of the Emu in the Sky. If your school is on a different Country, you can swap in that Country's seasonal calendar, from a source shared with its knowledge holders' permission, under `calendar:` in the same file.
 - The page's old text (mission briefing, vocab and so on) was replaced by the area. The `vocab:` list is still at the top of `year7/intro-to-science.md`, so its words stay in the Science Bee. To show the vocab cards again, add `{% include vocab.html %}` on its own line at the end of that file.
 - How it works: the page includes `_includes/stages.html` once for each area (with its data file, `area=` number and `key`), and `assets/js/stages.js` plays the games. A later area can reuse any of the games with a new data file: add it to the `areas:` list and add another include line, and a new tab appears.
@@ -128,7 +130,7 @@ Edit `_config.yml` and change `title:` (and `tagline:`, which shows in the brows
 - Sound effects are off by default. One **Sound** switch covers the whole site: turning it on or off in the Science Bee or under any stage map changes it everywhere.
 - **The toolbar buttons** (How to play, Hints, Yesterday and Sound here, and Sound, Read aloud and Reset area under each stage map) are chunky arcade keys coloured by job: cyan keys open things, green slide switches turn a setting on or off, and red resets. With a mouse, a key rises and fills with colour when you hover over it; pressing it slams it flat and flashes it white, with a short click while Sound is on. Their little icons are text grids in `_data/glyphs.yml` (X = a pixel), so you can edit them there with no script to run.
 - All the pixel icons (subjects, ranks, sparkle, logo, joystick, coin) are drawn from text grids in `tools/make-icons.mjs`. Edit a grid and run `node tools/make-icons.mjs` to redraw them. The two spinning planets beside "Choose your world" (lava world and gas giant) are drawn there too, from a flat surface map that the script wraps round a sphere 16 times to make each rotation strip. So are the coins that spin beside "Select your level" on the home page.
-- Each world icon has its own little looping animation, drawn frame by frame in `tools/make-icons.mjs` (saved as `intro-loop.svg`, `chemistry-loop.svg` and so on). Light shines through the magnifying glass, the flask boils, the DNA turns, the pendulum swings and the ringed planet spins with a tiny bob. The world facing you on a year page loops all the time; the other worlds, the icons on the home page's Year cards and the icon on a world's own page loop while you hover over them.
+- Each world icon has its own little looping animation, drawn frame by frame in `tools/make-icons.mjs` (saved as `intro-loop.svg`, `chemistry-loop.svg` and so on). Light shines through the magnifying glass, the flask boils, the DNA turns, the pendulum swings and the ringed planet spins with a tiny bob. The world facing you on a level page loops all the time; the other worlds, the icons on the home page's Level cards and the icon on a world's own page loop while you hover over them.
 - The mouse pointer is a yellow pixel arrow with a pink shadow, which turns into a pointing hand over anything you can click. It's drawn in `tools/make-icons.mjs` too, which saves it as small pictures in `assets/img/cursor/` (a normal and a sharper double-size copy of each). Phones and tablets have no pointer, so they don't show it. To go back to the computer's own pointer, delete the block that starts `/* The mouse pointer` near the top of `assets/css/arcade.css`.
 - The rules don't pop up on their own. Students open them with the **How to play** button.
 

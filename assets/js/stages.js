@@ -1757,7 +1757,7 @@
     // ---------- the clear card: locked until every stage has stars ----------
     var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     var here = Object.keys(WORLDS).map(function (k) { return WORLDS[k]; }).filter(function (w) { return w.here; })[0];
-    var where = 'Year ' + root.getAttribute('data-year') + (here ? ' · World ' + here.n : '') + ' · Area ' + root.getAttribute('data-area');
+    var where = 'Level ' + root.getAttribute('data-year') + (here ? ' · World ' + here.n : '') + ' · Area ' + root.getAttribute('data-area');
     var cardOpen = null, bits = {};
     function today() {
       var d = new Date();

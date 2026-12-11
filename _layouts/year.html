@@ -5,7 +5,7 @@ layout: default
 {%- assign topics = site.pages | where: "layout", "topic" | where: "year", page.year | sort: "order" -%}
 <section class="level-banner">
   <p class="eyebrow blink-slow motion-ok">Level select</p>
-  <h1><span class="level-word">Year</span> <span class="level-num">{{ page.year }}</span></h1>
+  <h1><span class="level-word">Level</span> <span class="level-num">{{ page.year }}</span></h1>
   {%- if page.levelup %}
   <p class="level-up motion-ok"><span class="level-up-badge"><img src="{{ root }}assets/img/icons/level-up.svg" alt="" width="21" height="21">Level up{% if page.levelup > 1 %} <span class="level-up-x">&times;{{ page.levelup }}</span>{% else %}!{% endif %}</span></p>
   {%- endif %}

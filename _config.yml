@@ -4,10 +4,10 @@
 #  rebuilds the site automatically (takes about a minute).
 # ---------------------------------------------------------------
 title: Science Arcade
-tagline: Your science world for Years 7 to 10
-description: Daily Science Bee puzzle and class content for Year 7, 8, 9 and 10 Science.
+tagline: Your science world for Levels 7 to 10
+description: Daily Science Bee puzzle and class content for Levels 7, 8, 9 and 10 Science.
 
-# Which year levels appear in the menu (in order)
+# Which levels (school years) appear in the menu (in order)
 years: [7, 8, 9, 10]
 
 markdown: kramdown

@@ -13,14 +13,14 @@ layout: default
 {%- assign next_i = idx | plus: 1 -%}
 <nav class="breadcrumb" aria-label="Breadcrumb">
   <a href="{{ root }}index.html">Home</a> <span aria-hidden="true">›</span>
-  <a href="{{ root }}year{{ page.year }}/index.html">Year {{ page.year }}</a> <span aria-hidden="true">›</span>
+  <a href="{{ root }}year{{ page.year }}/index.html">Level {{ page.year }}</a> <span aria-hidden="true">›</span>
   <span aria-current="page">{{ page.title }}</span>
 </nav>
 
 <section class="topic-banner world-{{ page.subject }}">
   <span class="pixel-icon world-icon icon-{{ page.subject }} motion-ok"></span>
   <div>
-    <p class="eyebrow">Year {{ page.year }} · World {{ world_no }}</p>
+    <p class="eyebrow">Level {{ page.year }} · World {{ world_no }}</p>
     <h1>{{ page.title }}</h1>
     <p class="tagline">{{ page.tagline }}</p>
   </div>

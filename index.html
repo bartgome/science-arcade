@@ -110,7 +110,7 @@ scripts:
     {%- assign yt = site.pages | where: "layout", "topic" | where: "year", y | sort: "order" -%}
     <li>
       <a class="year-card motion-ok year-card-{{ y }}" href="{{ root }}year{{ y }}/index.html">
-        <span class="year-label">Year</span>
+        <span class="year-label">Level</span>
         <span class="year-num">{{ y }}</span>
         <span class="year-worlds">
           {%- for t in yt %}<span class="world-icon icon-{{ t.subject }}" title="{{ t.title }}"></span>{% endfor -%}
