@@ -1546,9 +1546,11 @@
         svgEl('rect', { x: r[0], y: r[1], width: r[2], height: r[3], 'class': 'spot-ring-in' }, ring);
         replay(ring, 'pop-in');
         if (kind === 'found') {
-          box(ring, r[0] - 12, r[1] - 12, 46, 46, '#1a1033', 'spot-badge');
-          box(ring, r[0] - 8, r[1] - 8, 38, 38, '#ffd23f', 'spot-badge');
-          svgEl('text', { x: r[0] + 11, y: r[1] + 22, 'text-anchor': 'middle', 'class': 'spot-num' }, ring).textContent = n;
+          // the number badge sits on the ring's top-left corner, kept inside the picture
+          var bx = Math.max(r[0] - 12, 2), by = Math.max(r[1] - 12, 2);
+          box(ring, bx, by, 46, 46, '#1a1033', 'spot-badge');
+          box(ring, bx + 4, by + 4, 38, 38, '#ffd23f', 'spot-badge');
+          svgEl('text', { x: bx + 23, y: by + 34, 'text-anchor': 'middle', 'class': 'spot-num' }, ring).textContent = n;
         }
       }
     };
