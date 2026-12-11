@@ -1516,10 +1516,12 @@ main {
 .wheel-wrap { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 20px; align-items: center; }
 .wheel { --r: 126px; --r: 35cqw; container-type: inline-size; position: relative; width: 100%; max-width: 360px; aspect-ratio: 1; margin: 0 auto; }
 .wheel::before { content: ""; position: absolute; inset: 15%; border: 4px dashed rgba(245, 242, 255, .2); border-radius: 50%; }
-.wheel-dial { position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; background: var(--panel-2); border-radius: 50%; box-shadow: 0 0 0 4px var(--ink), 5px 5px 0 4px var(--shadow); }
-.wheel-needle { position: absolute; left: calc(50% - 4px); top: 6px; width: 8px; height: 30px; background: var(--yellow); transform-origin: 50% 100%; transition: transform .5s cubic-bezier(.3, 1.5, .6, 1); }
-.wheel-needle::before { content: ""; position: absolute; left: -6px; top: -10px; border: 10px solid transparent; border-top: 0; border-bottom-color: var(--yellow); }
-.wheel-dial::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; background: var(--ink); }
+/* The compass in the middle (drawn in tools/make-icons.mjs, 24 x 24 pixels shown at 4x, or 3x on a
+   small wheel). The face stays still; stages.js turns the needle to the chosen season, swinging past
+   it and wobbling back like a real compass needle. */
+.wheel-dial { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; background: url(../img/icons/compass-face.svg) 0 0 / 100% 100%; border-radius: 50%; box-shadow: 5px 5px 0 var(--shadow); image-rendering: pixelated; }
+.wheel-needle { position: absolute; inset: 0; background: url(../img/icons/compass-needle.svg) 0 0 / 100% 100%; transform-origin: 50% 50%; image-rendering: pixelated; }
+@container (max-width: 330px) { .wheel-dial { width: 72px; height: 72px; margin: -36px 0 0 -36px; } }
 .wheel-tile {
   --b: var(--line);
   --t: translate(-50%, -50%) rotate(var(--a)) translateY(calc(var(--r) * -1)) rotate(calc(var(--a) * -1));

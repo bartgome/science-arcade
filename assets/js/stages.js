@@ -1641,6 +1641,25 @@
       });
       return b;
     });
+    // The compass needle swings past the season, wobbles back and settles, like a real one. A new
+    // pick mid-wobble starts from wherever the needle is.
+    var swinging = null;
+    function shownAngle() {
+      var m = getComputedStyle(needle).transform, v = m && m !== 'none' ? m.match(/-?[\d.]+(?:e-?\d+)?/g) : null;
+      if (!v) return deg;
+      var a = Math.atan2(+v[1], +v[0]) * 180 / Math.PI;
+      return deg + ((a - deg) % 360 + 540) % 360 - 180;
+    }
+    function swing(from, to, still) {
+      if (swinging) swinging.cancel();
+      swinging = null;
+      needle.style.transform = 'rotate(' + to + 'deg)';
+      if (still || !needle.animate || Math.abs(to - from) < 1) return;
+      var d = to > from ? 1 : -1, at = function (a) { return { transform: 'rotate(' + a + 'deg)' }; };
+      var k = [at(from), at(to + 16 * d), at(to - 8 * d), at(to + 3 * d), at(to)];
+      k[1].offset = .42; k[2].offset = .64; k[3].offset = .82;
+      swinging = needle.animate(k, { duration: 1000, easing: 'ease-out' });
+    }
     var side = wrap.appendChild(el('div', 'wheel-side'));
     var info = side.appendChild(el('div', 'wheel-info'));
     info.setAttribute('aria-live', 'polite');
@@ -1657,9 +1676,9 @@
       if (cur > -1) tiles[cur].setAttribute('aria-pressed', 'false');
       cur = i;
       tiles[i].setAttribute('aria-pressed', 'true');
-      var target = i * 360 / n, diff = ((target - deg) % 360 + 540) % 360 - 180;
+      var from = shownAngle(), target = i * 360 / n, diff = ((target - deg) % 360 + 540) % 360 - 180;
       deg += diff;
-      needle.style.transform = 'rotate(' + deg + 'deg)';
+      swing(from, deg, quiet);
       var se = cal.seasons[i];
       info.textContent = '';
       info.appendChild(el('p', 'season-name', se.name));
