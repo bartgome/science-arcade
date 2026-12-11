@@ -106,6 +106,11 @@ body::before {
   opacity: .7;
 }
 
+/* Warp stars: on the world pages site.js swaps the still stars above for a moving starfield
+   drawn on this canvas, behind everything. Without JavaScript the still stars stay. */
+.warp-stars { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
+body.warp-on::before { display: none; }
+
 /* CRT scanlines */
 body::after {
   content: "";
@@ -1302,7 +1307,7 @@ main {
 }
 
 @media print {
-  body::before, body::after, .site-header, .world-nav, .bee { display: none !important; }
+  body::before, body::after, .warp-stars, .site-header, .world-nav, .bee { display: none !important; }
   body { background: #fff; color: #000; }
   .panel, .vocab-card, .topic-banner { box-shadow: none; border: 2px solid #000; background: #fff; }
   .content h2 { color: #000; background: #eee; }
