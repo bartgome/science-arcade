@@ -39,6 +39,8 @@ On the level pages (`yearN/index.md`), the `levelup:` line at the top sets the g
 
 The folders and web addresses still say `year7`, `year8` and so on, so old links and students' saved stars keep working. The word "Level" on screen comes from the `title:` line in each `yearN/index.md`, the layouts in `_layouts/` (the level page heading, the breadcrumb and the "Level 7 · World 1" line on world pages), the year cards in `index.html`, the 7 to 10 menu in `_layouts/default.html` (just the numbers on screen; screen readers hear "Level 7" and so on) and the clear card in `assets/js/stages.js`.
 
+World pages use a narrower column than the home and Level pages, so each box ends about where a comfortable line of text does (around 75 characters) instead of leaving empty space on the right. To change it, edit the `.page-topic main { max-width: 800px; }` line near the top of `assets/css/arcade.css`.
+
 To edit one:
 
 1. Click the file on GitHub, then click the **pencil icon** (Edit).
