@@ -17,61 +17,66 @@
 title: The nature of science
 intro: >-
   Scientists don't just know things. They **find things out**. In this area you'll
-  read tracks like a detective, test an idea, review another scientist's work and battle
+  dig up a fossil like a detective, test an idea, review another scientist's work and battle
   three famous myths. Clear all nine stages to finish the area. Your stars are saved
   on this device.
 
 stages:
 
   # 1 -----------------------------------------------------------------
-  - id: tracks
-    game: tracks
-    name: Mystery Tracks
-    short: Tracks
+  - id: fossil
+    game: fossil
+    name: Fossil Dig
+    short: Fossil Dig
     teaches: Observation vs inference · Evidence can change your mind
     intro: >-
-      Something happened on the beach this morning. Uncover the tracks bit by bit. For each
-      statement, decide: is it an **observation** (something you can see, hear, smell, touch
-      or measure) or an **inference** (something you work out from what you observe)?
+      A fossil hunter has found bones in the rock. Brush the soil away, one square at a
+      time. For each statement, decide: is it an **observation** (something you can see,
+      hear, smell, touch or measure) or an **inference** (something you work out from what
+      you observe)?
     bins:
       - { id: obs, label: Observation, sub: "I sense it" }
       - { id: inf, label: Inference, sub: "I work it out" }
+    # Square 1 shows the tail, square 2 the hips and legs, and square 3 the arm (with feather
+    # marks), neck and skull. The pictures are drawn by assets/js/stages.js, so if you change
+    # what a statement says is there, check it still matches the picture.
     reveals:
-      - title: "Part 1 of 3: the trail begins"
+      - title: "Square 1 of 3: the first bones"
         cards:
-          - { text: "The prints have three thin toes.", bin: obs }
-          - { text: "A bird made these prints.", bin: inf, fb: "Nobody saw a bird. You worked it out from the shape of the prints." }
-          - { text: "The prints get further apart along the trail.", bin: obs }
-          - { text: "The animal started to run.", bin: inf, fb: "You can't see running in sand. You worked it out from the spacing." }
-      - title: "Part 2 of 3: someone else arrives"
+          - { text: "There is a long row of bones, joined end to end.", bin: obs }
+          - { text: "The bones get smaller toward one end.", bin: obs }
+          - { text: "These bones were the animal's tail.", bin: inf, fb: "Nobody saw the animal's tail. You worked it out from the shape of the bones." }
+          - { text: "The animal was a big lizard.", bin: inf, fb: "It fits what you've found so far, but nobody saw a lizard. You worked it out." }
+      - title: "Square 2 of 3: the middle"
         cards:
-          - { text: "Paw prints with four toes and a pad come down from the dunes.", bin: obs }
-          - { text: "The paw prints head toward the bird prints.", bin: obs }
-          - { text: "A dog was chasing the bird.", bin: inf, fb: "It fits the evidence, but nobody saw a chase. It's an inference." }
+          - { text: "Two long legs go down from the hips.", bin: obs }
+          - { text: "Each foot has three long toes with curved claws.", bin: obs }
+          - { text: "The animal walked on its two back legs.", bin: inf, fb: "Nobody saw it walk. You worked it out from its long back legs." }
+          - { text: "It was a dinosaur, not a lizard.", bin: inf, fb: "Long back legs and three-toed feet fit a dinosaur better than a lizard. Nobody saw it, so that's an inference." }
         predict:
-          q: "Make a prediction. What will the rest of the tracks show?"
+          q: "Make a prediction. What will the last square show?"
           options:
-            - { text: "The dog caught the bird." }
-            - { text: "The bird got away." }
-            - { text: "Something else happened." }
-          reply: "Prediction locked in. Now test it: uncover the rest of the beach."
-      - title: "Part 3 of 3: the whole story?"
+            - { text: "A head with sharp teeth, like a hunter's." }
+            - { text: "A head with flat teeth, like a plant-eater's." }
+            - { text: "Something surprising." }
+          reply: "Prediction locked in. Now test it: brush the last square."
+      - title: "Square 3 of 3: the whole animal?"
         cards:
-          - { text: "The bird prints stop. There are long brush marks on both sides of the last prints.", bin: obs }
-          - { text: "The bird flapped its wings and took off.", bin: inf }
-          - { text: "The paw prints circle the spot, then go back to the dunes.", bin: obs }
-          - { text: "The dog gave up and went home.", bin: inf }
+          - { text: "The skull has rows of sharp, pointed teeth.", bin: obs }
+          - { text: "There are feather shapes pressed into the rock along the arm.", bin: obs }
+          - { text: "The animal ate meat.", bin: inf, fb: "Nobody saw it eat. You worked it out from its sharp, pointed teeth." }
+          - { text: "The animal had feathers.", bin: inf, fb: "The rock only shows feather shapes. You worked out that they came from the animal's own feathers." }
         final:
           q: "Which explanation fits ALL the evidence best?"
           options:
-            - { text: "The dog chased the bird, and the bird flew away.", ok: true, fb: "Yes! It fits every clue: the running, the wing marks and the dog leaving alone." }
-            - { text: "The dog caught the bird where its prints stop.", fb: "Look where the bird prints stop: wing marks on both sides, and the paw prints leave alone. The evidence doesn't support a catch." }
-            - { text: "The bird and the dog were playing a chasing game together.", fb: "The bird's prints spread out as the dog came closer, then it took off. That looks like getting away, not playing." }
+            - { text: "A dinosaur with feathers that walked on two legs and ate meat.", ok: true, fb: "Yes! It fits every clue: the long tail, the long back legs, the sharp teeth and the feather marks." }
+            - { text: "A big lizard that ate meat.", fb: "Look at the long back legs, the three-toed feet and the feather marks. They don't fit a lizard." }
+            - { text: "Two animals: a bird lying on top of a lizard.", fb: "The bones join up into one skeleton, from the tip of the tail to the skull. One animal fits the evidence better." }
     note: >-
       Did your explanation change when new evidence turned up? That's science working
-      properly. Your explanation is now **well supported**, but it isn't proven: new
-      evidence could still change it.
-    myth: "The tracks PROVED what happened."
+      properly. Your explanation is now **well supported**, but it isn't proven: nobody ever
+      saw this animal alive, and new fossils could still change the story.
+    myth: "The fossil PROVED what the animal was."
     bust: "Evidence supports an explanation. It never proves it."
 
   # 2 -----------------------------------------------------------------

@@ -90,7 +90,7 @@ Level 7's first world is built from **areas of mini games** (stages) instead of 
 
 | Area | Stages | Text file |
 | --- | --- | --- |
-| 1. The nature of science | Mystery Tracks … Myth Boss Rush | `_data/year7/nature_of_science.yml` |
+| 1. The nature of science | Fossil Dig … Myth Boss Rush | `_data/year7/nature_of_science.yml` |
 | 2. Lab safety and risk | Danger Decoder, Label Scanner, Safety Gear Locker, Emergency!, Spot the Hazard, Hot or Not?, Method Inspector, Risk Assessment Builder, Myth Boss Rush | `_data/year7/lab_safety.yml` |
 | 3. Equipment and the Bunsen burner | Item Inventory, Quest Loadout, Measure Up, Sprite to Symbol, Diagram Doctor, Rig Builder, Bunsen Blueprint, Flame Control, Myth Boss Rush | `_data/year7/equipment.yml` |
 

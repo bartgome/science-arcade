@@ -457,13 +457,29 @@
   // ============================================================
   var GAMES = {
 
-    // ---- 1. Mystery Tracks: a beach uncovered in three parts ----
-    tracks: function (c) {
-      var s = c.s, scene = beach(), part = 0;
-      function run() {
+    // ---- 1. Fossil Dig: brush a fossil out of the rock, one square at a time ----
+    fossil: function (c) {
+      var s = c.s, site = fossil(), part = 0;
+      // Each square: brush the soil off, then sort what it shows (the first waits for a tap)
+      function run(now) {
         var r = s.reveals[part], st = c.step(r.title);
-        st.appendChild(scene.node);
-        scene.show(part);
+        st.appendChild(site.node);
+        if (now) { dig(st, r); return; }
+        // (not cta(): that takes keyboard focus, and this one is on the page from the start)
+        var row = actions(st), go = row.appendChild(button('Brush square 1 ▶', 'btn-yellow'));
+        go.addEventListener('click', function () { go.disabled = true; dig(st, r, row); });
+      }
+      function dig(st, r, row) {
+        beep(SFX.reveal);
+        site.dig(part, function () {
+          if (c.dead) return;
+          if (row) row.remove();
+          sort(st, r);
+          var bin = st.querySelector('.bin-btn');
+          if (bin) rescue(bin);
+        });
+      }
+      function sort(st, r) {
         sorter(st, { bins: s.bins, cards: r.cards, miss: c.miss, noun: 'Statement', done: function () {
           if (r.predict) {
             var sp = c.step();
@@ -482,9 +498,9 @@
       }
       function more(st) {
         if (part >= s.reveals.length - 1) { c.finish(); return; }
-        cta(st, 'Uncover part ' + (part + 2) + ' ▶', function () { beep(SFX.reveal); part++; run(); });
+        cta(st, 'Brush square ' + (part + 2) + ' ▶', function () { part++; run(true); });
       }
-      run();
+      run(false);
     },
 
     // ---- 2. Data Sorter: a conveyor belt, then the instrument bonus ----
@@ -1713,13 +1729,16 @@
     }
   };
 
-  // ---------- the beach for Mystery Tracks (an SVG drawn one "pixel" at a time) ----------
-  // 160 x 56 pixels in three parts: x 0-55, 56-107 and 108-159. The later parts start covered.
-  function beach() {
-    var NS = 'http://www.w3.org/2000/svg';
+  // ---------- the dig site for Fossil Dig (an SVG drawn one "pixel" at a time) ----------
+  // 144 x 64 pixels: three squares of string, x 3-47, 49-94 and 96-140, each covered in soil
+  // until it's dug. One skeleton lies across all three: the tail in square 1, the hips and legs
+  // in square 2, and the arms (with feather marks), neck and skull in square 3.
+  function fossil() {
+    var NS = 'http://www.w3.org/2000/svg', W = 144, H = 64;
+    var SQ = [[3, 47], [49, 94], [96, 140]], TOP = 6, BOT = 59;
     var svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 160 56');
-    svg.setAttribute('class', 'beach');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('class', 'dig');
     svg.setAttribute('shape-rendering', 'crispEdges');
     svg.setAttribute('role', 'img');
     function g(parent, cls) { var n = document.createElementNS(NS, 'g'); if (cls) n.setAttribute('class', cls); parent.appendChild(n); return n; }
@@ -1727,69 +1746,195 @@
       var r = document.createElementNS(NS, 'rect');
       r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', w); r.setAttribute('height', h); r.setAttribute('fill', fill);
       parent.appendChild(r);
+      return r;
     }
-    function stamp(parent, x, y, rows, fill) {
-      rows.forEach(function (row, dy) { for (var dx = 0; dx < row.length; dx++) if (row[dx] === 'x') px(parent, x - 2 + dx, y - 2 + dy, 1, 1, fill); });
+    function text(parent, x, y, t, cls) {
+      var n = document.createElementNS(NS, 'text');
+      n.setAttribute('x', x); n.setAttribute('y', y); n.setAttribute('text-anchor', 'middle'); n.setAttribute('class', cls);
+      n.textContent = t;
+      parent.appendChild(n);
     }
-    var BIRD = ['....x', '...x.', 'xxxxx', '...x.', '....x'];
-    var PAW = ['.x.x.', 'x...x', '..x..', '.xxx.', '.xxx.'];
-    var land = g(svg);
-    px(land, 0, 0, 160, 56, '#e8c48a');
-    var seed = 7;
+    function sq(x) { return x <= 48 ? 0 : x <= 95 ? 1 : 2; }
+
+    // ----- the ground: undug rock around the squares, freshly brushed rock inside them -----
+    px(svg, 0, 0, W, H, '#d9ad70');
+    for (var x = 0; x < W; x++) { px(svg, x, 2 + Math.round(Math.sin(x / 8)), 1, 1, '#c9995c'); px(svg, x, 62 - Math.round(Math.sin(x / 11 + 1)), 1, 1, '#c9995c'); }
+    SQ.forEach(function (s) { px(svg, s[0], TOP, s[1] - s[0] + 1, BOT - TOP + 1, '#ecd09c'); });
+    var seed = 11;
     function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-    for (var i = 0; i < 140; i++) px(land, Math.floor(rnd() * 160), 8 + Math.floor(rnd() * 38), 1, 1, i % 3 ? '#d9b475' : '#f3d9a6');
-    for (var x = 0; x < 160; x++) {
-      var dh = 6 + Math.round(2 * Math.sin(x / 9) + Math.sin(x / 4));
-      px(land, x, 0, 1, dh, '#d4a35c');
-      var wy = 48 + Math.round(Math.sin(x / 6) * 1.2);
-      px(land, x, wy, 1, 56 - wy, '#3d9be8');
-      px(land, x, wy, 1, 1, '#ffffff');
-      if (x % 7 === 3) px(land, x, wy + 3, 2, 1, '#7cc4ff');
+    for (var i = 0; i < 70; i++) px(svg, 3 + Math.floor(rnd() * 138), TOP + Math.floor(rnd() * 53), 1, 1, i % 2 ? '#e2c28a' : '#f4dcaa');
+
+    // ----- the fossil, painted into maps first so the bones can cast one shadow -----
+    var BONE = {}, PRINT = {};
+    var C = { b: '#f8f0da', f: '#e2d4b2', n: '#c9b68c', t: '#ffffff', h: '#c99d62', s: '#a8936a', i: '#c39a5f', l: '#f6e4bd' };
+    function put(map, x, y, c) { x = Math.round(x); y = Math.round(y); map[x + ',' + y] = C[c] || c; }
+    function curve(p, t) { // a cubic Bezier through four points
+      var u = 1 - t;
+      return [u * u * u * p[0][0] + 3 * u * u * t * p[1][0] + 3 * u * t * t * p[2][0] + t * t * t * p[3][0],
+        u * u * u * p[0][1] + 3 * u * u * t * p[1][1] + 3 * u * t * t * p[2][1] + t * t * t * p[3][1]];
     }
-    [5, 23, 41, 66, 88, 117, 139, 151].forEach(function (gx, k) {
-      px(land, gx, 1, 1, 4, '#22b04a'); px(land, gx + 2, 0, 1, 5, '#5cff7a'); px(land, gx + 4, 2, 1, 3, '#22b04a');
-      if (k % 2) px(land, gx + 1, 3, 1, 2, '#5cff7a');
-    });
-    var BIRDC = '#8a5a26', PAWC = '#6b4220', WING = '#a8773c';
-    var parts = [g(svg, 'part'), g(svg, 'part'), g(svg, 'part')];
-    // Part 1: walking, then the steps start to stretch
-    [[4, 31], [11, 27], [18, 31], [25, 27], [33, 31], [42, 27], [52, 31]].forEach(function (p) { stamp(parts[0], p[0], p[1], BIRD, BIRDC); });
-    // Part 2: longer and longer strides; paw prints come down from the dunes towards them
-    [[63, 27], [75, 31], [88, 27], [102, 31]].forEach(function (p) { stamp(parts[1], p[0], p[1], BIRD, BIRDC); });
-    [[61, 10], [67, 14], [73, 13], [79, 17], [85, 16], [91, 20], [97, 19], [103, 23]].forEach(function (p) { stamp(parts[1], p[0], p[1], PAW, PAWC); });
-    // Part 3: two last bird prints, wing brush marks either side, and the paws circle and leave
-    [[118, 27], [134, 31]].forEach(function (p) { stamp(parts[2], p[0], p[1], BIRD, BIRDC); });
-    for (var k = 0; k < 6; k++) {
-      for (var j = 0; j < 5; j++) {
-        px(parts[2], 124 + k * 3 + j, 25 - j - (k % 2), 1, 1, WING);
-        px(parts[2], 124 + k * 3 + j, 37 + j + (k % 2), 1, 1, WING);
+    // A bone along a curve (or a straight line, from two points), w0 thick at the start, w1 at the end
+    function bone(pts, w0, w1, c, notch) {
+      if (pts.length === 2) pts = [pts[0], pts[0], pts[1], pts[1]];
+      var steps = 80, last = -9;
+      for (var k = 0; k <= steps; k++) {
+        var t = k / steps, q = curve(pts, t), w = w0 + (w1 - w0) * t, r = (w - 1) / 2;
+        for (var yy = Math.floor(q[1] - r); yy <= q[1] + r + 0.01; yy++) for (var xx = Math.floor(q[0] - r); xx <= q[0] + r + 0.01; xx++) put(BONE, xx, yy, c || 'b');
+      }
+      // the joins between vertebrae
+      if (notch) for (var k2 = 0; k2 <= steps; k2++) {
+        var t2 = k2 / steps, q2 = curve(pts, t2), along = t2 * notch.len;
+        if (along - last < notch.every) continue;
+        last = along;
+        var q3 = curve(pts, Math.min(1, t2 + 0.01)), dx = q3[0] - q2[0], dy = q3[1] - q2[1], d = Math.sqrt(dx * dx + dy * dy) || 1, w2 = w0 + (w1 - w0) * t2;
+        for (var m = -w2 / 2 + 0.5; m <= w2 / 2 - 0.4; m += 0.5) put(BONE, q2[0] - dy / d * m, q2[1] + dx / d * m, 'n');
+        if (notch.spike) for (var m2 = 1; m2 <= notch.spike; m2++) put(BONE, q2[0] + dy / d * (w2 / 2 + m2) * notch.side - dx / d * m2 * 0.5, q2[1] - dx / d * (w2 / 2 + m2) * notch.side - dy / d * m2 * 0.5, 'b');
       }
     }
-    [[110, 22], [116, 20], [122, 21], [128, 43], [136, 46], [144, 44], [150, 38], [154, 30], [153, 21], [151, 13], [155, 7]].forEach(function (p) { stamp(parts[2], p[0], p[1], PAW, PAWC); });
-    // Covers over the parts not uncovered yet
-    var covers = [null, [56, 52], [108, 52]].map(function (cv) {
-      if (!cv) return null;
-      var c = g(svg, 'cover');
-      px(c, cv[0], 0, cv[1], 56, '#262066');
-      for (var y = 2; y < 56; y += 6) for (var x2 = cv[0] + ((y / 6) % 2 ? 4 : 1); x2 < cv[0] + cv[1]; x2 += 7) px(c, x2, y, 2, 1, '#3a3290');
-      var q = document.createElementNS(NS, 'text');
-      q.setAttribute('x', cv[0] + cv[1] / 2); q.setAttribute('y', 36); q.setAttribute('text-anchor', 'middle');
-      q.setAttribute('class', 'cover-q');
-      q.textContent = '?';
-      c.appendChild(q);
-      return c;
+    function disc(cx, cy, r, c) { for (var yy = Math.floor(cy - r); yy <= cy + r; yy++) for (var xx = Math.floor(cx - r); xx <= cx + r; xx++) if ((xx - cx) * (xx - cx) + (yy - cy) * (yy - cy) <= r * r + 0.3) put(BONE, xx, yy, c || 'b'); }
+    function toes(x0, y0, tips, c) {
+      tips.forEach(function (t) {
+        bone([[x0, y0], [t[0], t[1]]], 1.6, 1, c);
+        put(BONE, t[0] + 1, t[1] + 1, c || 'b'); put(BONE, t[0] + 1, t[1] + 2, 'n'); // a curved claw
+      });
+    }
+
+    // Square 3 first (the feather marks lie under the bones): the arm's feathers, pressed into the rock
+    // Each is a long, pointed vane with a pale shaft down the middle, fanning out from the arm.
+    [[106, 40, 0.68, 13], [109, 40.5, 0.64, 15], [112, 41, 0.6, 16], [115, 41.5, 0.56, 16], [118, 42, 0.52, 15], [121, 42.5, 0.48, 13]].forEach(function (f) {
+      var a = Math.PI * f[2], c = Math.cos(a), s2 = Math.sin(a);
+      for (var ft = 0; ft <= f[3]; ft += 0.4) {
+        var w = 3.2 * Math.pow(Math.sin(Math.PI * Math.min(1, (ft + 1) / (f[3] + 1))), 0.6);
+        for (var m = -w / 2; m <= w / 2; m += 0.4) put(PRINT, f[0] + c * ft - s2 * m, f[1] + s2 * ft + c * m, 'i');
+      }
+      for (var ft2 = 1; ft2 <= f[3] - 1; ft2 += 0.4) put(PRINT, f[0] + c * ft2, f[1] + s2 * ft2, 'l');
     });
-    var desc = [
-      'A sandy beach between grassy dunes and the sea. A trail of small three-toed prints crosses the sand from the left. The prints get further apart near the end.',
-      'The three-toed prints keep going with longer gaps. Paw prints with four toes and a pad come down from the dunes and head toward them.',
-      'The three-toed prints stop, with long brush marks in the sand on both sides of the last prints. The paw prints circle the spot, then head back up to the dunes.'
+    // the tail: vertebrae getting smaller toward the tip, with little spikes underneath
+    bone([[5, 34], [18, 21], [40, 31], [61, 27]], 1, 4.2, 'b', { every: 3, len: 62, spike: 1, side: -1 });
+    // the far leg (a little greyer, behind) then the hips, the back, the near leg and the ribs
+    bone([[59, 30], [64, 41]], 3, 2.6, 'f'); disc(64, 41.5, 1.6, 'f');
+    bone([[64, 42], [58, 50]], 2.4, 2, 'f'); bone([[58, 50], [61, 55]], 2, 1.6, 'f');
+    toes(61, 55.5, [[67, 53], [68, 56], [65, 58.5]], 'f');
+    bone([[60, 27], [72, 22.5], [86, 23], [97, 25]], 3.4, 3, 'b', { every: 3, len: 38, spike: 2, side: 1 });
+    for (var yy = 21; yy <= 28; yy++) for (var xx = 53; xx <= 69; xx++) if (((xx - 61) / 8) * ((xx - 61) / 8) + ((yy - 25) / 3.6) * ((yy - 25) / 3.6) <= 1) put(BONE, xx, yy, 'b');
+    bone([[63, 29], [71, 40]], 2.6, 2, 'b'); disc(71.5, 41, 1.6);           // the pubis, with its boot
+    bone([[59, 29], [54, 37]], 2.2, 1.2, 'b');                             // the ischium
+    bone([[64, 31], [70, 42]], 3.8, 3.2, 'b'); disc(70.5, 42.5, 2);       // the near thigh and knee
+    bone([[70, 43], [66, 51]], 2.8, 2.2, 'b'); bone([[66, 51], [70, 55]], 2.2, 1.8, 'b');
+    toes(70, 55.5, [[77, 53.5], [79, 56.5], [75, 58.5]]);
+    [9, 11, 12, 12, 11, 9].forEach(function (len, r) {
+      var rx = 73 + r * 4;
+      bone([[rx, 26], [rx + 2, 29], [rx + 1, 26 + len * 0.75], [rx - 2, 26 + len]], 1.2, 1, 'b');
+    });
+    // square 3: the shoulder, the arm and its clawed fingers, the neck and the skull
+    bone([[97, 22], [103, 31]], 2.8, 2, 'b');
+    bone([[103, 30], [107, 39]], 2.6, 2.2, 'b'); disc(107, 39.5, 1.4);
+    bone([[107, 40], [116, 41.5]], 2.2, 1.8, 'b');
+    toes(116, 41.5, [[121, 40], [122, 43], [120, 46]]);
+    bone([[97, 25], [106, 25], [107, 16], [116, 13]], 3, 2.4, 'b', { every: 3, len: 30, spike: 1, side: 1 });
+    var SKULL = [
+      '.....bbbbbbbbbb..........',
+      '...bbbbbbbbbbbbbbbbb.....',
+      '..bbbhhhbbbhhhhbbbbbbb...',
+      '.bbbhhhhhbbhhhhhbbbbbbbb.',
+      '.bbbbhhhbbbbhhhbbbbbbbbbb',
+      '.bbbbbbbbbbbbbbbbbbbbbbbb',
+      '..bb.tt.tt.tt.tt.tt.tt.b.',
+      '..bb..t..t..t..t..t..t...',
+      '..bb.....................',
+      '..bb...t..t..t..t..t.....',
+      '..bbbtt.tt.tt.tt.tt.t....',
+      '...bbbbbbbbbbbbbbbbbbb...',
+      '....bbbbbbbbbbbbbbbbb....'
     ];
+    SKULL.forEach(function (row, dy) { for (var dx = 0; dx < row.length; dx++) if (row[dx] !== '.') put(BONE, 114 + dx, 6 + dy, row[dx]); });
+
+    // Paint each square's part: the feather marks, the bones' shadow, then the bones.
+    // Runs of one colour along a row become one rectangle.
+    var parts = [g(svg, 'dig-part'), g(svg, 'dig-part'), g(svg, 'dig-part')];
+    var SHADOW = {};
+    Object.keys(BONE).forEach(function (k) {
+      var p = k.split(','), x2 = +p[0] + 1, y2 = +p[1] + 1;
+      if (!BONE[x2 + ',' + y2]) SHADOW[x2 + ',' + y2] = C.s;
+    });
+    function paint(map) {
+      var rows = {};
+      Object.keys(map).forEach(function (k) { var p = k.split(','); (rows[p[1]] = rows[p[1]] || []).push([+p[0], map[k]]); });
+      Object.keys(rows).forEach(function (y) {
+        var r = rows[y].sort(function (a, b) { return a[0] - b[0]; });
+        for (var j = 0; j < r.length;) {
+          var e = j;
+          while (e + 1 < r.length && r[e + 1][0] === r[e][0] + 1 && r[e + 1][1] === r[j][1] && sq(r[e + 1][0]) === sq(r[j][0])) e++;
+          if (+y >= TOP && +y <= BOT) px(parts[sq(r[j][0])], r[j][0], +y, r[e][0] - r[j][0] + 1, 1, r[j][1]);
+          j = e + 1;
+        }
+      });
+    }
+    paint(PRINT); paint(SHADOW); paint(BONE);
+
+    // ----- the strings and pegs over the squares, and each square's number -----
+    var STR = '#f4f0e0';
+    [2, 48, 95, 141].forEach(function (sx) { px(svg, sx, 5, 1, 56, STR); });
+    [5, 60].forEach(function (sy) { px(svg, 2, sy, 140, 1, STR); });
+    [2, 48, 95, 141].forEach(function (sx) { [5, 60].forEach(function (sy) { px(svg, sx - 1, sy - 1, 3, 3, '#7a4f24'); }); });
+
+    // ----- soil over each square, until it's brushed away (in bands, from the top) -----
+    var BANDS = 6, bandH = Math.ceil((BOT - TOP + 1) / BANDS);
+    var covers = SQ.map(function (s, n) {
+      var cv = g(svg, 'dig-soil'), bands = [];
+      for (var b = 0; b < BANDS; b++) {
+        var band = g(cv), y0 = TOP + b * bandH, h = Math.min(bandH, BOT + 1 - y0);
+        px(band, s[0], y0, s[1] - s[0] + 1, h, '#8a6136');
+        for (var c = 0; c < 9; c++) px(band, s[0] + 2 + Math.floor(rnd() * (s[1] - s[0] - 4)), y0 + Math.floor(rnd() * h), 2, 1, c % 3 ? '#a0743f' : '#73502b');
+        bands.push(band);
+      }
+      text(cv, (s[0] + s[1]) / 2 + 0.5, 41, '?', 'dig-q');
+      return { node: cv, bands: bands };
+    });
+    SQ.forEach(function (s, n) {
+      var cx = Math.round((s[0] + s[1]) / 2);
+      px(svg, cx - 3, 1, 7, 8, '#ffffff'); px(svg, cx - 3, 8, 7, 1, '#c9c2b0');
+      text(svg, cx + 0.5, 7.6, String(n + 1), 'dig-num');
+    });
+    // the brush: a wooden handle and yellow bristles
+    var brush = g(svg, 'dig-brush');
+    px(brush, 0, 0, 7, 3, '#f2d27a'); px(brush, 0, 3, 7, 1, '#d8b04a'); px(brush, 7, 0, 2, 4, '#9aa3b8');
+    px(brush, 9, 1, 9, 2, '#a0522d'); px(brush, 9, 1, 9, 1, '#c0703d');
+    brush.style.display = 'none';
+
+    var desc = [
+      'Square 1: a long row of bones joined end to end, curving and getting smaller toward one end, with little spikes underneath.',
+      'Square 2: the bones carry on into hips. Two long leg bones go straight down under the hips. Each foot has three long toes with curved claws. Curved ribs hang from the backbone.',
+      'Square 3: an arm with three clawed fingers, and feather shapes pressed into the rock along it. A long, curved neck leads up to a skull with rows of sharp, pointed teeth.'
+    ];
+    var dug = -1;
+    function label() {
+      svg.setAttribute('aria-label', 'A fossil dig with three squares. ' + (dug < 0 ? 'All three are still covered in soil.' :
+        desc.slice(0, dug + 1).join(' ') + (dug < 2 ? ' ' + (dug === 0 ? 'Squares 2 and 3 are' : 'Square 3 is') + ' still covered in soil.' : '')));
+    }
+    label();
     return {
       node: svg,
-      show: function (n) {
-        covers.forEach(function (cv, i) { if (cv && i <= n) cv.classList.add('is-off'); });
-        svg.setAttribute('aria-label', 'The beach so far. ' + desc.slice(0, n + 1).join(' '));
-      }
+      // Brush the soil off square n, a band at a time, then call done
+      dig: function (n, done) {
+        var cv = covers[n], s = SQ[n], b = 0;
+        brush.style.display = '';
+        (function sweep() {
+          if (b < BANDS) {
+            var y = TOP + b * bandH + 1, x2 = b % 2 ? s[0] + 2 : s[1] - 19;
+            brush.setAttribute('transform', 'translate(' + x2 + ' ' + y + ')');
+            setTimeout(function () { cv.bands[b].style.display = 'none'; b++; sweep(); }, 150);
+          } else {
+            cv.node.style.display = 'none';
+            brush.style.display = 'none';
+            dug = n;
+            label();
+            if (done) done();
+          }
+        })();
+      },
+      // Show a square already dug (no brushing)
+      open: function (n) { covers[n].node.style.display = 'none'; dug = Math.max(dug, n); label(); }
     };
   }
 
@@ -1836,7 +1981,7 @@
   }
 
   // ============================================================
-  //  Area 2 pictures: drawn one "pixel" at a time, like the beach
+  //  Area 2 pictures: drawn one "pixel" at a time, like the fossil dig
   // ============================================================
   var SVGNS = 'http://www.w3.org/2000/svg';
   function svgEl(tag, attrs, parent) {
@@ -2949,6 +3094,8 @@
     var saved = store.get(KEY, null) || {};
     saved.stars = saved.stars || {};
     saved.text = saved.text || {};
+    // The nature of science's stage 1 was Mystery Tracks: its stars carry over to Fossil Dig
+    if (saved.stars.tracks && !saved.stars.fossil) { saved.stars.fossil = saved.stars.tracks; delete saved.stars.tracks; store.set(KEY, saved); }
     function save() { store.set(KEY, saved); }
     var stages = DATA.stages, secs = {}, nodes = {};
     Array.prototype.forEach.call(root.querySelectorAll('.stage[data-stage]'), function (s) { secs[s.getAttribute('data-stage')] = s; });
